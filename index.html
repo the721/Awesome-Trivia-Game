@@ -93,7 +93,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
     <div class="box" style="background:var(--yel);text-align:center;padding:28px">
       <div style="font-size:46px">👑</div>
       <h2 style="font-size:26px;margin:8px 0">HOST A GAME (Game Master)</h2>
-      <p style="font-weight:800;margin:8px 0 18px">Create a 4-letter Room Code + QR invite, mix Age Brackets, Topics, TV/Movies, Music &amp; Potent Potables (<span id="landingTotalLbl">1,650</span> Qs + Fun Facts), and referee buzzes!</p>
+      <p style="font-weight:800;margin:8px 0 18px">Create a 4-letter Room Code + QR invite, mix Age Brackets, Topics, TV/Movies, Music &amp; Potent Potables (<span id="landingTotalLbl">1,800</span> Qs + Fun Facts), and referee buzzes!</p>
       <button class="btn" style="background:var(--mag);color:#fff;font-size:19px;padding:14px 26px" onclick="goRole('host')">🎬 Launch Game Master</button>
     </div>
     <div class="box" style="background:var(--cyan);text-align:center;padding:28px">
@@ -374,6 +374,7 @@ window.addEventListener("error", function(e) {
 <script src="trivia-ages-3.js"></script>
 <script src="trivia-categories-1.js"></script>
 <script src="trivia-categories-2.js"></script>
+<script src="trivia-categories-3.js"></script>
 <script src="trivia-potables.js"></script>
 <script src="trivia-tvmovies-1.js"></script>
 <script src="trivia-tvmovies-2.js"></script>
@@ -395,9 +396,12 @@ const CORE_POOLS = [
   {id:"science",    group:"topics",   label:"🧪 Science",      bg:"#00E676", fg:"#141414", file:"trivia-categories-1.js"},
   {id:"literature", group:"topics",   label:"📚 Literature",   bg:"#FF9100", fg:"#141414", file:"trivia-categories-1.js"},
   {id:"geography",  group:"topics",   label:"🌍 Geography",    bg:"#00B0FF", fg:"#141414", file:"trivia-categories-1.js"},
-  {id:"movies",     group:"topics",   label:"🎬 Movies",       bg:"#FF1744", fg:"#fff",    file:"trivia-categories-2.js"},
-  {id:"tv",         group:"topics",   label:"📺 TV Shows",     bg:"#AA00FF", fg:"#fff",    file:"trivia-categories-2.js"},
-  {id:"games",      group:"topics",   label:"🎮 Games",        bg:"#00E5FF", fg:"#141414", file:"trivia-categories-2.js"},
+  {id:"movies",        group:"topics", label:"🎬 Movies",           bg:"#FF1744", fg:"#fff",    file:"trivia-categories-2.js"},
+  {id:"tv",            group:"topics", label:"📺 TV Shows",         bg:"#AA00FF", fg:"#fff",    file:"trivia-categories-2.js"},
+  {id:"games",         group:"topics", label:"🎮 Games",            bg:"#00E5FF", fg:"#141414", file:"trivia-categories-2.js"},
+  {id:"technology",    group:"topics", label:"💻 Technology",       bg:"#00F59B", fg:"#141414", file:"trivia-categories-3.js"},
+  {id:"us-history",    group:"topics", label:"🦅 American History", bg:"#FFD600", fg:"#141414", file:"trivia-categories-3.js"},
+  {id:"world-history", group:"topics", label:"🏛️ World History",    bg:"#FF6D00", fg:"#fff",    file:"trivia-categories-3.js"},
 
   {id:"tvm-disney", group:"tvmovies", label:"🏰 Disney",       badgeLabel:"TV/Movies • Disney",       bg:"#00B0FF", fg:"#141414", file:"trivia-tvmovies-1.js"},
   {id:"tvm-pre80s", group:"tvmovies", label:"📺 Pre-80s",      badgeLabel:"TV/Movies • Pre-80s",      bg:"#FFD600", fg:"#141414", file:"trivia-tvmovies-1.js"},

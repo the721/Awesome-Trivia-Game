@@ -1,204 +1,204 @@
-/* The Wicked Awesome Trivia Game — Pack 1: Ages 5–10 (100 Qs) & Ages 11–19 (100 Qs) */
+/* The Wicked Awesome Trivia Game — Easy Age Pack 1: Ages 5–10 (100 Easy Qs) & Ages 11–19 (100 Easy Qs) */
 window.TRIVIA_RAW = window.TRIVIA_RAW || {};
 
-window.TRIVIA_RAW["5-10"] = `Bluey's younger sister's name?|Bingo|Bingo is two years younger than Bluey and is a Red Heeler, just like their mum Chilli.
-Annoying flashing owl toy in Bluey?|Chattermax|Chattermax was inspired by 1990s Furby toys, and Bluey's parents repeatedly hide it around the house for peace and quiet.
-Bluey and Bingo's granny alter-ego names?|Janet and Rita|Bluey plays Janet while Bingo plays Rita, spawning the fan-favorite line "Nice parking spot, Rita!"
-Bluey balloon game where it can't touch floor?|Keepy Uppy|"Keepy Uppy" is the third episode of Bluey's first season and turns a single red balloon into a full-house challenge.
-Bluey's loud, chaotic younger cousin?|Muffin|Muffin's full name is Muffin Cupcake Heeler, and she is the daughter of Bandit's younger brother, Uncle Stripe.
-Bandit's rude unicorn hand puppet in Bluey?|Unicorse|Unicorse is famous for interrupting bedtime stories with his catchphrase, "Aaaand why should I care?"
-Dog breed of Bluey's family?|Blue and Red Heelers (Australian Cattle Dogs)|Australian Cattle Dogs got the nickname "Heelers" because they herd cattle by gently nipping at their heels.
-Mayor Goodway's purse chicken in PAW Patrol?|Chickaletta|Chickaletta officially holds the title of Deputy Mayor of Adventure Bay.
-PAW Patrol villain with Kitten Catastrophe Crew?|Mayor Humdinger|Mayor Humdinger is the top-hat-wearing mayor of rival town Foggy Bottom and commands six mischievous kittens.
-PAW Patrol pup who flies a pink helicopter?|Skye|Skye is a fearless Cockapoo—a cross between a Cocker Spaniel and a Poodle.
-PAW Patrol pup who drives a yellow bulldozer?|Rubble|Rubble is an English Bulldog who joined the PAW Patrol after being rescued from a tree branch.
-Snow-rescue husky pup in PAW Patrol?|Everest|Everest joined the team in Season 2 and lives with her owner Jake on his snowy mountain.
-Clumsy Dalmatian fire pup in PAW Patrol?|Marshall|In addition to being Adventure Bay's fire pup, Marshall also serves as the team's medical rescue pup.
-Gabby's stuffed panda-cat best friend?|Pandy Paws|Pandy Paws comes to life when Gabby puts on her magical cat ears and loves launching surprise "hug attacks."
-Stretchy-legged music cat in Gabby's Dollhouse?|DJ Catnip|DJ Catnip wears a glittery red hoodie and stretches his limbs like tentacles to play multiple instruments at once.
-Tiny cupcake kitchen cat in Gabby's Dollhouse?|Cakey Cat|Cakey Cat is half kitty and half cupcake, and spins around shooting rainbow sprinkles whenever he gets excited.
-Sparkly mermaid-cat in Gabby's Dollhouse?|MerCat|MerCat runs the Dollhouse bathroom spa and mixes bubbling potions using what she calls "spa science."
-Miles Morales's hero name in Spidey & Amazing Friends?|Spin|Miles uses the hero name Spin on the series so young viewers don't confuse two heroes both called Spider-Man.
-Gwen Stacy's hero name in Spidey & Amazing Friends?|Ghost-Spider|Ghost-Spider comes from an alternate comic universe called Earth-65 and plays drums in a rock band.
-Blind Deep Dark monster in Minecraft?|The Warden|Added in Minecraft's 1.19 Wild Update, the Warden has no eyes and hunts players strictly by sound vibrations and scent.
-Cute swimming Minecraft mob that plays dead?|Axolotl|Minecraft added axolotls to raise awareness for real-world axolotls, which are critically endangered salamanders from Mexico.
-Flying blue item-collecting mob in Minecraft?|The Allay|The Allay won the 2021 Minecraft Live player vote and dances happily whenever a nearby jukebox plays music.
-Ancient egg-hatching plant-digging mob in Minecraft?|The Sniffer|The six-legged Sniffer hatches from eggs found in Warm Ocean ruins and sniffs out ancient Torchflower seeds.
-Wind-shooting Trial Chambers mob in Minecraft?|The Breeze|Introduced in the 1.21 Tricky Trials update, the Breeze is the wind-powered cousin of the Nether's fiery Blaze.
-Minecraft mob scared of tame cats?|Creeper|The Creeper was created by accident in 2009 when Minecraft's creator swapped height and length numbers while modeling a pig.
-Minecraft mob whose scutes make wolf armor?|Armadillo|Armadillos roll up into protective boxy shells when startled and shed scutes without taking any harm.
-Roblox game known for hatching eggs and making Neon pets?|Adopt Me!|Players fuse four fully grown matching pets inside a hidden cave under the bridge to create a glowing Neon pet.
-Roblox runway game with 5-star outfit voting?|Dress to Impress|Players get just over five minutes per round to style an outfit, hair, and nails matching a surprise runway theme.
-Popular Roblox town and house roleplay game?|Brookhaven RP|Released in 2020, Brookhaven RP became one of the first Roblox experiences to surpass 50 billion total visits.
-Orange cat villain-turned-dad in Dog Man?|Petey the Cat|Author Dav Pilkey invented Dog Man and Petey while he was still in second grade.
-Sweet kitten clone in Dog Man?|Li'l Petey|Petey ordered a cloning machine to make an evil sidekick, only to get a kindhearted newborn kitten instead.
-Li'l Petey's robot friend in Dog Man?|80-HD|80-HD communicates mainly through expressive drawings and transforms into the armored hero Lightning Dude.
-Bright orange frazzled emotion in Inside Out 2?|Anxiety|Actress Maya Hawke voiced Anxiety in Pixar's 2024 sequel, which arrived as Riley turned thirteen.
-Giant pink hoodie emotion in Inside Out 2?|Embarrassment|Embarrassment never speaks a single word aloud in the movie and hides by pulling his hoodie strings tight.
-Bored purple couch emotion in Inside Out 2?|Ennui|"Ennui" is a French word for listless boredom, and the character runs Headquarters lazily from a phone app.
-Villain who sings 'Peaches' in Mario Movie?|Bowser|Performed by Jack Black, the piano ballad "Peaches" actually charted on the real-life Billboard Hot 100 in 2023.
-Tiny blue fire lizard in Frozen II?|Bruni|Bruni is a mythical salamander representing the Enchanted Forest's Fire Spirit and loves cooling off on Elsa's snow.
-Moana's silly rock-eating rooster?|Heihei|Actor Alan Tudyk, who studied drama at Juilliard, provided all of Heihei's panicked clucks and squawks.
-Moana's little sister in Moana 2?|Simea|Three-year-old Simea made her debut in 2024's Moana 2 and affectionately calls Moana "Big Sis."
-Giant shiny crab in Moana?|Tamatoa|Tamatoa is modeled after a real-life coconut crab, the largest land-living arthropod on Earth.
-Black-and-red rival in Sonic the Hedgehog 3?|Shadow|Keanu Reeves voiced Shadow in the 2024 film, bringing to life a character who debuted in 2001's Sonic Adventure 2.
-Two-tailed yellow fox in Sonic?|Tails|Tails's real name is Miles Prower—a clever pun on the speed phrase "miles per hour."
-Minion Bob's brown teddy bear?|Tim|Bob is the youngest-acting Minion, has two different-colored eyes, and carries his raggedy bear Tim everywhere.
-Gru's baby boy in Despicable Me 4?|Gru Jr.|Introduced in 2024's Despicable Me 4, baby Gru Jr. adores his mom Lucy while giving his dad Gru endless attitude.
-Grass-cat starter in Pokémon Scarlet & Violet?|Sprigatito|Sprigatito's name blends "sprig" (a small plant stem) with "gatito," the Spanish word for little kitten.
-Yellow electric mouse Pokémon?|Pikachu|Pikachu is number 25 in the National Pokédex and stores electricity inside the red pouches on its cheeks.
-YouTuber behind 'Sharks in the Water' dance?|Danny Go!|Daniel Coleman started the high-energy kids' movement channel in 2019 in North Carolina with his childhood friends.
-Cousin with super-hearing in Encanto?|Dolores|Thanks to her gift, Dolores knew Uncle Bruno was hiding inside the Casita's walls the entire time.
-Sister who grows flowers in Encanto?|Isabela|Once she stops trying to be "perfect," Isabela discovers she can grow spiky cacti and wild vines—not just roses.
-Girl who turns into a red panda in Turning Red?|Meilin Lee|Set in 2002 Toronto, Turning Red was inspired by director Domee Shi's own childhood growing up there.
-Slow animals running the DMV in Zootopia?|Sloths|The fastest sloth at Zootopia's DMV is ironically nicknamed "Flash, Flash, hundred-yard dash."
-Water guy's name in Pixar's Elemental?|Wade Ripple|Animating Wade required special Pixar rendering tech so light could bend and reflect through his watery body in every frame.
-George Pig's favorite toy in Peppa Pig?|Mr. Dinosaur|"Dine-saw!" was little brother George's very first word, and he roars loudly whenever holding Mr. Dinosaur.
-Fruit SpongeBob lives inside?|A pineapple|SpongeBob's two-story pineapple house sits at 124 Conch Street in Bikini Bottom, right next door to Squidward.
-Spork toy Bonnie makes in Toy Story 4?|Forky|Bonnie built Forky on her first day of kindergarten orientation using a spork, pipe cleaners, and broken craft sticks.
-Branch's boy band in Trolls Band Together?|BroZone|Real-life 90s boy band *NSYNC reunited after more than twenty years to record the movie's song "Better Place."
-Green Ninja's name in Lego Ninjago?|Lloyd|Lloyd Garmadon began the series as the mischievous son of villain Lord Garmadon before becoming the legendary Green Ninja.
-Super-soft marshmallow plush toys with bios?|Squishmallows|Debuting in 2017, the very first Squishmallow ever given an official collector number was Cam the Calico Cat.
-How many arms does an octopus have?|Eight|Along with its eight suction-cupped arms, an octopus has three hearts and bright blue blood.
-How many legs does a spider have?|Eight|Spiders are arachnids rather than insects, which have only six legs.
-Tuxedo-feathered bird that swims instead of flying?|Penguin|A penguin's tuxedo coloring is natural camouflage—dark backs blend into deep water from above, and white bellies match bright sky from below.
-Hard shell a caterpillar forms before becoming a butterfly?|Chrysalis|Butterflies transform inside a smooth chrysalis, whereas moths usually spin a fuzzy silk cocoon.
-Solar system planet famous for bright rings?|Saturn|Saturn's dazzling rings stretch over 170,000 miles wide, yet in most places they are less than a football field thick.
-Planet nicknamed the Red Planet?|Mars|Mars looks rusty red because its surface soil is rich in iron oxide—the exact same compound as everyday rust.
-Largest animal on Earth today?|Blue Whale|A blue whale's tongue alone can weigh as much as an adult elephant.
-Tall animal with a purple-black tongue?|Giraffe|A giraffe's tongue grows up to 20 inches long, and its dark pigment acts like natural sunscreen while eating treetop leaves.
-Dinosaur whose name means Tyrant Lizard King?|Tyrannosaurus Rex|T. rex had teeth the size of bananas and a bite strong enough to crush solid bone.
-Three-horned dinosaur with a neck shield?|Triceratops|An adult Triceratops skull could grow over eight feet long—nearly one-third of its entire body length.
-What is a baby kangaroo called?|A joey|When a kangaroo joey is first born, it is no bigger than a jellybean before crawling into its mother's pouch.
-What is a baby frog with a tail called?|A tadpole|Tadpoles breathe underwater using fish-like gills before growing lungs and absorbing their tails into frog legs.
-Mammal that hangs upside down and uses echoes?|A bat|Bats are the only mammals on Earth capable of true powered flight rather than just gliding.
-Sweet food honeybees make from nectar?|Honey|Sealed pure honey never spoils—archaeologists have found 3,000-year-old pots of honey in Egyptian tombs that are still edible.
-Color made by mixing yellow and blue?|Green|In traditional paint mixing, yellow and blue are primary colors that blend into the secondary color green.
-Color made by mixing red and white?|Pink|Artists call any color lightened with white paint a "tint," making pink a tint of red.
-How many sides on a stop sign?|Eight|Stop signs are shaped as eight-sided octagons so drivers can recognize them instantly even from behind.
-Clownfish dad Marlin searches for?|Nemo|"Nemo" means "nobody" in Latin—a nod to Captain Nemo from Jules Verne's classic submarine adventure.
-Po's favorite food in Kung Fu Panda?|Dumplings|Master Shifu finally unlocks Po's kung fu reflexes by turning a battle over the last dumpling into martial arts training.
-Stitch's experiment number in Lilo & Stitch?|626|Disney fans celebrate "Stitch Day" every year on June 26—6/26—in honor of his experiment number.
-Lightning McQueen's signature catchphrase?|Ka-chow!|Lightning McQueen's racing number 95 is a tribute to 1995, the year Pixar released its very first movie, Toy Story.
-What powers Monstropolis better than screams?|Laughter|Sulley and Mike discover that a child's laugh generates ten times more energy than a scream.
-How many wishes does Aladdin's Genie grant?|Three|Aladdin uses his third and final wish to set Genie free rather than make himself a royal prince again.
-Meaning of 'Hakuna Matata' in Lion King?|No worries|"Hakuna Matata" is a real everyday phrase in the East African language Swahili.
-Mario Kart shell that chases 1st place?|Blue Spiny Shell|The dreaded Spiny Shell first appeared in 1996's Mario Kart 64 to keep races close when first place pulled far ahead.
-What makes Mario grow bigger?|Super Mushroom|Creator Shigeru Miyamoto was inspired by enchanting forest tales like Alice in Wonderland when making mushrooms grow Mario.
-Foods Sam-I-Am offers in Dr. Seuss?|Green eggs and ham|Dr. Seuss wrote the entire 1960 book using just 50 different words to win a bet with his publisher.
-First berries Pete the Cat steps in?|Strawberries|After turning his white shoes red in strawberries, Pete steps in blueberries, mud, and finally a bucket of water.
-What has hands and a face, but no arms or legs?|A clock|Clock hands spin "clockwise" because early European clockmakers copied the direction a sundial's shadow moves in the Northern Hemisphere.
-What goes up when rain comes down?|An umbrella|The word "umbrella" comes from the Latin word "umbra," meaning shadow, because early umbrellas were made to block sunlight.
-Fastest spotted land cat?|Cheetah|A cheetah can accelerate from zero to 60 mph in about three seconds—faster than many sports cars.
-How many colors in a rainbow?|Seven|Sir Isaac Newton divided the rainbow into seven named colors—red, orange, yellow, green, blue, indigo, and violet.
-Visitor who leaves money under your pillow?|Tooth Fairy|In Spain and Latin America, children are visited instead by a magical little mouse named Ratoncito Pérez.
-Shrek's waffle-loving talking sidekick?|Donkey|Voiced by Eddie Murphy, Donkey famously announces at their first campout, "In the morning, I'm making waffles!"
-Hiccup's black Night Fury dragon?|Toothless|DreamWorks animators modeled many of Toothless's mannerisms and giant green eyes after a real pet black cat.
-Bluey's dad's name?|Bandit|Cleverly fitting for a cartoon dog, Bandit works professionally as an archaeologist—meaning his job is digging up bones.
-Bluey's mum's name?|Chilli|Fitting another clever dog joke, Chilli works part-time in airport security.
-Puppy leader boy in PAW Patrol?|Ryder|Ten-year-old Ryder designed the pups' transforming vehicles and coordinates every mission from the Lookout tower.
-Block needed to build a Nether Portal?|Obsidian|Real-world obsidian is natural volcanic glass formed when lava cools rapidly, and a portal frame needs at least ten blocks.
-Dimension where the Ender Dragon lives?|The End|Minecraft's developers jokingly gave the Ender Dragon the official proper name "Jean?"—complete with the question mark.
-Color of Smurfs?|Blue|Created by Belgian artist Peyo in 1958, every Smurf is canonically described as standing "three apples high."
-Frozen solid form of water?|Ice|Water expands by about nine percent when it freezes, making ice less dense than liquid water so it floats.`;
+window.TRIVIA_RAW["5-10"] = `What color is a polar bear's fur?|White|Underneath all that white-looking fur, a polar bear's skin is actually jet black to soak up warmth from the sun!
+Which farm animal says "Moo" and gives us milk?|A cow|Cows have best friends in their herd and become calmer when standing right beside their favorite buddy.
+How many legs does a spider have?|Eight|Spiders are arachnids rather than insects, which always have six legs instead of eight.
+How many arms does an octopus have?|Eight|Along with its eight suction-cupped arms, an octopus has three hearts and bright blue blood!
+What flying insect visits flowers and makes sweet honey inside a hive?|A honeybee|Sealed pure honey never spoils—pots of honey over 3,000 years old found in ancient tombs are still safe to eat!
+What is a baby dog called?|A puppy|Puppies are born with their eyes and ears closed and spend about ninety percent of their first week sleeping.
+What is a baby cat called?|A kitten|All kittens are born with blue eyes, which gradually change to their adult eye color after several weeks.
+What is a baby kangaroo called?|A joey|A newborn kangaroo joey is no bigger than a jellybean when it first crawls into its mother's warm pouch.
+What is a baby frog with a swimming tail called?|A tadpole|Tadpoles breathe underwater through fish-like gills before growing lungs and four jumping legs.
+What colorful flying insect does a caterpillar turn into after leaving its chrysalis?|A butterfly|Butterflies taste leaves and flower nectar using tiny sensors right on the bottoms of their feet!
+Which spotted African animal has the longest neck of any animal on Earth?|A giraffe|Even though a giraffe's neck can reach six feet long, it has the exact same number of neck bones—seven—as a human!
+Which black-and-white bird wears a "tuxedo" of feathers and swims instead of flying?|A penguin|Penguins propose to their mates in Antarctica by searching the beach for the smoothest pebble as a gift.
+What is the fastest land animal on Earth, famous for its black spots?|A cheetah|A cheetah can sprint from zero to 60 miles per hour in about three seconds—faster than many sports cars!
+What is the largest animal living anywhere on Earth today?|The blue whale|A blue whale's heart is roughly the size of a golf cart, and its tongue weighs as much as an elephant!
+Which orange-and-black striped big cat is the largest wild cat in the world?|A tiger|Just like human fingerprints, no two tigers ever have the exact same pattern of stripes—even on their skin underneath!
+Which slow-moving reptile pulls its head and legs inside a hard shell to stay safe?|A turtle (or tortoise)|A turtle's shell isn't a separate house it can crawl out of—it is actually fused right to the turtle's ribs and backbone!
+Which furry night-flying mammal hangs upside down to sleep inside caves?|A bat|Bats are the only mammals in the world capable of true powered flight rather than just gliding.
+Which farm bird lays the eggs we eat for breakfast and says "Cluck"?|A chicken (hen)|Mother hens softly cluck to their unhatched chicks inside the eggs—and the chicks peep right back through the shell!
+Which pink farm animal with a curly tail rolls in cool mud because it cannot sweat?|A pig|Despite their messy reputation, pigs are among the smartest, cleanest farm animals and use mud like natural sunscreen.
+Which sleek ocean fish has rows of replaceable sharp teeth and a dorsal fin on its back?|A shark|Sharks have zero bones in their bodies—their entire skeletons are made of flexible cartilage, just like the tip of your nose!
+What color do you get when you mix yellow paint and blue paint together?|Green|Artists call red, yellow, and blue primary colors because mixing them creates secondary colors like green, orange, and purple.
+What color do you get when you mix red paint and white paint together?|Pink|Adding white paint to any bright color creates a lighter shade that artists call a "tint."
+What color do you get when you mix red paint and yellow paint together?|Orange|Before English speakers named the color after the citrus fruit in the 1500s, they simply called orange things "yellow-red"!
+How many sides does a triangle have?|Three|The "tri" at the start of triangle means three—just like the three wheels on a tricycle or three horns on a Triceratops!
+How many sides are on a red street stop sign?|Eight|Stop signs are eight-sided octagons so drivers can recognize them right away even when looking at the back of the sign.
+What bright color are school buses painted across North America?|Yellow (School Bus Yellow)|Safety experts chose that bright mango-yellow shade in 1939 because human eyes spot it faster in morning fog than any other color!
+What solid does liquid water turn into when it freezes?|Ice|Because water expands slightly as it freezes, ice cubes are lighter than liquid water and float right at the top of your glass.
+How many colors are in a classic rainbow?|Seven|Kids remember the seven rainbow colors in order—red, orange, yellow, green, blue, indigo, violet—using the name "ROY G. BIV."
+Which planet in our solar system is famous for its wide, bright rings?|Saturn|Saturn's giant rings are made of billions of chunks of sparkling water ice ranging from tiny grains to house-sized boulders!
+Which rusty-colored neighbor planet is nicknamed "The Red Planet"?|Mars|Mars looks red from Earth because the dust covering its ground is full of rusty iron minerals.
+What giant glowing star lights and warms the Earth every daytime?|The Sun|More than one million planet Earths could fit inside the Sun if the Sun were a hollow ball!
+How many hours are in one full day and night?|24 hours|Ancient Egyptians divided daytime into twelve sundial hours and nighttime into twelve star-watching hours thousands of years ago.
+How many months are in one calendar year?|12 months|Seven months have 31 days, four months have 30 days, and February stands alone with 28 (or 29 in a leap year).
+Which season comes right after winter, when buds open and flowers bloom?|Spring|Longer hours of spring daylight signal hibernating bears and groundhogs that it is time to wake up!
+What handheld item pops open over your head to keep you dry in the rain?|An umbrella|Early umbrellas thousands of years ago were actually invented to shade people from hot sun rather than rain!
+What magical visitor leaves money under your pillow when you lose a baby tooth?|The Tooth Fairy|In Spain and Mexico, kids leave lost baby teeth out for a friendly magical mouse named Ratoncito Perez instead!
+Which jolly man in a red suit rides a sleigh pulled by reindeer on Christmas Eve?|Santa Claus|Department-store illustrators and Coca-Cola paintings in the 1930s helped popularize Santa's rosy-cheeked red velvet suit.
+What big orange round gourd do families carve into jack-o'-lanterns for Halloween?|A pumpkin|Pumpkins grow on trailing ground vines, and giant contest pumpkins can weigh more than a small family car!
+In The Three Little Pigs, who huffs and puffs to blow the first two houses down?|The Big Bad Wolf|Only the third little pig's sturdy house built out of bricks stands strong against the wolf's huffing and puffing.
+In Goldilocks and the Three Bears, whose porridge, chairs, and beds does Goldilocks test out?|Papa Bear, Mama Bear, and Baby Bear (The Three Bears)|In Robert Southey's earliest 1837 printed version of the tale, the trespasser wasn't a little girl at all—it was a cranky old woman!
+In the classic nursery rhyme, what tiny creature climbed up the waterspout?|The Itsy Bitsy Spider|Generations of toddlers have practiced finger coordination by twisting thumbs and forefingers upward like climbing spider legs.
+Which nursery-rhyme egg character sat on a wall and had a great fall?|Humpty Dumpty|Surprisingly, the rhyme never actually says Humpty Dumpty is an egg—Lewis Carroll's Through the Looking-Glass popularized drawing him as one!
+In Dr. Seuss's famous rhyming book, what two green breakfast foods does Sam-I-Am offer?|Green eggs and ham|Dr. Seuss wrote the entire book Green Eggs and Ham using just 50 different words to win a friendly $50 bet!
+Which mischievous Dr. Seuss cat visits on a rainy day wearing a tall red-and-white striped hat?|The Cat in the Hat|Published in 1957, The Cat in the Hat was written to replace dull school primers with fun rhymes kids couldn't put down.
+What giant friendly red dog is best pals with a girl named Emily Elizabeth?|Clifford the Big Red Dog|Author Norman Bridwell almost named the giant puppy "Tiny" as a joke before his wife suggested "Clifford" instead!
+What kind of curious animal travels around with the Man with the Yellow Hat?|A monkey (Curious George)|Husband-and-wife authors H.A. and Margret Rey escaped wartime Europe on homemade bicycles carrying the original Curious George manuscript!
+In Little Red Riding Hood, whose cottage in the woods is Red Riding Hood bringing treats to?|Her grandmother's cottage|Charles Perrault first published the cautionary fairy tale in France over 325 years ago in 1697.
+What color puppy is Bluey on the hit kids' show Bluey?|Blue|Bluey is an Australian Cattle Dog—also called a Blue Heeler—and she is actually a girl puppy!
+What is the name of Bluey's younger sister?|Bingo|Bingo is a reddish-tan Red Heeler puppy just like their mum, Chilli.
+What kind of animal are Peppa and her little brother George on Peppa Pig?|Pigs|Peppa Pig has been translated into over forty languages and airs in more than 180 countries around the world.
+Who lives in a pineapple under the sea in the town of Bikini Bottom?|SpongeBob SquarePants|Creator Stephen Hillenburg taught marine biology to kids in Southern California before inventing SpongeBob!
+Who is SpongeBob SquarePants's silly pink starfish best friend who lives under a rock?|Patrick Star|Patrick lives at 120 Conch Street—two doors down from SpongeBob's pineapple with grumpy Squidward stuck right in the middle!
+Which bright-yellow electric mouse is the most famous Pokémon mascot in the world?|Pikachu|Pikachu stores electricity inside the two red circles on its cheeks and releases lightning bolts when startled.
+Who is Mario's taller twin brother who wears green overalls and a green "L" cap?|Luigi|Nintendo created Luigi for 1983's Mario Bros. arcade game by swapping Mario's colors to green so Player 2 stood out!
+What power-up item makes Mario grow bigger in Super Mario games?|A Super Mushroom|Game creator Shigeru Miyamoto drew inspiration from magical shrinking-and-growing mushrooms in stories like Alice in Wonderland.
+What super-fast video-game hedgehog has bright blue spikes and red sneakers?|Sonic the Hedgehog|Sonic loves eating chili dogs and collects golden rings to protect himself as he loops through Green Hill Zone.
+In Minecraft, what sneaky green four-legged monster hisses right before exploding?|A Creeper|Creepers are terrified of tame cats in Minecraft and will turn around and run away whenever a cat walks nearby!
+On PAW Patrol, what kind of animals are Chase, Marshall, Skye, and Rubble?|Dogs (rescue puppies)|Each PAW Patrol pup has a doghouse that transforms straight into their rescue truck, fire engine, bulldozer, or helicopter!
+Which furry red monster on Sesame Street talks in the third person and loves giggling?|Elmo|Tickle Me Elmo dolls sparked one of the biggest holiday toy crazes in history when they launched in 1996.
+Which friendly yellow Sesame Street bird stands over eight feet tall?|Big Bird|Puppeteer Caroll Spinney performed Big Bird for nearly fifty years by holding his right arm high overhead inside Big Bird's neck!
+Which grumpy green Sesame Street Muppet loves trash and lives inside a metal garbage can?|Oscar the Grouch|In Episode 1 of Sesame Street back in 1969, Oscar's fur was actually bright orange before turning green in Season 2!
+Which googly-eyed blue Sesame Street Muppet gobbles plates of chocolate chip cookies?|Cookie Monster|The cookies Cookie Monster chomps onscreen are homemade rice-flour prop cookies baked without chocolate or sugar so they don't grease his blue fur!
+In Pixar's Cars, what is red race car Lightning McQueen's signature catchphrase?|Ka-chow!|Lightning McQueen's racing number 95 honors 1995—the year Pixar released its very first movie, Toy Story!
+In Finding Nemo, what kind of orange-and-white striped reef fish are Nemo and his dad Marlin?|Clownfish|Real clownfish live safely nestled inside stinging sea anemones because a special mucus coat protects their scales!
+In Kung Fu Panda, what kind of black-and-white bear is martial-arts hero Po?|A giant panda|Voiced by Jack Black, Po works in his adoptive goose dad Mr. Ping's noodle shop before learning kung fu.
+In Shrek, what talking four-legged sidekick loves making waffles in the morning?|Donkey|Voiced by Eddie Murphy, Donkey never stops chattering on their quest to rescue Princess Fiona.
+In How to Train Your Dragon, what color are the scales on Hiccup's Night Fury dragon Toothless?|Black|Animators modeled Toothless's big green eyes, ear twitches, and playful pounces after a studio artist's pet black cat!
+In Despicable Me, what yellow fruit are the Minions wildly obsessed with eating?|Bananas|Along with bananas, the goggle-wearing Minions also sing a silly love song to apples—"papoy" and "bapple" in Minionese!
+In Toy Story, what boy's name is written in marker on the bottom of Woody's boot?|Andy|Whenever Andy walks into his bedroom, every toy freezes lifelessly on the floor in a split second!
+In Lilo & Stitch, what sunny U.S. island state do Lilo and her big sister Nani live in?|Hawaii (on the island of Kauai)|Lush watercolor backgrounds—rather than standard flat paint—were used across Lilo & Stitch to capture Hawaii's rainy green valleys.
+In Moana, what kind of clumsy farm bird is Moana's boat stowaway Heihei?|A rooster (chicken)|Heihei constantly tries to peck and swallow rocks on the canoe instead of actual birdseed!
+In Aladdin, how many wishes does the blue Genie grant when you rub his magic lamp?|Three wishes|Genie's only rules are that he can't make anyone fall in love, bring people back from the dead, or grant extra wishes.
+In The Lion King, what carefree two-word English meaning translates "Hakuna Matata"?|No worries|"Hakuna Matata" is a real everyday Swahili phrase spoken across East Africa.
+Which superhero wears a red-and-blue webbed costume and climbs up skyscraper walls?|Spider-Man|High-school student Peter Parker gained his spider-powers after being bitten at a science exhibit by a radioactive spider.
+Which caped superhero from the planet Krypton wears a big red "S" shield on his chest?|Superman|Raised on a Kansas farm as Clark Kent, Superman disguises himself in everyday life simply by wearing eyeglasses and combing his hair differently!
+Which cape-and-cowl superhero protects Gotham City and drives the Batmobile?|Batman|Unlike Superman or Spider-Man, Bruce Wayne has zero superpowers and relies on detective brains, martial arts, and cool gadgets.
+What cold, sweet dessert is scooped onto cones or sundaes in flavors like vanilla and chocolate?|Ice cream|Americans celebrate National Ice Cream Month every July, with vanilla and chocolate topping favorite-flavor polls year after year.
+What fluffy movie-theater snack pops open from heated kernels of corn?|Popcorn|Each popcorn kernel pops because a tiny droplet of water trapped inside turns to steam until the hull flips inside out!
+What favorite round Italian meal starts with dough topped with tomato sauce and melted cheese?|Pizza|Pepperoni is America's #1 pizza topping, appearing on roughly one out of every three pizzas ordered!
+What crunchy breakfast food comes in boxes and is eaten with cold milk and a spoon?|Cereal|Corn Flakes were invented by accident in Michigan in 1894 when cooked wheat berries were left out stale and rolled thin!
+In which global sport do players kick a ball into a net without touching it with their hands?|Soccer (football)|Only one player on each team—the goalkeeper inside the penalty box—is allowed to grab the soccer ball with their hands.
+In baseball, how many strikes does a batter get before they are called "out"?|Three strikes|That baseball rule gave everyday English the famous expression, "Three strikes and you're out!"
+Which famous meat-eating dinosaur's name means "Tyrant Lizard King"?|Tyrannosaurus rex (T. rex)|A full-grown T. rex was about the length of a school bus and had serrated teeth the size of bananas!
+Which plant-eating dinosaur had three horns on its face and a bony shield around its neck?|Triceratops|"Triceratops" literally translates from Greek as "three-horned face."
+Which long-necked dinosaurs—like Brachiosaurus—were the tallest and heaviest land animals ever?|Sauropods (or Brachiosaurus)|Unlike most dinosaurs whose front legs were shorter, Brachiosaurus had longer front legs than hind legs—built just like a giant giraffe!
+Riddle time: What has a face and two hands on the wall, yet has no arms or legs?|A clock|Before mechanical clocks, people told daytime hours outdoors by watching shadows move across round sundials.
+Riddle time: What bathroom item gets wetter and wetter the more it dries you off?|A towel|Fluffy cotton terrycloth towels soak up water fast because their surface is woven from thousands of tiny thread loops!
+What sweet liquid do bees sip from flowers using their long tongues?|Nectar|Bees carry flower nectar home in a special "honey stomach" separate from their regular tummy!
+Which tiny round red beetle with black spots do gardeners love because it eats plant pests?|A ladybug (ladybird beetle)|A single hungry ladybug can gobble up more than 5,000 plant-eating aphids over its lifetime!
+How many wheels are on a standard kid's tricycle?|Three wheels|One big pedal wheel in front and two steady wheels in back keep tricycles upright without needing balance yet.
+How many wheels are on a standard bicycle?|Two wheels|The "bi" at the start of bicycle comes from the Latin word for "two."
+What nutritious white drink from dairy farms is rich in calcium for strong teeth and bones?|Milk|Adding chocolate syrup turns a cold glass of milk into cafeteria favorite chocolate milk!
+What long curved yellow fruit comes wrapped in its own easy-to-peel skin?|A banana|Because bananas float in water, tossing an unpeeled banana into a sink bowl makes it bob right at the surface!
+Which sweet red berry wears roughly 200 tiny yellow seeds on the OUTSIDE of its skin?|A strawberry|Strawberries are the only common fruit that wear their seeds on the outside instead of tucked inside!
+Which furry household pet purrs softly when petted and always lands on its feet?|A cat|A cat's purr vibrates at a low, soothing frequency and kittens start purring when they are only a few days old!
+Which loyal household pet wags its tail when excited and plays fetch at the park?|A dog|A dog's wet nose has up to 300 million scent receptors—making its sense of smell at least 10,000 times stronger than ours!
+What bright-orange root vegetable do cartoon bunnies like Bugs Bunny love crunching on?|Carrots|Wild carrots hundreds of years ago were mostly purple or white until Dutch farmers bred sweet bright-orange carrots!
+What fluffy white shapes float across the blue sky and drop rain or snow?|Clouds|Even though a puffy white afternoon cumulus cloud looks weightless, the water droplets inside an average cloud weigh over a million pounds!
+What do bears and groundhogs do inside cozy dens to sleep away the cold winter months?|Hibernate|During winter hibernation, a groundhog's heart slows down from 80 beats per minute to just four or five beats per minute!
+What colorful wax sticks come in a 24- or 64-pack box—sometimes with a built-in sharpener—for coloring?|Crayons|Crayola sold its very first eight-pack box of wax crayons in 1903 for just five cents!`;
 
-window.TRIVIA_RAW["11-19"] = `Giant yellow banana skin in Fortnite?|Peely|Peely debuted in Chapter 1 Season 8, and his yellow peel gradually develops brown ripe spots the longer a match lasts.
-Flying vehicle at start of Fortnite matches?|Battle Bus|Epic Games added an actual button prompt letting players "Thank the Bus Driver" before jumping out in 2018.
-Classic skyscraper city POI in Fortnite?|Tilted Towers|Added in January 2018, Tilted Towers had one famously unlucky shop building that got destroyed and rebuilt almost every season.
-Fortnite jug restoring full health and shield?|Chug Jug|Drinking an original Chug Jug took a nerve-wracking 15 full seconds to restore 100 health and 100 shield.
-Default blonde soldier face of Fortnite?|Jonesy|In Fortnite's storyline, Jonesy's full name is Agent John Jones, voiced in cinematic events by actor Troy Baker.
-Real name of Purple Guy / Springtrap in FNAF?|William Afton|William Afton co-founded Fazbear Entertainment alongside his engineering partner Henry Emily.
-Pirate Cove animatronic fox in FNAF?|Foxy|In the original Five Nights at Freddy's, Foxy is the only animatronic you actually see sprinting down the hall on camera.
-Famous 1987 animatronic chomp incident in FNAF lore?|The Bite of '87|Phone Guy mentions the Bite of '87 on Night 1 to explain why the animatronics are no longer allowed to roam during daytime hours.
-Words written on Chica's bib in FNAF?|LET'S EAT!!!|Classic Chica's bib reads "LET'S EAT!!!", while Toy Chica's bib in Five Nights at Freddy's 2 changes to "LET'S PARTY!"
-Kate Bush song saving Max in Stranger Things?|Running Up That Hill|Released in 1985, the song surged into the Billboard Hot 100 top five for the very first time 37 years later in 2022.
-Eddie Munson's D&D club in Stranger Things?|Hellfire Club|Hawkins High's Dungeons & Dragons group borrowed its name from the classic villain society in Marvel's X-Men comics.
-Season 4 main villain in Stranger Things?|Vecna|Actor Jamie Campbell Bower spent over seven hours in the makeup chair each filming day because Vecna's suit was 90 percent practical prosthetics.
-Frozen waffles Eleven loves in Stranger Things?|Eggos|Actress Millie Bobby Brown admitted she actually disliked eating cold waffles between takes on set.
-Singer of 'drivers license' and GUTS?|Olivia Rodrigo|"drivers license" debuted straight at number one on the Billboard Hot 100 in January 2021 when Olivia Rodrigo was 17.
-Pop singer of 'Espresso' and 'Please Please Please'?|Sabrina Carpenter|Both 2024 smashes appeared on her album Short n' Sweet, with "Please Please Please" becoming her first Billboard Hot 100 number-one hit.
-Singer of 'What Was I Made For?' with Finneas?|Billie Eilish|Written for the Barbie soundtrack with her brother Finneas, the ballad won both an Oscar and the Grammy for Song of the Year.
-Pop star behind 'HOT TO GO!' cheer dance?|Chappell Roan|Chappell Roan wrote the spelled-out arm dance so she could live out her childhood dream of performing like a cheerleader.
-Rapper who performed 'Not Like Us' at Super Bowl?|Kendrick Lamar|Kendrick Lamar performed the five-time Grammy-winning track at the Super Bowl LIX Halftime Show in February 2025.
-British punk Spider-Man in Across the Spider-Verse?|Hobie Brown (Spider-Punk)|Animators rendered Hobie's jacket, guitar, and body at mismatched frame rates so he looked like a moving punk-rock collage.
-Leader of Spider Society in Spider-Verse?|Miguel O'Hara (Spider-Man 2099)|Voiced by Oscar Isaac, Miguel O'Hara lacks a traditional Spider-Sense and instead has talons and venomous fangs.
-Miles Morales's uncle who is the Prowler?|Aaron Davis|Two-time Oscar winner Mahershala Ali voices Uncle Aaron in the animated Spider-Verse films.
-Slang short for charisma?|Rizz|Popularized online by streamer Kai Cenat, "rizz" was named Oxford University Press's official Word of the Year in 2023.
-Slang for a friend taxing a bite of food?|Fanum Tax|The phrase started with streamer Fanum playfully claiming a "tax" bite from his AMP housemates' takeout orders.
-Jawline tongue-posture trend on TikTok?|Mewing|Named after British orthodontist John Mew, the gesture turned into a classroom meme for pretending you couldn't speak mid-streak.
-Slang points lost when tripping in public?|Aura points|Embarrassing public slip-ups earn jokes like "minus 1,000 aura," treating coolness like a live video-game scoreboard.
-Slang word for lone-wolf alpha archetype?|Sigma|Sigma comes from the eighteenth letter of the Greek alphabet and became internet shorthand for a self-reliant lone wolf.
-MrBeast's chocolate bar brand?|Feastables|YouTuber Jimmy Donaldson launched Feastables in January 2022, selling over a million chocolate bars in its first 72 hours.
-Drink brand co-founded by Logan Paul and KSI?|PRIME|Former boxing rivals Logan Paul and KSI teamed up to launch PRIME Hydration in January 2022.
-Most feared wire-task room in Among Us?|Electrical|On The Skeld map, a blind-spot divider right beside a floor vent made Electrical notorious for surprise Impostor ambushes.
-Floor shortcut used by Impostors in Among Us?|Vents|Originally exclusive to Impostors, vent travel was later given to the Engineer crewmate role with a cooldown timer.
-Wednesday Addams's school on Netflix?|Nevermore Academy|Nevermore Academy takes its name from Edgar Allan Poe's "The Raven," and the show makes Poe the school's most famous alumnus.
-Wednesday's colorful werewolf roommate?|Enid Sinclair|Played by Emma Myers, Enid decorates her half of Ophelia Hall's stained-glass dorm window in bright rainbow colors.
-Percy Jackson's pen-sword name?|Riptide (Anaklusmos)|Forged from Celestial Bronze, Riptide disguises itself as an ordinary ballpoint pen and always returns to Percy's pocket if lost.
-Greek god who is Percy Jackson's dad?|Poseidon|As a son of the sea god Poseidon, Percy stays in Cabin 3 at Camp Half-Blood and heals rapidly when touching water.
-Yellow triangle dream demon in Gravity Falls?|Bill Cipher|Series creator Alex Hirsch voiced Bill Cipher himself and modeled him after the pyramid eye on the U.S. one-dollar bill.
-Mabel's pet pig in Gravity Falls?|Waddles|Astrophysicist Neil deGrasse Tyson guest-starred as Waddles in the episode where the pig eats brain-enhancing goop.
-Yellow brawler rarity tier above Mythic in Brawl Stars?|Legendary|Legendary brawlers sit above the red Mythic tier and are highlighted in signature bright gold-yellow in the Brawler menu.
-Silent cactus brawler who never speaks in Brawl Stars?|Spike|Despite being one of Brawl Stars' mascot characters since launch, Spike has zero spoken voice lines in the entire game.
-Elixir cost of Mega Knight in Clash Royale?|Seven|Spending seven out of ten maximum Elixir drops Mega Knight onto the arena with a heavy area-damage landing slam.
-Radiant healer who revives teammates in Valorant?|Sage|Hailing from China, Sage is one of Valorant's original launch agents and uses her "Resurrection" ultimate to revive fallen allies.
-Nail-tech lore character in Dress to Impress?|Lana|Players uncovered an elaborate hidden horror storyline behind salon nail technician Lana through secret diaries and quests.
-Floating fairy companion in Genshin Impact?|Paimon|The Traveler rescues Paimon from drowning with a fishing rod at the start of the game and famously jokes that she is "emergency food."
-Flickering-light hallway monster in Roblox Doors?|Rush (or Ambush)|Flickering hallway lights warn hotel guests to dive into a wardrobe seconds before Rush screams through the room.
-Gumball's goldfish brother with legs?|Darwin|Darwin started out as Gumball's pet goldfish before magically sprouting legs, lungs, and joining the Watterson family.
-Human teen witch in Disney's Owl House?|Luz Noceda|Because humans lack a witch's magical bile sac, Luz casts spells in the Boiling Isles by drawing ancient symbol glyphs.
-Sister carried in Tanjiro's box in Demon Slayer?|Nezuko|Tanjiro carries Nezuko on his back inside a lightweight paulownia-wood box during the day to protect her from sunlight.
-Blindfolded 'Hollow Purple' sorcerer in Jujutsu Kaisen?|Satoru Gojo|Gojo wears a black blindfold to reduce the constant sensory overload caused by his inherited Six Eyes perception.
-Quirk All Might passes to Deku?|One For All|Izuku Midoriya becomes the ninth wielder of One For All in hilarious fashion—by eating a glowing strand of All Might's hair.
-Rubber pirate captain in One Piece?|Monkey D. Luffy|Creator Eiichiro Oda launched Luffy's adventure in Weekly Shonen Jump in 1997, making One Piece the best-selling manga series in history.
-Dual-camera 2-minute daily photo app?|BeReal|Founded in France, BeReal sends everyone a simultaneous alert once a day to snap an unfiltered front-and-back photo in two minutes.
-Paid subscription for animated Discord emojis?|Discord Nitro|Launched in 2017, Discord Nitro unlocked animated GIF avatars, cross-server custom emojis, and high-resolution screen streaming.
-Insulated handled tumbler craze in schools?|Stanley Quencher|Though the 40-ounce pastel Quencher became a modern school craze, inventor William Stanley Jr. actually founded the brand in 1913.
-Masked Minecraft YouTuber famous for Manhunt?|Dream|In his viral Manhunt series, Dream raced to defeat the Ender Dragon before a team of hunter friends could eliminate him once.
-Crowned pig Minecraft legend ('never dies')?|Technoblade|Mojang honored his legacy in 2022 by placing a golden crown on the pig in the official Minecraft launcher artwork.
-Guardrail-free space track in Mario Kart 8?|Rainbow Road|Rainbow Road has served as the final course of the Special Cup in every mainline Mario Kart game since 1992.
-Minecraft fighter added to Smash Bros. Ultimate?|Steve|Steve's surprise Smash Bros. reveal livestream in October 2020 generated so many posts at once that it briefly broke Twitter.
-Tanuki who gives home loans in Animal Crossing?|Tom Nook|Despite internet memes calling him a ruthless landlord, Tom Nook charges zero percent interest and sets no payment deadlines.
-Building ability in Zelda: Tears of the Kingdom?|Ultrahand|Ultrahand is named after a real extendable plastic grabber toy invented at Nintendo in 1966 long before it made video games.
-VR monkey game where you walk with arms?|Gorilla Tag|Created by solo developer Kerestell Smith in 2021, Gorilla Tag skips joysticks completely so players move by swinging their real arms.
-Co-op horror game collecting scrap for quota?|Lethal Company|Solo indie developer Zeekerss built Lethal Company using proximity voice chat so teammates abruptly go silent when monsters grab them.
-Blue vent toy monster in Poppy Playtime?|Huggy Wuggy|Standing nearly eighteen feet tall, Huggy Wuggy chases players through narrow conveyor-belt vents in Chapter 1's climax.
-Threatening green owl mascot for language streaks?|Duo (Duolingo)|Duolingo embraced the internet's "Spanish or vanish" streak jokes so fully that mischievous Duo skits became its official brand voice.
-Hardest color group in NYT Connections?|Purple|Each daily Connections board ranks its four categories from straightforward to tricky in order: yellow, green, blue, and purple.
-Correct-spot tile color in Wordle?|Green|Software engineer Josh Wardle originally built Wordle as a private puzzle gift for his word-game-loving partner—and named it after himself.
-Concert accessories traded at Taylor's Eras Tour?|Friendship bracelets|The stadium-wide trading tradition started from a single lyric in her 2022 song "You're On Your Own, Kid."
-Tyler, the Creator album featuring 'EARFQUAKE'?|IGOR|Released in 2019, IGOR debuted at number one on the Billboard 200 and earned Tyler his first Grammy Award.
-SZA album featuring 'Kill Bill' and 'Snooze'?|SOS|The album cover of SOS recreates an iconic 1997 photograph of Princess Diana sitting alone at the edge of a yacht's diving board.
-Barbie movie meme paired with Oppenheimer?|Barbenheimer|Both blockbuster films premiered on the exact same day—July 21, 2023—inspiring hundreds of thousands of fans to watch both back to back.
-Ken's official job in the Barbie movie?|Beach|As Ryan Gosling's Ken earnestly explains in the film, his profession isn't lifeguard or surfer—it is simply "Beach."
-Giant desert worms ridden in Dune: Part Two?|Sandworms|Known to the Fremen of Arrakis as Shai-Hulud, sandworms are summoned using rhythmic sand thumpers and steered with Maker hooks.
-John B's friend group in Outer Banks?|The Pogues|Working-class Pogues live on the south side of Kildare Island, squaring off against the wealthy rival Kooks.
-Brothers in The Summer I Turned Pretty?|Conrad and Jeremiah|Conrad and Jeremiah Fisher spend every summer with Belly Conklin's family at the fictional coastal town of Cousins Beach.
-District 12 singer in Ballad of Songbirds & Snakes?|Lucy Gray Baird|Actress Rachel Zegler performed Lucy Gray's Appalachian-inspired folk songs live on camera rather than lip-syncing to studio tracks.
-Sport Nick Nelson plays in Heartstopper?|Rugby|Creator Alice Oseman first launched Heartstopper as an independent webcomic in 2016 before adapting it into the hit Netflix series.
-Dojo motto in Cobra Kai?|Strike First. Strike Hard. No Mercy.|Painted directly on the dojo wall since 1984's The Karate Kid, the three-part creed became Johnny Lawrence's toughest lesson to unlearn.
-Green-skinned witch in Wicked?|Elphaba|Author Gregory Maguire coined the name "Elphaba" from the phonetic initials of Oz creator L. Frank Baum—L-F-Ba.
-Sparkling rare-colored Pokémon variant?|Shiny Pokémon|Introduced in Pokémon Gold and Silver, modern base odds of encountering a wild Shiny Pokémon without boosts are just 1 in 4,096.
-Car-soccer video game?|Rocket League|Rocket League is actually the 2015 sequel to a 2008 PS3 game genuinely titled Supersonic Acrobatic Rocket-Powered Battle-Cars.
-Evil corporation in Stardew Valley?|JojaMart|Developer Eric Barone spent over four years creating all of Stardew Valley's code, pixel art, dialogue, and music completely solo.
-Blue-hoodie skeleton boss in Undertale?|Sans|Sans is named after the Comic Sans typeface, which is the exact font used for almost all of his dialogue.
-Boss who Cuphead owed soul contracts to?|The Devil|Cuphead's developers drew and inked tens of thousands of animation frames by hand on paper using real 1930s cartoon techniques.
-Post Malone & Swae Lee song Miles Morales sings in Spider-Verse?|Sunflower|"Sunflower" became the first song in Recording Industry Association of America history to earn Double-Diamond (20x Platinum) certification.
-K-pop group behind 'Pink Venom'?|BLACKPINK|Four-member group BLACKPINK made festival history in 2023 as the first Korean music act ever to headline Coachella.
-Classroom quiz game with 4 colored shapes?|Kahoot!|Founded in Norway in 2013, Kahoot! pairs its famous countdown lobby music with a red triangle, blue diamond, yellow circle, and green square.
-Flashcard website famous for 'Match' mode?|Quizlet|Fifteen-year-old high schooler Andrew Sutherland coded the original Quizlet in 2005 to help himself pass a French vocabulary test.
-Fire icon for daily snaps on Snapchat?|Snapstreak|The flame icon appears once two friends exchange photo or video Snaps—not text chats—for three consecutive days.
-Purple McDonald's shake crime-scene trend?|Grimace Shake|Released in June 2023 for Grimace's birthday, the berry-flavored purple shake sparked millions of dramatic horror-movie parody videos.
-Tony Stark's iconic four words right before snapping in Endgame?|I am Iron Man|Tony originally stayed silent during the snap until film editor Jeff Ford suggested shooting the callback line during final reshoots.
-Holiday celebrated in Pixar's Coco?|Day of the Dead|Glowing orange marigold petals form the bridge from the Land of the Dead because traditional Mexican altars use their scent and color to guide spirits home.
-Vegetable Rick turns himself into?|A pickle|The Season 3 episode "Pickle Rick" won Rick and Morty its very first Primetime Emmy Award for Outstanding Animated Program in 2018.
-Boy running on train tracks in Subway Surfers?|Jake|Launched in 2012, Subway Surfers became the very first game on the Google Play Store to cross one billion downloads.
-One-hit-restart rhythm platformer with spikes?|Geometry Dash|Swedish solo developer Robert Topala released Geometry Dash in 2013 with just seven levels before player-built courses turned it into a precision phenomenon.
-Ocean clan in Avatar: Way of Water?|Metkayina|Filming underwater motion capture for the Metkayina scenes, actress Kate Winslet held her breath for an astonishing seven minutes and fourteen seconds.
-K-pop group behind 'Dynamite' and 'Butter'?|BTS|Released in August 2020, "Dynamite" was BTS's first fully English-language single and their first number-one hit on the U.S. Billboard Hot 100.
-Three Spider-Man actors in No Way Home?|Holland, Maguire, Garfield|Andrew Garfield spent months denying he was in the 2021 movie during interviews before surprising packed theaters alongside Tobey Maguire.
-Roblox anime game inspired by One Piece?|Blox Fruits|Just like Devil Fruits in One Piece, eating a Blox Fruit grants special combat powers while making deep ocean water damage your health.
-Boss summoned by voodoo doll in Terraria?|Wall of Flesh|Tossing a Guide Voodoo Doll into Underworld lava summons the Wall of Flesh, and defeating it permanently transforms the world into Hardmode.
-Apple earbud noise-blocking feature?|Active Noise Cancellation|Active Noise Cancellation uses tiny microphones to generate inverted sound waves that cancel outside noise before it reaches your eardrum.
-Artist behind 'Blinding Lights'?|The Weeknd|Billboard officially crowned "Blinding Lights" the greatest Hot 100 chart hit of all time after it spent 90 weeks on the chart.
-Main singer of 'Good Luck, Babe!'?|Chappell Roan|Born Kayleigh Rose Amstutz, she chose her stage name to honor her late grandfather Dennis Chappell and his favorite cowboy song, "The Strawberry Roan."`;
+window.TRIVIA_RAW["11-19"] = `In Minecraft, what is the name of the classic default character wearing a light-blue shirt?|Steve|Minecraft creator Notch picked the everyday name "Steve?" off the cuff as a joke—and the community made it official!
+In Minecraft, what mining tool must you craft first so you can break stone and coal blocks?|A pickaxe|Breaking stone with bare hands drops nothing—crafting at least a wooden pickaxe unlocks Cobblestone and the Stone Age advancement!
+In Minecraft, what giant black flying boss guards the exit portal inside The End dimension?|The Ender Dragon|Defeating the Ender Dragon drops a one-of-a-kind Dragon Egg trophy and triggers Minecraft's scrolling poem credits.
+At the start of every Fortnite Battle Royale match, what flying vehicle drops all 100 players onto the island?|The Battle Bus|Suspended underneath a giant hot-air balloon, the blue Battle Bus lets players press a button to "Thank the Bus Driver" before skydiving!
+In Among Us, what are the secret sabotaging traitors hiding among the Crewmates called?|Impostors|Created by tiny studio Innersloth in 2018, Among Us sat quiet for two years before exploding globally during 2020 livestreams.
+In Mario Kart, what slippery yellow item spins out any racer who drives right over it?|A banana peel|Holding the item button down drags a banana peel right behind your kart tailpipe as a shield against incoming Red Shells!
+In Mario Kart, what winged shell rockets straight past everyone to crash down on the racer in 1st place?|The Blue Spiny Shell (Blue Shell)|Developers invented the Blue Shell for Mario Kart 64 to keep races exciting and prevent 1st place from pulling miles ahead.
+Who is the pink-dress-wearing ruler of the Mushroom Kingdom often kidnapped by Bowser in Mario games?|Princess Peach|Early English manuals called her "Princess Toadstool" until 1996's Super Mario 64 popularized her original Japanese name, Peach, worldwide.
+In Five Nights at Freddy's, what nerve-wracking overnight job does the player work at Freddy Fazbear's Pizza?|Night-shift security guard|Surviving from 12:00 AM to 6:00 AM requires rationing limited building battery power between security cameras, hall lights, and blast doors!
+What kind of top-hat-wearing animatronic animal is mascot Freddy Fazbear himself in FNAF?|A brown bear|Creator Scott Cawthon designed FNAF in 2014 after players joked that the cute beavers in his earlier family game looked like creepy animatronics!
+Which massive online game platform uses blocky customizable avatars and a virtual currency called Robux?|Roblox|Over half of all U.S. kids and teens under sixteen have played Roblox, choosing from millions of user-created obstacle courses and roleplay games.
+In Pokémon games and anime, what red-and-white sphere do Trainers throw to catch wild Pokémon?|A Poké Ball|Upgraded Ultra Balls and guaranteed-catch Master Balls give Trainers much higher odds of capturing rare Legendary Pokémon.
+In Animal Crossing, which business-minded tanuki raccoon sets players up with zero-interest home loans?|Tom Nook|Tom Nook's twin nephews Timmy and Tommy run Nook's Cranny general store on your island.
+In the hit video game Rocket League, what sport do teams play using rocket-boosted cars?|Soccer|Players flip, boost up arena walls, and fly mid-air to knock a giant metallic ball into the opposing net.
+In the endless-runner mobile game Subway Surfers, who chases graffiti artist Jake down the train tracks?|The grumpy Inspector (guard) and his dog|Launched in 2012, Subway Surfers became the very first mobile game in history to pass one billion downloads on Google Play.
+In Nintendo's The Legend of Zelda series, what is the name of the green-clad hero who wields the Master Sword?|Link|First-time players have accidentally called Link "Zelda" since 1986—even though Zelda is actually the princess of Hyrule!
+On Netflix's Stranger Things, what number tattooed on her wrist gives Millie Bobby Brown's character her name?|Eleven (011)|Millie Bobby Brown shaved her real long brown hair down to a buzzcut on camera at age eleven to film Season 1!
+On Stranger Things, what toasted frozen breakfast food is Eleven famously obsessed with eating?|Eggo waffles|Kellogg's reported a real nationwide spike in frozen Eggo waffle sales right after Season 1 premiered on Netflix in 2016.
+On the hit Netflix series Wednesday, which deadpan Addams Family daughter attends Nevermore Academy?|Wednesday Addams|Jenna Ortega choreographed Wednesday's viral school-dance routine ("Goo Goo Muck") herself just two days before cameras rolled!
+In the Harry Potter series, what high-flying wizarding sport is played on broomsticks with four balls?|Quidditch|Catching the tiny winged Golden Snitch earns the Seeker's team 150 points and immediately ends a Quidditch match.
+Which Hogwarts house—with a lion crest and scarlet-and-gold colors—is home to Harry, Ron, and Hermione?|Gryffindor|Hogwarts's four houses are Gryffindor, Slytherin, Ravenclaw, and Hufflepuff—sorted at the start of Year 1 by a talking Sorting Hat.
+What distinctive shape is the famous magical scar on Harry Potter's forehead?|A lightning bolt|Author J.K. Rowling said she gave Harry a lightning-bolt scar right above his eye simply because it was the coolest shape she could think of!
+In the Percy Jackson series, which Greek god of the oceans is Percy's father?|Poseidon|Author Rick Riordan invented Percy Jackson as bedtime stories for his son Haley—giving Percy ADHD and dyslexia as demigod battle reflexes!
+In The Hunger Games, what signature weapon does District 12 tribute Katniss Everdeen master?|A bow and arrow|Archery clubs across North America saw teen sign-ups surge to record highs after The Hunger Games hit theaters in 2012.
+Finish Spider-Man's famous superhero lesson from Uncle Ben: "With great power comes great ___."|Responsibility|That legendary line first appeared in the very last caption box of Spider-Man's 1962 comic-book debut, Amazing Fantasy #15!
+In Avengers: Infinity War and Endgame, which giant purple villain collects all six Infinity Stones on a golden gauntlet?|Thanos|Actor Josh Brolin wore a grey motion-capture suit with a tall foam Thanos head mounted on a backpack pole so Avengers actors looked up at his real height!
+What iconic four words does Tony Stark speak right before snapping the Infinity Stones in Avengers: Endgame?|I am Iron Man.|That line brought the Marvel Cinematic Universe full circle—echoing the exact final line Tony spoke at the press conference ending 2008's Iron Man!
+In Marvel movies, what round, nearly indestructible star-emblem weapon does Captain America throw and catch?|His vibranium shield|In comic-book and movie lore, vibranium absorbs kinetic impact vibrations—explaining why bullets drop flat instead of ricocheting dangerously!
+Which Marvel Avenger—the Norse God of Thunder—summons lightning with his enchanted hammer Mjolnir?|Thor|According to Odin's enchantment etched on Mjolnir's side, only someone who is truly "worthy" can lift the hammer off the ground.
+In Pixar's Inside Out 2, which frazzled bright-orange emotion arrives in Riley's mind as she starts high-school camp?|Anxiety|Released in summer 2024, Inside Out 2 earned nearly $1.7 billion worldwide to become Pixar's highest-grossing movie ever.
+In 2023's blockbuster movie Barbie, which actor played surfboard-loving blonde Ken ("I'm Just Ken")?|Ryan Gosling|Ryan Gosling brought an entire 65-person cast of tuxedoed Kens onstage with Slash to perform "I'm Just Ken" live at the 2024 Oscars!
+On the animated sci-fi comedy Rick and Morty, what green food did scientist Rick turn himself into on his workbench?|A pickle ("Pickle Rick!")|Season 3's "Pickle Rick" episode won Rick and Morty its very first Primetime Emmy Award in 2018.
+On Disney's mystery cartoon Gravity Falls, what are the first names of the twin brother and sister staying at the Mystery Shack?|Dipper and Mabel (Pines)|Creator Alex Hirsch modeled Dipper and Mabel directly on growing up alongside his own real-life twin sister, Ariel!
+In SpongeBob SquarePants, what secret-formula burger is the #1 bestseller at the Krusty Krab?|The Krabby Patty|Tiny green villain Sheldon J. Plankton across the street at the Chum Bucket spends every episode scheming to steal the Krabby Patty formula.
+In the anime and manga series One Piece, what power did pirate captain Monkey D. Luffy gain from eating a Devil Fruit?|His body stretches like rubber|Wearing his trademark straw hat, Luffy sails the Grand Line with his Straw Hat Pirates crew in search of the legendary One Piece treasure.
+In Dragon Ball Z, which spiky-haired Saiyan martial artist fires the blue "Kamehameha" energy wave?|Goku (Son Goku)|Creator Akira Toriyama borrowed the attack name "Kamehameha" from real-life Hawaiian King Kamehameha I during a visit to Hawaii!
+In the anime Naruto, what high-ranking village leader title does young ninja Naruto Uzumaki dream of earning?|Hokage|Hidden Leaf Village carves the faces of every past Hokage into a towering cliffside monument inspired by Mount Rushmore.
+Which short-form vertical video app made 15-to-60-second dance challenges and "For You" feeds a global phenomenon?|TikTok|TikTok launched internationally in 2017 before merging with lip-sync app Musical.ly in August 2018.
+Which disappearing-photo messaging app uses a white ghost silhouette on a bright-yellow app icon?|Snapchat|Stanford students Evan Spiegel, Bobby Murphy, and Reggie Brown originally prototyped Snapchat in 2011 as a class project called "Picaboo"!
+On Snapchat, what flame-emoji counter tracks how many consecutive days two friends send photo or video Snaps back and forth?|A Snapstreak|If twenty-four hours start running out without both friends snapping, an hourglass emoji pops up warning the streak is about to expire!
+Which video platform rewards creators with Silver (100K), Gold (1M), and Diamond (10M) Play Button plaques?|YouTube|The very first video ever uploaded to YouTube—"Me at the zoo" on April 23, 2005—is just nineteen seconds long and still online today!
+Which mega-popular YouTuber—real name Jimmy Donaldson—is known for massive cash challenges and Feastables chocolate?|MrBeast|Starting out filming teenage Minecraft and Call of Duty commentary in North Carolina at age thirteen, MrBeast grew into the most-subscribed creator on YouTube.
+Which free language-learning app uses a famously persistent green owl mascot named Duo to nag you about daily streaks?|Duolingo|Co-founder Luis von Ahn also helped invent CAPTCHA—those squiggly-letter security boxes websites used to prove you weren't a robot!
+In The New York Times' daily five-letter puzzle Wordle, what color does a tile turn when a letter is in the exact right spot?|Green|Yellow means the letter is in the word in a different spot, grey means it isn't in the word at all, and green means bullseye!
+Which colorful classroom quiz game plays catchy lobby music while students tap four shape buttons on their phones or laptops?|Kahoot!|Founded in Norway in 2013, Kahoot! turns classroom review days into live speed-and-accuracy leaderboard showdowns.
+Which voice, video, and text chat app—marked by a smiling purple controller mascot named Clyde—uses community "Servers"?|Discord|Built in 2015 so friends could talk lag-free while playing PC games together, Discord expanded into study groups and clubs worldwide.
+Which music-streaming app releases a viral personalized year-end recap every December called "Wrapped"?|Spotify|Launched in Sweden in 2008, Spotify rolled out its shareable annual Wrapped story cards in 2016.
+At Taylor Swift's Eras Tour concerts, what handmade beaded items did fans trade with strangers up and down stadium aisles?|Friendship bracelets|Fans brought thousands of letter-beaded bracelets to trade after hearing a single line about making friendship bracelets in "You're On Your Own, Kid."
+Which teen singer-actress broke streaming records in January 2021 with her debut breakup ballad "drivers license"?|Olivia Rodrigo|"drivers license" debuted straight at #1 on the Billboard Hot 100 just months after Olivia Rodrigo earned her real California learner's permit!
+Which Grammy- and Oscar-winning singer writes and records chart-topping hits like "bad guy" and "Birds of a Feather" with her brother Finneas?|Billie Eilish|Billie Eilish and Finneas recorded her Grammy-sweeping debut album inside Finneas's small childhood bedroom in Los Angeles!
+Which seven-member South Korean pop group topped global charts with English-language hits "Dynamite" and "Butter"?|BTS|Known to their global fanbase "ARMY" as RM, Jin, Suga, J-Hope, Jimin, V, and Jung Kook, BTS debuted in Seoul in 2013.
+What modern slang word—shortened from the middle of the word "charisma"—was crowned Word of the Year in 2023?|Rizz|Before "rizz" went viral online, almost nobody guessed it came straight from the middle syllable of "cha-ris-ma"!
+What everyday three-letter texting acronym stands for "laughing out loud"?|LOL|Early internet users first typed "LOL" on Canadian bulletin boards in the late 1980s, and Oxford added it to the dictionary in 2011.
+In sports and pop culture, what four-letter word—matching a horned farm animal—is an acronym for "Greatest Of All Time"?|GOAT|Heavyweight boxing champion Muhammad Ali popularized "The Greatest," and rapper LL Cool J turned "G.O.A.T." into an acronym on his 2000 album!
+What giant 40-ounce insulated tumbler with a side handle and reusable straw became an everywhere trend in schools?|The Stanley Quencher (Stanley cup)|Before becoming a pastel school-hallway craze in the 2020s, Stanley sold rugged green steel thermoses to construction workers and pilots for over a century!
+What lightweight foam clogs with ventilation holes on top let wearers snap decorative charms called "Jibbitz" into the holes?|Crocs|Originally designed in 2002 as non-slip boating shoes, a Colorado mom invented Jibbitz at home in 2005 before Crocs bought her company for $10 million!
+What wireless white in-ear headphones made by Apple charge inside a pocket-sized magnetic flip case?|AirPods|When Apple unveiled wireless AirPods alongside the headphone-jack-free iPhone 7 in 2016, critics mocked them—before they became the most popular earbuds on Earth!
+Which Mexican-inspired fast-food chain with a ringing bell sound sells Crunchwrap Supremes and neon-teal Baja Blast?|Taco Bell|Mountain Dew Baja Blast was formulated in 2004 exclusively to pair with Taco Bell food before fans begged for grocery-store cans!
+Which fast-food chicken chain uses billboard cows painting "Eat Mor Chikin" and closes every restaurant on Sundays?|Chick-fil-A|The capital "A" at the end of Chick-fil-A stands for "Grade A" top-quality chicken breast fillets.
+What rolled, crunchy tortilla-chip snack comes in purple bags dusted with fiery red chili-lime "Fuego" seasoning?|Takis|Invented in Mexico in 1999 and modeled after rolled taquitos, Takis Fuego became one of Gen Z's signature spicy snacks.
+Which sour-sugar-coated chewy candy shaped like little kids uses the slogan "First they're sour, then they're sweet"?|Sour Patch Kids|Introduced in the 1970s, Sour Patch Kids were originally shaped like little Martians to ride the sci-fi movie craze before switching to kids!
+Which classic chocolate sandwich cookie with white vanilla creme inside has been America's best-selling cookie for over a century?|Oreo|First baked in Manhattan in 1912, more than 40 billion Oreo cookies are now produced every single year worldwide.
+Which global coffeehouse chain with a green twin-tailed siren logo serves Frappuccinos, Refreshers, and Cake Pops?|Starbucks|Founded at Seattle's Pike Place Market in 1971, Starbucks took its name from Chief Mate Starbuck in the whaling novel Moby-Dick!
+In basketball, how many points do you score by sinking a shot from behind the curved outer arc?|Three points|The NBA didn't adopt the three-point line until 1979—borrowing the exciting long-range rule from the rival ABA league!
+In American football, how many points is a touchdown worth by itself before kicking the extra point?|Six points|In the earliest 1880s college football rulebooks, a touchdown was worth only four points while kicking a field goal was worth five!
+Which Argentine soccer superstar led Argentina to win the 2022 FIFA World Cup and later signed with Inter Miami?|Lionel Messi|Lionel Messi has won a record eight Ballon d'Or trophies honoring the top men's soccer player in the world.
+Which NBA superstar—nicknamed "King James"—passed Kareem Abdul-Jabbar in 2023 to become the NBA's all-time regular-season scoring leader?|LeBron James|Drafted straight out of Akron, Ohio's St. Vincent–St. Mary High School at age eighteen, LeBron played past twenty NBA seasons—even sharing the court with his son Bronny!
+How many players from ONE team are allowed on the court at the same time during a regulation basketball game?|Five players|Ten players total share the hardwood—typically a point guard, shooting guard, small forward, power forward, and center per side.
+What famous three-character chemical formula represents a molecule of pure water?|H2O|Every water molecule links two hydrogen atoms ("H2") to one oxygen atom ("O") shaped at an angle like Mickey Mouse ears!
+What invisible natural force keeps our feet on the ground and keeps the Moon orbiting around Earth?|Gravity|Because the Moon is smaller and less massive than Earth, lunar gravity is only one-sixth as strong—letting astronauts bound high across the surface!
+Which gas in the air do humans breathe in to survive while green trees and plants release it during photosynthesis?|Oxygen|Tiny ocean plankton and algae actually produce at least half of all the oxygen gas in Earth's atmosphere!
+Which vast ocean—the largest and deepest on Earth—washes along the west coast of California?|The Pacific Ocean|Explorer Ferdinand Magellan named it "Mar Pacifico" ("Peaceful Sea") in 1520 because he happened to sail into unusually calm weather!
+How many states make up the United States of America?|50 states|Alaska and Hawaii were the 49th and 50th states admitted to the Union, both joining in the same year—1959!
+Which city—home to the White House, Capitol Building, and Lincoln Memorial—is the capital of the United States?|Washington, D.C.|"D.C." stands for District of Columbia, a federal district carved out along the Potomac River that doesn't belong to any state.
+How many continents are taught on the standard seven-continent world map?|Seven continents|They are Asia, Africa, North America, South America, Antarctica, Europe, and Australia (Oceania).
+In geometry, how many degrees make a square corner "right angle"?|90 degrees|Four 90-degree right angles add up to 360 degrees—the exact total of a full circle or rectangle!
+In math, what number is the square root of 64 (because multiplying it by itself equals 64)?|8 (8 × 8 = 64)|Squaring numbers gets its name because an 8-by-8 grid—just like a chessboard—contains 64 unit squares!
+In English class, what part of speech names a person, place, thing, or idea?|A noun|Words that describe nouns are adjectives, while words that show action—like run, jump, or buzz—are verbs!
+Which wizarding villain—known cautiously as "He-Who-Must-Not-Be-Named"—is Harry Potter's arch-enemy?|Lord Voldemort (Tom Riddle)|In French translations of Harry Potter, his middle name changes to "Tom Elvis Jedusor" so the scrambled letters spell "Je suis Voldemort"!
+In Pixar's Up, what lifts retired balloon salesman Carl Fredricksen's entire house up into the clouds?|Thousands of helium balloons|Pixar animators rendered over 10,000 individual colorful balloons tugging on strings above Carl's chimney during the liftoff shot!
+In Disney's Ratatouille, what European capital city is home to Gusteau's five-star restaurant?|Paris, France|Pixar artists toured real Parisian rooftops, sewer tunnels, and brasseries—and noticed French chefs keep kitchen stations remarkably quiet and spotless!
+In Shrek, what royal curse transforms Princess Fiona every single night as soon as the sun sets?|She transforms into an ogre ("By night one way, by day another")|When true love's first kiss breaks the spell, Fiona stays in her ogre form permanently—surprising Shrek and herself!
+In Pixar's Monsters, Inc., how many eyeballs does round green scarer helper Mike Wazowski have?|One giant eyeball|Voiced by Billy Crystal, one-eyed Mike Wazowski hilariously gets his face covered up by barcodes and logos in every single TV ad and magazine!
+In Marvel's Spider-Man stories, what New York tabloid newspaper employs grumpy boss J. Jonah Jameson?|The Daily Bugle|Teenager Peter Parker pays his bills by snapping exclusive action photos of himself as Spider-Man with a webbed wall-mounted camera!
+Which DC superhero—princess Diana of Themyscira—carries the glowing golden Lasso of Truth?|Wonder Woman|Anyone wrapped inside Wonder Woman's unbreakable golden lasso is magically compelled to tell the complete truth!
+In Star Wars, what glowing energy blade weapon is wielded by Jedi Knights and Sith Lords?|A lightsaber|Sound designer Ben Burtt invented the lightsaber's famous hum by blending an old 35mm movie projector motor with buzz from a broken TV microphone cable!
+In Star Wars, what famous five-word family secret does Darth Vader reveal to Luke Skywalker in Cloud City?|I am your father. ("No, I am your father.")|Almost everyone misquotes it as "Luke, I am your father," even though Darth Vader actually replies, "No, I am your father!"
+Which yellow animated family—Homer, Marge, Bart, Lisa, and baby Maggie—lives in the town of Springfield?|The Simpsons|Running since December 1989 with nearly 800 episodes, The Simpsons is the longest-running American animated series and sitcom in TV history!
+On Nickelodeon's Avatar: The Last Airbender, which bald twelve-year-old monk with a blue arrow tattoo is the last Airbender?|Aang|Frozen inside an iceberg with his flying bison Appa for a century, Aang wakes up to master all four elements and restore peace.
+What sweet hazelnut-and-cocoa spread—invented in Italy—is famous on toast, crepes, and waffles?|Nutella|Italian baker Pietro Ferrero created Nutella's forerunner in the 1940s by stretching scarce postwar chocolate supplies with abundant local hazelnuts!
+What fizzy soft drink comes in a signature red can with white cursive script and was invented in Atlanta in 1886?|Coca-Cola|Pharmacist Dr. John Pemberton first sold Coca-Cola at an Atlanta soda fountain for five cents a glass!
+What colorful bite-sized fruit candies use the rainbow slogan "Taste the Rainbow"?|Skittles|Blindfolded taste tests surprise people because every Skittle has the exact same white sugar interior—the fruit flavors come largely from scent and shell!
+What classic playground game has one "It" player chase everyone else around the yard trying to touch them?|Tag|Variations like Freeze Tag, Flashlight Tag, and Shadow Tag are played on school playgrounds in almost every country on Earth!
+In the classic hand game Rock, Paper, Scissors, which throw beats Rock?|Paper ("Paper covers Rock")|Rock crushes Scissors, Scissors cuts Paper, and Paper covers Rock—a fair tiebreaker traced back over 2,000 years to Han dynasty China!
+How many days are in the month of October—ending on Halloween night?|31 days|Halloween always falls on October 31st, deriving its name from "All Hallows' Eve."
+Which nocturnal black-and-white striped mammal sprays a famously stinky scent up to ten feet away when cornered?|A skunk|Before spraying, a striped skunk gives fair warning—hissing, stomping its front feet, and doing a handstand to tell predators to back off!
+Which giant flightless African bird is the largest and heaviest living bird on Earth—and lays three-pound eggs?|The ostrich|Unable to fly, an ostrich sprints across open savannas at over 40 miles per hour—covering up to sixteen feet in a single stride!
+What hot molten rock erupts out of a volcano—called magma underground and ___ once it flows onto the surface?|Lava|Freshly erupted Hawaiian lava glows bright orange above 2,000 degrees Fahrenheit before cooling into black volcanic rock!
+Which stringed wooden orchestra instrument—the smallest and highest-pitched of its family—is tucked under your chin and played with a horsehair bow?|The violin|A standard violin bow isn't strung with nylon—it holds roughly 150 to 200 real horsehairs rubbed with tree resin (rosin) to grip the strings!
+What four cardinal directions appear on a map's compass rose?|North, East, South, and West|Generations of students memorize their clockwise order around a compass with fun mnemonics like "Never Eat Soggy Waffles"!`;
