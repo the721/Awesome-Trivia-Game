@@ -51,10 +51,52 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
 .q-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:2.5px solid var(--ink);border-radius:16px;background:var(--cream);margin-bottom:6px;font-weight:800;font-size:14px}
 .q-row.me{border-width:3px;box-shadow:3px 3px 0 var(--ink);background:#E0F7FA}
 .rank-pill{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:2px 8px;border:2px solid var(--ink);border-radius:12px;font-family:'Fredoka',sans-serif;font-size:12.5px;background:#fff}
+.age-warn{border:3px solid var(--ink);border-radius:16px;padding:10px 12px;margin-bottom:10px;font-weight:800;box-shadow:4px 4px 0 var(--ink);animation:cardPop .26s ease-out}
+.age-chip{display:inline-block;padding:1px 7px;border:1.8px solid var(--ink);border-radius:10px;font-family:'Fredoka',sans-serif;font-size:10.5px;background:var(--cream);margin-left:4px;vertical-align:middle}
+/* === FULLSCREEN PLAYER CELEBRATION OVERLAYS (iMessage-style) === */
+#celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden}
+@keyframes balloonRise{
+  0%{transform:translate3d(0,12vh,0) rotate(-4deg);opacity:1}
+  25%{transform:translate3d(var(--sway1,18px),-22vh,0) rotate(5deg);opacity:1}
+  55%{transform:translate3d(var(--sway2,-18px),-62vh,0) rotate(-5deg);opacity:1}
+  88%{opacity:1}
+  100%{transform:translate3d(var(--sway1,12px),-128vh,0) rotate(4deg);opacity:0}
+}
+.c-balloon{position:absolute;bottom:-140px;width:62px;height:78px;border-radius:50% 50% 48% 48%/54% 54% 46% 46%;border:3px solid var(--ink);box-shadow:inset -8px -8px 0 rgba(0,0,0,.12),3px 4px 0 rgba(20,20,20,.25);animation:balloonRise var(--dur,3.4s) cubic-bezier(.22,.68,.38,.98) var(--del,0s) forwards}
+.c-balloon::before{content:"";position:absolute;top:12px;left:13px;width:13px;height:20px;border-radius:50%;background:rgba(255,255,255,.68);transform:rotate(-24deg)}
+.c-balloon::after{content:"";position:absolute;bottom:-42px;left:50%;width:2px;height:40px;background:var(--ink);transform:translateX(-50%)}
+@keyframes fwBurst{
+  0%{transform:translate(-50%,-50%) rotate(var(--ang)) translateY(0) scale(.4);opacity:1}
+  70%{opacity:1}
+  100%{transform:translate(-50%,-50%) rotate(var(--ang)) translateY(calc(-1 * var(--dist,115px))) scale(1);opacity:0}
+}
+@keyframes fwFlash{0%{transform:translate(-50%,-50%) scale(.1);opacity:1}45%{transform:translate(-50%,-50%) scale(1.15);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+.c-fw-center{position:absolute;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);animation:fwFlash .85s ease-out var(--del,0s) both}
+.c-fw-spark{position:absolute;width:11px;height:22px;border-radius:8px;border:2px solid var(--ink);animation:fwBurst 1.05s cubic-bezier(.15,.82,.28,1) var(--del,0s) both}
+@keyframes smileyRoll{
+  0%{transform:translateX(-150px) translateY(0) rotate(0deg);opacity:1}
+  20%{transform:translateX(18vw) translateY(-22px) rotate(220deg)}
+  40%{transform:translateX(40vw) translateY(0) rotate(440deg)}
+  60%{transform:translateX(62vw) translateY(-20px) rotate(660deg)}
+  80%{transform:translateX(84vw) translateY(0) rotate(880deg);opacity:1}
+  100%{transform:translateX(118vw) translateY(-12px) rotate(1120deg);opacity:0}
+}
+.c-smiley{position:absolute;bottom:22px;left:0;width:96px;height:96px;border-radius:50%;background:var(--yel);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);display:flex;align-items:center;justify-content:center;animation:smileyRoll 2.9s linear var(--del,0s) both}
+@keyframes comicSlam{
+  0%{transform:translate(-50%,-50%) scale(0) rotate(-22deg);opacity:0}
+  18%{transform:translate(-50%,-50%) scale(1.18) rotate(7deg);opacity:1}
+  30%{transform:translate(-50%,-50%) scale(.94) rotate(-4deg);opacity:1}
+  45%{transform:translate(-50%,-50%) scale(1.06) rotate(3deg);opacity:1}
+  80%{transform:translate(-50%,-50%) scale(1.03) rotate(-2deg);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1.45) rotate(8deg);opacity:0}
+}
+.c-comic-wrap{position:absolute;top:46%;left:50%;width:min(92vw,410px);height:min(76vw,330px);display:flex;align-items:center;justify-content:center;animation:comicSlam 2.4s cubic-bezier(.18,.89,.32,1.2) forwards}
+.c-comic-word{position:relative;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(60px,17vw,96px);letter-spacing:3px;color:#fff;-webkit-text-stroke:4px var(--ink);text-shadow:6px 6px 0 var(--ink),-2px -2px 0 var(--ink);transform:rotate(-6deg)}
 </style>
 </head>
 <body>
 <div id="toast" class="box toast"></div>
+<div id="celebOverlay"></div>
 
 <div class="wrap">
   <!-- TOP UTILITY BAR -->
@@ -93,7 +135,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
     <div class="box" style="background:var(--yel);text-align:center;padding:28px">
       <div style="font-size:46px">👑</div>
       <h2 style="font-size:26px;margin:8px 0">HOST A GAME (Game Master)</h2>
-      <p style="font-weight:800;margin:8px 0 18px">Create a 4-letter Room Code + QR invite, mix Age Brackets, Topics, TV/Movies, Music &amp; Potent Potables (<span id="landingTotalLbl">1,800</span> Qs + Fun Facts), and referee buzzes!</p>
+      <p style="font-weight:800;margin:8px 0 18px">Create a 4-letter Room Code + QR invite, mix Age Brackets, Topics, TV/Movies, Music &amp; Potent Potables (<span id="landingTotalLbl">1,900</span> Qs + Fun Facts), and referee buzzes!</p>
       <button class="btn" style="background:var(--mag);color:#fff;font-size:19px;padding:14px 26px" onclick="goRole('host')">🎬 Launch Game Master</button>
     </div>
     <div class="box" style="background:var(--cyan);text-align:center;padding:28px">
@@ -215,6 +257,10 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
         <!-- QUESTION & ANSWER + FACT CONSOLE -->
         <div class="box" style="background:linear-gradient(135deg,var(--cyan),var(--cream),var(--yel))">
           <div class="box" style="box-shadow:none">
+            <div id="hostAgeWarnBar" class="age-warn hidden" style="background:var(--yel);color:var(--ink)">
+              <div id="hostAgeWarnTitle" class="arc" style="font-size:15.5px">⚠️ AGE BRACKET ROUND!</div>
+              <div id="hostAgeWarnSub" style="font-size:12.5px;margin-top:3px">Only matching age players can buzz in first for 2× Double Points!</div>
+            </div>
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
               <span id="qTargetBadge" class="badge" style="background:var(--mag);color:#fff">TARGET: READY</span>
               <label style="font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:5px">
@@ -248,10 +294,11 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
             <h2 style="font-size:19px">🚨 2. Buzzer &amp; Runner-Up Queue</h2>
             <span id="armBadge" class="badge" style="background:var(--pur);color:#fff">🔒 LOCKED</span>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
             <button id="armToggleBtn" class="btn" style="background:var(--mint)" onclick="toggleArm()">🔓 UNLOCK BUZZERS</button>
             <button class="btn" style="background:var(--cyan)" onclick="resetBuzzers(true)">🔄 RESET BUZZERS</button>
           </div>
+          <button id="unlockAllAgesBtn" class="btn hidden" style="width:100%;margin-bottom:12px;background:#FF6D00;color:#fff;font-size:14px" onclick="unlockAllAges()">🌍 UNLOCK ALL BUZZERS (OPEN TO ALL AGES)</button>
 
           <div id="spotlightBox" class="box" style="background:var(--cream);box-shadow:none;text-align:center;margin-bottom:12px">
             <div id="spotTitle" style="font-size:12px;font-weight:800;color:#555">🎤 ACTIVE FLOOR</div>
@@ -271,7 +318,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px">
             <h2 style="font-size:19px">🏆 3. Ranked Scoreboard</h2>
             <div style="display:flex;align-items:center;gap:6px">
-              <select id="ptStepSel" class="inp" style="width:auto;padding:5px 10px;font-size:13px;background:var(--yel)" onchange="ptStep=+this.value;renderReferee();renderScores()">
+              <select id="ptStepSel" class="inp" style="width:auto;padding:5px 10px;font-size:13px;background:var(--yel)" onchange="ptStep=+this.value;renderQA();renderReferee();renderScores();broadcastState()">
                 <option value="1">1 pt</option>
                 <option value="10" selected>10 pts</option>
                 <option value="100">100 pts</option>
@@ -293,9 +340,14 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
       <label style="font-size:12px;font-weight:800">4-LETTER ROOM CODE</label>
       <input id="pRoomInp" class="inp arc" maxlength="4" placeholder="QUIZ" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;margin:4px 0 12px">
       <label style="font-size:12px;font-weight:800">YOUR NAME / TEAM</label>
-      <input id="pNameInp" class="inp" maxlength="16" placeholder="Zack Attack" style="margin:4px 0 16px">
+      <input id="pNameInp" class="inp" maxlength="16" placeholder="Zack Attack" style="margin:4px 0 12px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px;margin-bottom:6px">
+        <label style="font-size:12px;font-weight:800">🎂 SELECT YOUR AGE RANGE(S)</label>
+        <span style="font-size:11.5px;font-weight:800;color:#6B21A8">Teams: tap all ages playing!</span>
+      </div>
+      <div id="pJoinAgesGrid" class="pill-grid" style="grid-template-columns:repeat(auto-fit,minmax(108px,1fr));margin-bottom:16px"></div>
       <button class="btn" style="width:100%;background:var(--mint);font-size:20px;padding:15px" onclick="joinRoom()">🚀 JOIN GAME</button>
-      <div id="pJoinMsg" style="text-align:center;font-weight:800;font-size:13px;margin-top:10px;color:#555">Unlocks synth audio &amp; keeps screen awake!</div>
+      <div id="pJoinMsg" style="text-align:center;font-weight:800;font-size:13px;margin-top:10px;color:#555">Age-bracket rounds award 2× Double Points!</div>
     </div>
 
     <div id="pLiveCard" class="hidden">
@@ -304,6 +356,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
         <div style="min-width:0">
           <div style="font-size:11px;font-weight:800;color:#666">ROOM <span id="pLiveRoom">----</span> <span id="wakeDot">☀️</span></div>
           <div id="pLiveName" class="arc" style="font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Player</div>
+          <div id="pLiveAges" style="font-size:11px;font-weight:800;color:#6B21A8;margin-top:2px"></div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
           <div style="text-align:center">
@@ -315,6 +368,12 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
             <div id="pLiveScore" class="arc" style="font-size:24px;color:var(--pur)">0</div>
           </div>
         </div>
+      </div>
+
+      <!-- Age-Bracket Warning Banner for Players -->
+      <div id="pAgeWarnBar" class="age-warn hidden" style="background:var(--yel);color:var(--ink)">
+        <div id="pAgeWarnTitle" class="arc" style="font-size:15px">⚠️ AGE BRACKET QUESTION!</div>
+        <div id="pAgeWarnSub" style="font-size:12.5px;margin-top:2px"></div>
       </div>
 
       <!-- Live Question & Post-Answer Fun Fact Card -->
@@ -372,6 +431,7 @@ window.addEventListener("error", function(e) {
 <script src="trivia-ages-1.js"></script>
 <script src="trivia-ages-2.js"></script>
 <script src="trivia-ages-3.js"></script>
+<script src="trivia-ages-4.js"></script>
 <script src="trivia-categories-1.js"></script>
 <script src="trivia-categories-2.js"></script>
 <script src="trivia-categories-3.js"></script>
@@ -390,7 +450,8 @@ const CORE_POOLS = [
   {id:"20-29",      group:"ages",     label:"Ages 20–29",      bg:"#FFD600", fg:"#141414", file:"trivia-ages-2.js"},
   {id:"30-39",      group:"ages",     label:"Ages 30–39",      bg:"#FF6D00", fg:"#fff",    file:"trivia-ages-2.js"},
   {id:"40-49",      group:"ages",     label:"Ages 40–49",      bg:"#FF2A85", fg:"#fff",    file:"trivia-ages-3.js"},
-  {id:"50-65+",     group:"ages",     label:"Ages 50–65+",     bg:"#9D4EDD", fg:"#fff",    file:"trivia-ages-3.js"},
+  {id:"50-64",      group:"ages",     label:"Ages 50–64",      bg:"#9D4EDD", fg:"#fff",    file:"trivia-ages-3.js"},
+  {id:"65+",        group:"ages",     label:"Ages 65+",        bg:"#00B0FF", fg:"#141414", file:"trivia-ages-4.js"},
 
   {id:"space",      group:"topics",   label:"🚀 Space",        bg:"#283593", fg:"#fff",    file:"trivia-categories-1.js"},
   {id:"science",    group:"topics",   label:"🧪 Science",      bg:"#00E676", fg:"#141414", file:"trivia-categories-1.js"},
@@ -501,7 +562,7 @@ for (const p of POOLS) {
       if (seenQuestions.has(norm)) { AUDIT.issues.push(`Duplicate question in [${p.label}] & [${seenQuestions.get(norm)}]: "${q}"`); poolIssues++; }
       else seenQuestions.set(norm, p.label);
     }
-    return {uid: p.id + ":" + i, poolId: p.id, label: p.badgeLabel || p.label, bg: p.bg, fg: p.fg, q, a, fact};
+    return {uid: p.id + ":" + i, poolId: p.id, group: p.group, label: p.badgeLabel || p.label, bg: p.bg, fg: p.fg, q, a, fact};
   });
   AUDIT.totalLoaded += DB[p.id].length;
   AUDIT.activePools += 1;
@@ -570,11 +631,13 @@ function tone(f, t, d, delay = 0, v = 0.18) {
   } catch (e) {}
 }
 const SFX = {
-  unlock: () => { tone(523, "triangle", .09); tone(784, "triangle", .14, .07); },
-  buzz:   () => { tone(587, "sawtooth", .08); tone(880, "square", .18, .06); },
-  win:    () => [523, 659, 784, 1046].forEach((f, i) => tone(f, "triangle", .16, i * .07)),
-  steal:  () => { tone(440, "square", .08); tone(660, "square", .08, .08); tone(990, "triangle", .2, .16); },
-  wrong:  () => { tone(185, "sawtooth", .2); tone(138, "sawtooth", .34, .17); }
+  unlock:  () => { tone(523, "triangle", .09); tone(784, "triangle", .14, .07); },
+  ageWarn: () => { tone(659, "square", .09); tone(523, "square", .09, .09); tone(880, "triangle", .22, .18); },
+  buzz:    () => { tone(587, "sawtooth", .08); tone(880, "square", .18, .06); },
+  win:     () => [523, 659, 784, 1046].forEach((f, i) => tone(f, "triangle", .16, i * .07)),
+  steal:   () => { tone(440, "square", .08); tone(660, "square", .08, .08); tone(990, "triangle", .2, .16); },
+  wrong:   () => { tone(185, "sawtooth", .2); tone(138, "sawtooth", .34, .17); },
+  locked:  () => { tone(220, "sine", .08, 0, .1); }
 };
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 function toggleMute() {
@@ -584,10 +647,17 @@ function toggleMute() {
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg; el.style.display = "block";
-  clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 2400);
+  clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 2600);
 }
 
-/* === 3. RANKING HELPER (SHARED BY HOST & PLAYERS) === */
+/* === 3. RANKING & AGE-BRACKET HELPERS (SHARED BY HOST & PLAYERS) === */
+const AGE_POOLS = POOLS.filter(p => p.group === "ages");
+const AGE_LABEL_MAP = new Map(AGE_POOLS.map(p => [p.id, p.label.replace(/^Ages\s+/i, "")]));
+
+function fmtAgeBadges(ages) {
+  if (!Array.isArray(ages) || !ages.length) return "";
+  return ages.map(id => `<span class="age-chip">${esc(AGE_LABEL_MAP.get(id) || id)}</span>`).join("");
+}
 function getRankedBoard() {
   const sorted = [...players.values()].sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
   const counts = new Map();
@@ -596,7 +666,7 @@ function getRankedBoard() {
   return sorted.map((p, idx) => {
     const rank = (p.score === prevScore) ? prevRank : (idx + 1);
     prevScore = p.score; prevRank = rank;
-    return {id: p.id, name: p.name, score: p.score, online: p.online, rank, tied: (counts.get(p.score) || 0) > 1};
+    return {id: p.id, name: p.name, ages: p.ages || [], score: p.score, online: p.online, rank, tied: (counts.get(p.score) || 0) > 1};
   });
 }
 function fmtRank(r, tied, score) {
@@ -610,7 +680,21 @@ let selPools = new Set(POOLS.filter(p => DB[p.id].length > 0).map(p => p.id));
 let askedSet = new Set();
 let curQ = null, showAns = true, armed = false, ptStep = 10;
 let buzzOrder = [], activeIdx = -1, eliminated = new Set(), firstTs = 0;
-let roundScored = false, roundWinnerId = null;
+let roundScored = false, roundWinnerId = null, roundAwardedPts = 0, roundWasDouble = false;
+let ageLockActive = false;
+
+function isAgeQuestion(q = curQ) {
+  return !!(q && q.group === "ages");
+}
+function playerMatchesAge(p, q = curQ) {
+  if (!isAgeQuestion(q)) return true;
+  return !!(p && Array.isArray(p.ages) && p.ages.includes(q.poolId));
+}
+function isPlayerEligibleToBuzz(p) {
+  if (!p || !armed || roundScored || eliminated.has(p.id)) return false;
+  if (isAgeQuestion() && ageLockActive) return playerMatchesAge(p);
+  return true;
+}
 
 function randCode() {
   const ch = "ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -621,6 +705,7 @@ function goRole(r) {
   document.getElementById("viewHost").classList.toggle("hidden", r !== "host");
   document.getElementById("viewPlayer").classList.toggle("hidden", r !== "player");
   if (r === "host" && !hostPeer) initHost(false);
+  if (r === "player") renderJoinAgePills();
 }
 function initHost(forceNew) {
   if (hostPeer && !forceNew) return;
@@ -646,10 +731,10 @@ function initHost(forceNew) {
     conn.on("close", () => {
       if (conn._pid && players.has(conn._pid)) players.get(conn._pid).online = false;
       conns.delete(conn._pid);
-      updateConnCount(); renderScores(); broadcastState();
+      updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
     });
   });
-  renderPools(); renderReferee(); renderScores();
+  renderPools(); renderQA(); renderReferee(); renderScores();
 }
 function updateConnCount() {
   document.getElementById("connCount").textContent = [...players.values()].filter(p => p.online).length;
@@ -660,12 +745,23 @@ function onHostData(conn, msg) {
     const pid = msg.pid || ("p_" + Math.random().toString(36).slice(2, 8));
     conn._pid = pid; conns.set(pid, conn);
     const prev = players.get(pid);
-    players.set(pid, {id: pid, name: String(msg.name || "Player").trim().slice(0, 16) || "Player", score: prev ? prev.score : 0, online: true});
-    updateConnCount(); renderScores(); broadcastState();
-    toast("🎉 " + players.get(pid).name + " joined!");
-  } else if (msg.type === "buzz" && armed && !roundScored && conn._pid && players.has(conn._pid)) {
+    const validAges = Array.isArray(msg.ages)
+      ? msg.ages.map(String).filter(id => AGE_LABEL_MAP.has(id))
+      : (prev && Array.isArray(prev.ages) ? prev.ages : []);
+    players.set(pid, {
+      id: pid,
+      name: String(msg.name || "Player").trim().slice(0, 16) || "Player",
+      ages: validAges,
+      score: prev ? prev.score : 0,
+      online: true
+    });
+    updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
+    const ageTxt = validAges.map(id => AGE_LABEL_MAP.get(id) || id).join(", ");
+    toast("🎉 " + players.get(pid).name + (ageTxt ? ` (${ageTxt})` : "") + " joined!");
+  } else if (msg.type === "buzz" && conn._pid && players.has(conn._pid)) {
     const pid = conn._pid;
-    if (eliminated.has(pid) || buzzOrder.some(b => b.id === pid)) return;
+    const p = players.get(pid);
+    if (!isPlayerEligibleToBuzz(p) || buzzOrder.some(b => b.id === pid)) return;
     const now = performance.now();
     if (!buzzOrder.length) {
       firstTs = now; buzzOrder.push({id: pid, delta: 0}); activeIdx = 0;
@@ -681,15 +777,23 @@ function broadcastState() {
   const activeEntry = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
   const activeName = activeEntry && players.get(activeEntry.id) ? players.get(activeEntry.id).name : "";
   const winnerName = roundWinnerId && players.get(roundWinnerId) ? players.get(roundWinnerId).name : "";
+  const isAgeQ = isAgeQuestion(curQ);
 
   for (const [pid, conn] of conns.entries()) {
     if (!conn.open) continue;
     const me = board.find(b => b.id === pid);
+    const pObj = players.get(pid);
     const qIdx = buzzOrder.findIndex(b => b.id === pid);
+    const ageEligible = playerMatchesAge(pObj, curQ);
     conn.send({
       type: "state",
       armed,
       ptStep,
+      awardedPts: roundScored ? roundAwardedPts : 0,
+      wasDouble: roundScored ? roundWasDouble : false,
+      isAgeQ,
+      ageLockActive: isAgeQ ? ageLockActive : false,
+      ageEligible,
       score: me ? me.score : 0,
       rank: me ? me.rank : 1,
       tied: me ? me.tied : false,
@@ -713,7 +817,7 @@ function broadcastState() {
   }
 }
 
-/* === 5. GM CONTROLS: POOLS, QUESTIONS + FACTS, SINGLE-AWARD LOCK & SCORES === */
+/* === 5. GM CONTROLS: POOLS, AGE-LOCK WARNINGS, DOUBLE POINTS & SCORES === */
 function forceUpdateApp() {
   const u = new URL(location.href);
   u.searchParams.set("v", Date.now());
@@ -780,18 +884,53 @@ function nextQuestion() {
   }
   curQ = pool[Math.floor(Math.random() * pool.length)];
   askedSet.add(curQ.uid);
+  resetBuzzers(document.getElementById("autoArmChk").checked, true);
   renderPools(); renderQA();
-  resetBuzzers(document.getElementById("autoArmChk").checked);
+  if (isAgeQuestion(curQ)) {
+    SFX.ageWarn();
+    toast(`⚠️ AGE TARGET QUESTION: ${curQ.label} Only! (2× Double Points!)`);
+  }
 }
 function renderQA() {
-  if (!curQ) return;
+  const warnBar = document.getElementById("hostAgeWarnBar");
+  if (!curQ) {
+    warnBar.classList.add("hidden");
+    return;
+  }
   const b = document.getElementById("qTargetBadge");
-  b.textContent = "TARGET: " + curQ.label.toUpperCase();
+  b.textContent = "TARGET: " + curQ.label.toUpperCase() + (isAgeQuestion(curQ) ? " • 2× BONUS" : "");
   b.style.background = curQ.bg; b.style.color = curQ.fg;
   document.getElementById("qText").textContent = curQ.q;
   document.getElementById("aText").textContent = showAns ? curQ.a : "••••••••••";
   document.getElementById("fText").textContent = showAns ? (curQ.fact || "—") : "••••••••••••••••••••";
   document.getElementById("ansBtn").textContent = showAns ? "🙈 Hide Answer" : "👁️ Show Answer";
+
+  if (isAgeQuestion(curQ)) {
+    warnBar.classList.remove("hidden");
+    const onlinePlayers = [...players.values()].filter(p => p.online);
+    const matching = onlinePlayers.filter(p => playerMatchesAge(p, curQ));
+    const titleEl = document.getElementById("hostAgeWarnTitle");
+    const subEl = document.getElementById("hostAgeWarnSub");
+    if (ageLockActive) {
+      if (onlinePlayers.length > 0 && matching.length === 0) {
+        warnBar.style.background = "#FF1744"; warnBar.style.color = "#fff";
+        titleEl.textContent = `🚨 WARNING: ${curQ.label.toUpperCase()} QUESTION — NO MATCHING PLAYERS IN ROOM!`;
+        subEl.textContent = `0 connected players selected ${curQ.label}. Tap "🌍 UNLOCK ALL BUZZERS" on the right to open the floor!`;
+      } else {
+        warnBar.style.background = "var(--yel)"; warnBar.style.color = "var(--ink)";
+        titleEl.textContent = `⚠️ AGE-RANGE QUESTION: ${curQ.label.toUpperCase()} ONLY! (2× DOUBLE POINTS = +${ptStep * 2} PTS)`;
+        subEl.textContent = matching.length
+          ? `Buzzers enabled ONLY for ${curQ.label}: ${matching.map(m => m.name).join(", ")}. If they miss or pass, tap "🌍 UNLOCK ALL BUZZERS"!`
+          : `Buzzers will restrict to ${curQ.label} players first (+${ptStep * 2} pts), or tap "🌍 UNLOCK ALL BUZZERS" anytime!`;
+      }
+    } else {
+      warnBar.style.background = "var(--cyan)"; warnBar.style.color = "var(--ink)";
+      titleEl.textContent = `🌍 ALL BUZZERS UNLOCKED FOR ${curQ.label.toUpperCase()} QUESTION!`;
+      subEl.textContent = `Other age ranges earn +${ptStep} pts • ${curQ.label} players still earn 2× (+${ptStep * 2} pts)!`;
+    }
+  } else {
+    warnBar.classList.add("hidden");
+  }
 }
 function toggleArm() {
   if (roundScored) return toast("Points already awarded! Tap Reset Buzzers or Next Question.");
@@ -799,12 +938,21 @@ function toggleArm() {
   if (armed) SFX.unlock();
   renderReferee(); broadcastState();
 }
-function resetBuzzers(armNow) {
+function unlockAllAges() {
+  if (!isAgeQuestion(curQ) || roundScored) return;
+  ageLockActive = false;
+  armed = true;
+  SFX.unlock();
+  toast("🌍 All buzzers unlocked! Every remaining player can buzz in now!");
+  renderQA(); renderReferee(); broadcastState();
+}
+function resetBuzzers(armNow, silentUnlock) {
   buzzOrder = []; activeIdx = -1; eliminated.clear();
-  roundScored = false; roundWinnerId = null;
+  roundScored = false; roundWinnerId = null; roundAwardedPts = 0; roundWasDouble = false;
+  ageLockActive = isAgeQuestion(curQ);
   armed = !!armNow;
-  if (armed) SFX.unlock();
-  renderReferee(); broadcastState();
+  if (armed && !silentUnlock) SFX.unlock();
+  renderQA(); renderReferee(); broadcastState();
 }
 function judge(correct) {
   // Hard single-award guard: prevents accidental double clicks from ever awarding points twice
@@ -814,14 +962,20 @@ function judge(correct) {
   const p = players.get(cur.id);
 
   if (correct) {
+    const isDouble = isAgeQuestion(curQ) && playerMatchesAge(p, curQ);
+    const pts = isDouble ? (ptStep * 2) : ptStep;
     roundScored = true;
     roundWinnerId = cur.id;
+    roundAwardedPts = pts;
+    roundWasDouble = isDouble;
     activeIdx = -1;
     armed = false;
     document.getElementById("correctBtn").disabled = true;
-    if (p) p.score += ptStep;
+    if (p) p.score += pts;
     SFX.win();
-    toast(`✅ +${ptStep} pts awarded once to ${p ? p.name : "Player"}!`);
+    toast(isDouble
+      ? `🎉 2× DOUBLE POINTS! +${pts} pts awarded to ${p ? p.name : "Player"}!`
+      : `✅ +${pts} pts awarded once to ${p ? p.name : "Player"}!`);
     renderScores(); renderReferee(); broadcastState();
   } else {
     // Wrong answer: 0 points deducted, pass to next in runner-up queue
@@ -835,51 +989,98 @@ function judge(correct) {
     } else {
       activeIdx = -1; buzzOrder = [];
       const onlinePlayers = [...players.values()].filter(pl => pl.online);
-      const anyEligible = !onlinePlayers.length || onlinePlayers.some(pl => !eliminated.has(pl.id));
-      armed = anyEligible;
-      toast(anyEligible ? "Queue empty — buzzers re-opened for remaining players!" : "All players guessed! Tap Next Question or Reset Buzzers.");
+      if (isAgeQuestion(curQ) && ageLockActive) {
+        const remTarget = onlinePlayers.filter(pl => playerMatchesAge(pl, curQ) && !eliminated.has(pl.id));
+        if (remTarget.length > 0) {
+          armed = true;
+          toast(`Queue empty — still open for remaining ${curQ.label} players, or tap 🌍 Unlock All Buzzers!`);
+        } else {
+          armed = false;
+          toast(`All ${curQ.label} players missed! Tap "🌍 UNLOCK ALL BUZZERS" to let other ages steal!`);
+        }
+      } else {
+        const anyEligible = !onlinePlayers.length || onlinePlayers.some(pl => !eliminated.has(pl.id));
+        armed = anyEligible;
+        toast(anyEligible ? "Queue empty — buzzers re-opened for remaining players!" : "All players guessed! Tap Next Question or Reset Buzzers.");
+      }
     }
-    renderReferee(); broadcastState();
+    renderQA(); renderReferee(); broadcastState();
   }
 }
 function renderReferee() {
   const ab = document.getElementById("armBadge"), btn = document.getElementById("armToggleBtn");
+  const uBtn = document.getElementById("unlockAllAgesBtn");
   const cBtn = document.getElementById("correctBtn"), wBtn = document.getElementById("wrongBtn");
   const spot = document.getElementById("spotlightBox"), jr = document.getElementById("judgeRow"), note = document.getElementById("spotNote");
 
-  cBtn.textContent = `✅ CORRECT (+${ptStep})`;
+  const cur = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
+  const curP = cur ? players.get(cur.id) : null;
+  const previewDouble = !!(curP && isAgeQuestion(curQ) && playerMatchesAge(curP, curQ));
+  const previewPts = previewDouble ? (ptStep * 2) : ptStep;
+
+  cBtn.textContent = previewDouble ? `✅ CORRECT (+${previewPts} • 2× BONUS!)` : `✅ CORRECT (+${previewPts})`;
   wBtn.textContent = `❌ WRONG (0) — NEXT`;
+
+  // Show/update Unlock All Buzzers button on Age Bracket rounds
+  if (isAgeQuestion(curQ) && !roundScored) {
+    uBtn.classList.remove("hidden");
+    if (ageLockActive) {
+      uBtn.disabled = false;
+      uBtn.style.background = "#FF6D00"; uBtn.style.color = "#fff";
+      const onlinePlayers = [...players.values()].filter(pl => pl.online);
+      const remTarget = onlinePlayers.filter(pl => playerMatchesAge(pl, curQ) && !eliminated.has(pl.id));
+      const needAttention = onlinePlayers.length > 0 && remTarget.length === 0;
+      uBtn.classList.toggle("pulse", needAttention);
+      uBtn.textContent = `🌍 UNLOCK ALL BUZZERS (OPEN BEYOND ${curQ.label.toUpperCase()})`;
+    } else {
+      uBtn.disabled = true;
+      uBtn.classList.remove("pulse");
+      uBtn.style.background = "var(--mint)"; uBtn.style.color = "var(--ink)";
+      uBtn.textContent = `✅ ALL BUZZERS UNLOCKED FOR ALL AGES`;
+    }
+  } else {
+    uBtn.classList.add("hidden");
+    uBtn.classList.remove("pulse");
+  }
 
   if (roundScored && roundWinnerId && players.get(roundWinnerId)) {
     ab.textContent = "✅ SCORED"; ab.style.background = "var(--mint)"; ab.style.color = "#141414";
     btn.textContent = "✅ POINTS LOCKED"; btn.disabled = true;
     cBtn.disabled = true; wBtn.disabled = true;
     spot.style.background = "var(--mint)";
-    document.getElementById("spotTitle").textContent = `🏆 AWARDED +${ptStep} PTS`;
+    document.getElementById("spotTitle").textContent = roundWasDouble
+      ? `🏆 AWARDED +${roundAwardedPts} PTS (2× AGE BONUS!)`
+      : `🏆 AWARDED +${roundAwardedPts} PTS`;
     document.getElementById("spotName").textContent = "🎉 " + players.get(roundWinnerId).name;
     jr.classList.add("hidden");
     note.classList.remove("hidden");
   } else {
     btn.disabled = false;
-    ab.textContent = armed ? "🔓 ARMED" : "🔒 LOCKED";
+    const lockTag = (armed && isAgeQuestion(curQ) && ageLockActive) ? `🔓 ${curQ.label.toUpperCase()} ONLY` : (armed ? "🔓 ARMED" : "🔒 LOCKED");
+    ab.textContent = lockTag;
     ab.style.background = armed ? "var(--green)" : "var(--pur)";
     ab.style.color = armed ? "#141414" : "#fff";
     btn.textContent = armed ? "🔒 LOCK BUZZERS" : "🔓 UNLOCK BUZZERS";
     btn.style.background = armed ? "var(--yel)" : "var(--mint)";
     note.classList.add("hidden");
 
-    const cur = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
-    if (cur && players.get(cur.id)) {
+    if (cur && curP) {
       cBtn.disabled = false; wBtn.disabled = false;
       spot.style.background = "var(--green)";
-      document.getElementById("spotTitle").textContent = activeIdx > 0 ? `🔥 STEAL ATTEMPT (#${activeIdx + 1})` : "🎉 FIRST ON BUZZER (#1)";
-      document.getElementById("spotName").textContent = players.get(cur.id).name;
+      document.getElementById("spotTitle").textContent = (activeIdx > 0 ? `🔥 STEAL ATTEMPT (#${activeIdx + 1})` : "🎉 FIRST ON BUZZER (#1)") + (previewDouble ? " • 🎯 2× ELIGIBLE" : "");
+      document.getElementById("spotName").textContent = curP.name;
       jr.classList.remove("hidden");
     } else {
       cBtn.disabled = true; wBtn.disabled = true;
       spot.style.background = "var(--cream)";
       document.getElementById("spotTitle").textContent = "🎤 ACTIVE FLOOR";
-      document.getElementById("spotName").textContent = armed ? "⚡ Buzzers Open! Waiting..." : "🔒 Buzzers Locked";
+      if (!armed && isAgeQuestion(curQ) && ageLockActive && eliminated.size > 0) {
+        document.getElementById("spotName").textContent = `Target age missed — Tap 🌍 Unlock All Buzzers!`;
+      } else if (armed && isAgeQuestion(curQ) && ageLockActive) {
+        document.getElementById("spotName").textContent = `⚡ Open for ${curQ.label} (2× Pts)...`;
+      } else {
+        document.getElementById("spotName").textContent = armed ? "⚡ Buzzers Open! Waiting..." : "🔒 Buzzers Locked";
+      }
       jr.classList.add("hidden");
     }
   }
@@ -890,7 +1091,7 @@ function renderReferee() {
   } else {
     ql.innerHTML = buzzOrder.map((b, i) => {
       const nm = esc(players.get(b.id)?.name || "Player");
-      const tag = b.id === roundWinnerId ? `🏆 +${ptStep}` : eliminated.has(b.id) ? "❌ Out (0)" : i === activeIdx ? "🎤 Active" : `⏳ #${i + 1}`;
+      const tag = b.id === roundWinnerId ? `🏆 +${roundAwardedPts}` : eliminated.has(b.id) ? "❌ Out (0)" : i === activeIdx ? "🎤 Active" : `⏳ #${i + 1}`;
       return `<div class="q-row" style="background:${b.id === roundWinnerId ? "var(--mint)" : (i === activeIdx ? "var(--yel)" : "var(--cream)")}">
         <span>#${i + 1} ${nm}</span><span>${i === 0 ? "0.00s" : "+" + b.delta.toFixed(2) + "s"} • ${tag}</span></div>`;
     }).join("");
@@ -903,7 +1104,7 @@ function adjScore(id, d) {
 function removeOfflinePlayer(id) {
   if (!players.has(id) || players.get(id).online) return;
   players.delete(id); conns.delete(id);
-  renderScores(); broadcastState();
+  renderQA(); renderReferee(); renderScores(); broadcastState();
 }
 function resetScores() {
   for (const p of players.values()) p.score = 0;
@@ -917,9 +1118,9 @@ function renderScores() {
     return;
   }
   sl.innerHTML = board.map(p => `<div class="q-row" style="background:${p.rank === 1 && p.score > 0 ? "var(--yel)" : "#fff"}">
-    <span style="display:flex;align-items:center;gap:7px;min-width:0">
+    <span style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap">
       <span class="rank-pill">${fmtRank(p.rank, p.tied, p.score)}</span>
-      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)} ${p.online ? "🟢" : "⚪"}</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)} ${p.online ? "🟢" : "⚪"}${fmtAgeBadges(p.ages)}</span>
     </span>
     <span style="display:flex;align-items:center;gap:5px;flex-shrink:0">
       <strong class="arc" style="font-size:17px;min-width:28px;text-align:right">${p.score}</strong>
@@ -938,10 +1139,132 @@ function copyInvite() {
   }
 }
 
-/* === 6. PLAYER CLIENT, WAKE LOCK, BUZZER & LIVE STANDINGS === */
+/* === 6. PLAYER CLIENT, AGE MULTI-SELECT, CELEBRATIONS & LIVE STANDINGS === */
 let pPeer = null, pConn = null, wakeLock = null, lastActiveId = null, lastWinnerId = null, lastQUid = null, lastFactShown = false, curPState = null;
 const myPid = sessionStorage.getItem("watg_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
 sessionStorage.setItem("watg_pid", myPid);
+
+let myAges = new Set();
+try {
+  const savedAges = JSON.parse(sessionStorage.getItem("watg_ages") || "[]");
+  if (Array.isArray(savedAges)) savedAges.filter(id => AGE_LABEL_MAP.has(id)).forEach(id => myAges.add(id));
+} catch (e) {}
+
+function renderJoinAgePills() {
+  const g = document.getElementById("pJoinAgesGrid");
+  if (!g) return;
+  g.innerHTML = "";
+  for (const p of AGE_POOLS) {
+    const on = myAges.has(p.id);
+    const btn = document.createElement("div");
+    btn.className = "age-pill" + (on ? "" : " off");
+    btn.style.background = p.bg;
+    btn.style.color = p.fg;
+    btn.style.padding = "8px 6px";
+    btn.innerHTML = `<div style="font-size:13.5px">${on ? "✅ " : ""}${esc(p.label)}</div>`;
+    btn.onclick = () => {
+      on ? myAges.delete(p.id) : myAges.add(p.id);
+      sessionStorage.setItem("watg_ages", JSON.stringify([...myAges]));
+      renderJoinAgePills();
+    };
+    g.appendChild(btn);
+  }
+}
+renderJoinAgePills();
+
+/* === 5 CUTE FULLSCREEN CELEBRATIONS (Balloons, Fireworks, Rolling Smiley, 70s BAM!, 70s BOOM!) === */
+let celebDeck = [];
+function triggerCelebration() {
+  const ov = document.getElementById("celebOverlay");
+  if (!ov) return;
+  ov.innerHTML = "";
+  clearTimeout(ov._cleanup);
+
+  if (!celebDeck.length) {
+    celebDeck = ["balloons", "fireworks", "smiley", "bam", "boom"];
+    for (let i = celebDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [celebDeck[i], celebDeck[j]] = [celebDeck[j], celebDeck[i]];
+    }
+  }
+  const kind = celebDeck.pop();
+  const colors = ["#FF2A85", "#00E5FF", "#FFD600", "#00F59B", "#9D4EDD", "#FF6D00"];
+
+  if (kind === "balloons") {
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement("div");
+      b.className = "c-balloon";
+      b.style.left = (3 + (i * 5.3) + (Math.random() * 3 - 1.5)) + "%";
+      b.style.background = colors[i % colors.length];
+      b.style.setProperty("--dur", (2.8 + Math.random() * 1.1).toFixed(2) + "s");
+      b.style.setProperty("--del", (Math.random() * 0.65).toFixed(2) + "s");
+      b.style.setProperty("--sway1", ((i % 2 === 0 ? 1 : -1) * (14 + Math.random() * 18)).toFixed(0) + "px");
+      b.style.setProperty("--sway2", ((i % 2 === 0 ? -1 : 1) * (14 + Math.random() * 18)).toFixed(0) + "px");
+      ov.appendChild(b);
+    }
+  } else if (kind === "fireworks") {
+    const spots = [
+      {x: 24, y: 30, del: 0.00},
+      {x: 76, y: 26, del: 0.22},
+      {x: 50, y: 20, del: 0.45},
+      {x: 30, y: 52, del: 0.68},
+      {x: 72, y: 48, del: 0.90},
+      {x: 50, y: 36, del: 1.12}
+    ];
+    spots.forEach((sp, idx) => {
+      const col = colors[idx % colors.length];
+      const ctr = document.createElement("div");
+      ctr.className = "c-fw-center";
+      ctr.style.left = sp.x + "%"; ctr.style.top = sp.y + "%";
+      ctr.style.background = "#fff";
+      ctr.style.setProperty("--del", sp.del + "s");
+      ov.appendChild(ctr);
+      for (let r = 0; r < 14; r++) {
+        const s = document.createElement("div");
+        s.className = "c-fw-spark";
+        s.style.left = sp.x + "%"; s.style.top = sp.y + "%";
+        s.style.background = r % 2 === 0 ? col : colors[(idx + 2) % colors.length];
+        s.style.setProperty("--ang", Math.round((360 / 14) * r) + "deg");
+        s.style.setProperty("--dist", (85 + (r % 2) * 38) + "px");
+        s.style.setProperty("--del", sp.del + "s");
+        ov.appendChild(s);
+      }
+    });
+  } else if (kind === "smiley") {
+    [0, 0.26, 0.52].forEach((del, i) => {
+      const sm = document.createElement("div");
+      sm.className = "c-smiley";
+      if (i > 0) { sm.style.width = "68px"; sm.style.height = "68px"; sm.style.bottom = (26 + i * 6) + "px"; sm.style.background = i === 1 ? "#00F59B" : "#00E5FF"; }
+      sm.style.setProperty("--del", del + "s");
+      sm.innerHTML = `<svg viewBox="0 0 100 100" width="84%" height="84%">
+        <circle cx="34" cy="38" r="7" fill="#141414"/>
+        <circle cx="66" cy="38" r="7" fill="#141414"/>
+        <circle cx="23" cy="54" r="8" fill="#FF2A85" opacity=".45"/>
+        <circle cx="77" cy="54" r="8" fill="#FF2A85" opacity=".45"/>
+        <path d="M 26 55 Q 50 82 74 55" fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round"/>
+      </svg>`;
+      ov.appendChild(sm);
+    });
+  } else {
+    const isBam = (kind === "bam");
+    const outerCol = isBam ? "#FFD600" : "#00E5FF";
+    const innerCol = isBam ? "#FF2A85" : "#FF6D00";
+    const word = isBam ? "BAM!" : "BOOM!";
+    const wrap = document.createElement("div");
+    wrap.className = "c-comic-wrap";
+    wrap.innerHTML = `
+      <svg viewBox="0 0 300 240" style="position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(7px 7px 0 #141414)">
+        <polygon points="150,4 179,48 232,16 218,69 282,66 239,109 296,138 238,156 272,206 210,192 212,236 164,202 134,238 114,194 58,224 76,170 14,174 58,132 6,96 66,86 38,34 98,58 108,10 142,46"
+          fill="${outerCol}" stroke="#141414" stroke-width="6" stroke-linejoin="round"/>
+        <polygon points="150,28 173,63 216,38 205,80 254,80 220,113 262,136 216,150 242,188 194,176 194,210 158,184 136,210 120,176 78,198 92,156 44,158 78,126 38,98 86,90 66,50 112,68 120,32 145,60"
+          fill="${innerCol}" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <div class="c-comic-word">${word}</div>`;
+    ov.appendChild(wrap);
+  }
+
+  ov._cleanup = setTimeout(() => { ov.innerHTML = ""; }, 4200);
+}
 
 async function keepAwake() {
   try {
@@ -959,6 +1282,9 @@ function joinRoom(isReconn) {
   const code = document.getElementById("pRoomInp").value.trim().toUpperCase();
   const name = document.getElementById("pNameInp").value.trim() || "Player";
   if (code.length < 4) return toast("Enter the 4-letter Room Code!");
+  if (!myAges.size) return toast("Select at least one Age Range above to join!");
+  const agesArr = [...myAges];
+  sessionStorage.setItem("watg_ages", JSON.stringify(agesArr));
   SFX.unlock(); vib(35); keepAwake();
   document.getElementById("pJoinMsg").textContent = "Connecting to Room " + code + "...";
   if (pPeer) try { pPeer.destroy(); } catch (e) {}
@@ -971,7 +1297,8 @@ function joinRoom(isReconn) {
       document.getElementById("reconnBtn").classList.add("hidden");
       document.getElementById("pLiveRoom").textContent = code;
       document.getElementById("pLiveName").textContent = name;
-      pConn.send({type: "join", pid: myPid, name});
+      document.getElementById("pLiveAges").textContent = "🎂 Ages: " + agesArr.map(id => AGE_LABEL_MAP.get(id) || id).join(" • ");
+      pConn.send({type: "join", pid: myPid, name, ages: agesArr});
     });
     pConn.on("data", renderPlayerState);
     pConn.on("close", () => {
@@ -1003,9 +1330,9 @@ function renderPlayerBoard(board) {
     const isMe = p.id === myPid;
     const rowBg = isMe ? "#E0F7FA" : (p.rank === 1 && p.score > 0 ? "var(--yel)" : "var(--cream)");
     return `<div class="q-row${isMe ? " me" : ""}" style="background:${rowBg};padding:7px 10px">
-      <span style="display:flex;align-items:center;gap:7px;min-width:0">
+      <span style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap">
         <span class="rank-pill" style="background:${p.rank === 1 && p.score > 0 ? "#fff" : "#f9f9f9"}">${fmtRank(p.rank, p.tied, p.score)}</span>
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}${isMe ? " (You)" : ""} ${p.online ? "🟢" : "⚪"}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}${isMe ? " (You)" : ""} ${p.online ? "🟢" : "⚪"}${fmtAgeBadges(p.ages)}</span>
       </span>
       <strong class="arc" style="font-size:16px;flex-shrink:0">${p.score} pts</strong>
     </div>`;
@@ -1018,10 +1345,46 @@ function triggerPop(el) {
 }
 function renderPlayerState(s) {
   if (!s || s.type !== "state") return;
+  const isNewQ = !!(s.qUid && s.qUid !== lastQUid);
   curPState = s;
   document.getElementById("pLiveScore").textContent = s.score;
   document.getElementById("pLiveRank").textContent = fmtRank(s.rank || 1, !!s.tied, s.score);
   if (Array.isArray(s.board)) renderPlayerBoard(s.board);
+
+  // Sync Age-Bracket Warning Banner for Players
+  const pWarn = document.getElementById("pAgeWarnBar");
+  const pWarnTitle = document.getElementById("pAgeWarnTitle");
+  const pWarnSub = document.getElementById("pAgeWarnSub");
+  if (s.isAgeQ && s.qText) {
+    pWarn.classList.remove("hidden");
+    const dbl = (s.ptStep || 10) * 2;
+    if (s.ageLockActive) {
+      if (s.ageEligible) {
+        pWarn.style.background = "var(--mint)"; pWarn.style.color = "var(--ink)";
+        pWarnTitle.textContent = `🎯 ${s.qCat.toUpperCase()} QUESTION — YOU'RE IN RANGE!`;
+        pWarnSub.textContent = `Buzz in & answer right for 2× DOUBLE POINTS (+${dbl} pts)!`;
+      } else {
+        pWarn.style.background = "var(--yel)"; pWarn.style.color = "var(--ink)";
+        pWarnTitle.textContent = `⚠️ HEADS UP: ${s.qCat.toUpperCase()} ONLY!`;
+        pWarnSub.textContent = `Your buzzer stays disabled unless ${s.qCat} misses & Host unlocks all buzzers.`;
+      }
+    } else {
+      pWarn.style.background = "var(--cyan)"; pWarn.style.color = "var(--ink)";
+      pWarnTitle.textContent = `🌍 ALL BUZZERS UNLOCKED!`;
+      pWarnSub.textContent = s.ageEligible
+        ? `Open to all ages — you still earn 2× (+${dbl} pts) if correct!`
+        : `Open to all ages now (+${s.ptStep || 10} pts)!`;
+    }
+    if (isNewQ) {
+      SFX.ageWarn();
+      vib(s.ageEligible ? [60, 40, 90] : [45]);
+      toast(s.ageEligible
+        ? `🎯 ${s.qCat} Question! You're eligible for 2× Double Points!`
+        : `⚠️ ${s.qCat} Question! Buzzers locked to ${s.qCat} first.`);
+    }
+  } else {
+    pWarn.classList.add("hidden");
+  }
 
   // Sync live question & post-correct fun fact
   const qCard = document.getElementById("pQuestionCard");
@@ -1031,11 +1394,11 @@ function renderPlayerState(s) {
   const fBox = document.getElementById("pFactBox");
 
   if (s.qText) {
-    qBadge.textContent = s.qCat ? s.qCat.toUpperCase() : "TRIVIA";
+    qBadge.textContent = (s.qCat ? s.qCat.toUpperCase() : "TRIVIA") + (s.isAgeQ ? " • 2× AGE ROUND" : "");
     qBadge.style.background = s.qBg || "var(--mag)";
     qBadge.style.color = s.qFg || "#fff";
     qTxt.textContent = s.qText;
-    if (s.qUid && s.qUid !== lastQUid) triggerPop(qCard);
+    if (isNewQ) triggerPop(qCard);
     lastQUid = s.qUid || null;
   } else {
     qBadge.textContent = "🎲 STAND BY";
@@ -1060,24 +1423,44 @@ function renderPlayerState(s) {
     lastFactShown = false;
   }
 
+  const ptsWon = s.awardedPts || s.ptStep || 10;
+  const lockedByAge = !!(s.isAgeQ && s.ageLockActive && !s.ageEligible);
+
   if (s.winnerId) {
     if (s.winnerId === myPid) {
-      if (lastWinnerId !== myPid) { SFX.win(); vib([90, 45, 140]); }
-      setPad("var(--mint)", "#141414", "🏆", `CORRECT! +${s.ptStep || 10} PTS!`, "Wicked awesome answer!", true);
+      if (lastWinnerId !== myPid) {
+        SFX.win();
+        vib([90, 45, 140]);
+        triggerCelebration();
+      }
+      setPad(
+        "var(--mint)",
+        "#141414",
+        "🏆",
+        s.wasDouble ? `2× BONUS! +${ptsWon} PTS!` : `CORRECT! +${ptsWon} PTS!`,
+        s.wasDouble ? "Double-points age bracket bullseye!" : "Wicked awesome answer!",
+        true
+      );
     } else {
-      setPad("var(--pur)", "#fff", "👏", `${s.winnerName} GOT IT!`, `+${s.ptStep || 10} pts awarded • Next Q coming up`);
+      setPad("var(--pur)", "#fff", "👏", `${s.winnerName} GOT IT!`, `+${ptsWon} pts${s.wasDouble ? " (2× Bonus!)" : ""} • Next Q coming up`);
     }
   } else if (s.eliminated) {
     setPad("var(--red)", "#fff", "❌", "INCORRECT (0 PTS)", s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question");
   } else if (s.activeId === myPid) {
     if (lastActiveId !== myPid) { s.isSteal ? SFX.steal() : SFX.win(); vib([80, 40, 120]); }
-    setPad("var(--green)", "#141414", s.isSteal ? "🔥" : "🎉", s.isSteal ? "YOUR TURN TO STEAL!" : "YOU BUZZED FIRST!", "Answer out loud now!", true);
+    const myBonusTxt = (s.isAgeQ && s.ageEligible) ? `Answer out loud for 2× (+${(s.ptStep || 10) * 2} pts)!` : "Answer out loud now!";
+    setPad("var(--green)", "#141414", s.isSteal ? "🔥" : "🎉", s.isSteal ? "YOUR TURN TO STEAL!" : "YOU BUZZED FIRST!", myBonusTxt, true);
+  } else if (lockedByAge) {
+    const activeNote = s.activeName ? `${s.activeName} buzzed in • ` : "";
+    setPad("#37474F", "#fff", "🚫", `${(s.qCat || "AGE RANGE").toUpperCase()} ONLY`, `${activeNote}Buzzer disabled unless Host unlocks all ages`);
   } else if (s.activeId) {
     if (lastActiveId !== s.activeId) vib([50]);
     const sub = s.qRank > 1 ? `📋 Runner-Up Queue: #${s.qRank} (+${s.delta.toFixed(2)}s)` : (s.armed ? "Tap to claim a Runner-Up Queue spot!" : "Buzzers locked");
     setPad("var(--red)", "#fff", "🛑", `${s.activeName} BUZZED FIRST!`, sub);
   } else if (s.armed) {
-    setPad("var(--yel)", "#141414", "⚡", "TAP TO BUZZ!", "First tap locks the floor!");
+    const bonusMain = (s.isAgeQ && s.ageEligible) ? `TAP TO BUZZ! (2× PTS!)` : "TAP TO BUZZ!";
+    const bonusSub = (s.isAgeQ && s.ageEligible) ? `🎯 ${s.qCat} Double Points (+${(s.ptStep || 10) * 2} pts)!` : "First tap locks the floor!";
+    setPad("var(--yel)", "#141414", "⚡", bonusMain, bonusSub);
   } else {
     setPad("var(--pur)", "#fff", "🔒", "WAIT FOR HOST...", "Stand by for next question");
   }
@@ -1086,15 +1469,20 @@ function renderPlayerState(s) {
 }
 document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
   e.preventDefault();
-  if (!pConn || !pConn.open) return;
-  if (curPState && (!curPState.armed || curPState.winnerId || curPState.eliminated || curPState.qRank > 0)) return;
+  if (!pConn || !pConn.open || !curPState) return;
+  if (curPState.isAgeQ && curPState.ageLockActive && !curPState.ageEligible) {
+    SFX.locked();
+    return toast(`🚫 Locked for ${curPState.qCat} right now!`);
+  }
+  if (!curPState.armed || curPState.winnerId || curPState.eliminated || curPState.qRank > 0) return;
   pConn.send({type: "buzz"}); SFX.buzz(); vib(40);
 });
 function leavePlayer() {
   if (pPeer) try { pPeer.destroy(); } catch (e) {}
-  curPState = null; lastQUid = null; lastFactShown = false;
+  curPState = null; lastQUid = null; lastFactShown = false; lastActiveId = null; lastWinnerId = null;
   document.getElementById("pLiveCard").classList.add("hidden");
   document.getElementById("pJoinCard").classList.remove("hidden");
+  renderJoinAgePills();
 }
 
 /* === 7. AUTO-ROUTING ON LOAD (?room=XXXX) === */

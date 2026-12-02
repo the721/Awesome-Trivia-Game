@@ -1,4 +1,4 @@
-/* The Wicked Awesome Trivia Game — Easy Age Pack 3: Ages 40–49 (100 Easy Qs) & Ages 50–65+ (100 Easy Qs) */
+/* The Wicked Awesome Trivia Game — Easy Age Pack 3: Ages 40–49 (100 Easy Qs) & Ages 50–64 (100 Easy Qs) */
 window.TRIVIA_RAW = window.TRIVIA_RAW || {};
 
 window.TRIVIA_RAW["40-49"] = `How many different colors appear on the outside of a classic solved 3x3 Rubik's Cube?|Six colors (white, yellow, red, orange, blue, and green)|Hungarian architecture professor Erno Rubik built his first wooden prototype cube in 1974—and needed a full month to solve it himself the first time!
@@ -102,7 +102,7 @@ What two-word movie-rating warning—created in July 1984 specifically after Ind
 In 1980s cars before cupholders were standard everywhere, what plastic drink holder hooked down into the crack of your car door's window slot?|A clip-on door window cupholder|One bumpy railroad crossing—or rolling the window up by mistake—guaranteed spilling soda down the inside of the vinyl car door!
 What iconic three-letter electronic store at the local shopping mall was everyone's go-to stop in the 80s and 90s for AA batteries, cables, and RC cars?|RadioShack|Cashiers famously asked every single customer buying a pack of batteries for their home phone number and street address for the mailing catalog!`;
 
-window.TRIVIA_RAW["50-65+"] = `How did you dial a phone number on a classic mid-century rotary telephone before push-button keypads arrived?|Putting your finger in each number hole and spinning the round dial clockwise to the metal stop|Area codes with low digits like New York's 212 and L.A.'s 213 were assigned to big cities specifically because 1, 2, and 3 spun fastest on rotary dials!
+window.TRIVIA_RAW["50-64"] = `How did you dial a phone number on a classic mid-century rotary telephone before push-button keypads arrived?|Putting your finger in each number hole and spinning the round dial clockwise to the metal stop|Area codes with low digits like New York's 212 and L.A.'s 213 were assigned to big cities specifically because 1, 2, and 3 spun fastest on rotary dials!
 On a classic rotary dial telephone, which single digit took the longest to dial and click all the way back?|Zero (0)|Sitting at the very end of the finger wheel, dialing "0" for the Operator pulsed ten mechanical clicks as the spring wound back!
 Before cordless phones existed, where did teens and parents stretch an extra-long 25-foot coiled kitchen wall-phone cord just to talk privately?|Into the hallway, pantry, closet, or around the corner!|Untangling a hopelessly twisted, knotted 25-foot spiral phone cord by letting the heavy handset dangle and spin mid-air was a weekly ritual!
 What V-shaped telescoping metal indoor antenna—often topped with crinkled aluminum foil—sat on old TV sets to pull in channels?|Rabbit ears|Standing in just the right spot holding one antenna rod crystal-clear—only for the picture to turn snowy the second you let go—tested every kid's patience!
