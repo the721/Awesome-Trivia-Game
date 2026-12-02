@@ -16,7 +16,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--cyan:#00E5FF;--mag:#FF2A85;--yel:#FFD600;--pur:#9D4EDD;--mint:#00F59B;--cream:#FFF9EB;--ink:#141414;--green:#00E676;--red:#FF1744}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -55,14 +54,16 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
 .age-chip{display:inline-block;padding:1px 7px;border:1.8px solid var(--ink);border-radius:10px;font-family:'Fredoka',sans-serif;font-size:10.5px;background:var(--cream);margin-left:4px;vertical-align:middle}
 /* === FULLSCREEN PLAYER CELEBRATION OVERLAYS (iMessage-style) === */
 #celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden}
-@keyframes balloonRise{
-  0%{transform:translate3d(0,12vh,0) rotate(-4deg);opacity:1}
-  25%{transform:translate3d(var(--sway1,18px),-22vh,0) rotate(5deg);opacity:1}
-  55%{transform:translate3d(var(--sway2,-18px),-62vh,0) rotate(-5deg);opacity:1}
-  88%{opacity:1}
-  100%{transform:translate3d(var(--sway1,12px),-128vh,0) rotate(4deg);opacity:0}
+@keyframes balloonRiseLinear{
+  0%{transform:translate3d(0,0,0)}
+  100%{transform:translate3d(0,-138vh,0)}
 }
-.c-balloon{position:absolute;bottom:-140px;width:62px;height:78px;border-radius:50% 50% 48% 48%/54% 54% 46% 46%;border:3px solid var(--ink);box-shadow:inset -8px -8px 0 rgba(0,0,0,.12),3px 4px 0 rgba(20,20,20,.25);animation:balloonRise var(--dur,3.4s) cubic-bezier(.22,.68,.38,.98) var(--del,0s) forwards}
+@keyframes balloonSway{
+  0%{transform:translateX(calc(-1 * var(--sway,16px))) rotate(-5deg)}
+  100%{transform:translateX(var(--sway,16px)) rotate(5deg)}
+}
+.c-balloon-track{position:absolute;bottom:-135px;will-change:transform;animation:balloonRiseLinear var(--dur,3.3s) linear var(--del,0s) forwards}
+.c-balloon{position:relative;width:62px;height:78px;border-radius:50% 50% 48% 48%/54% 54% 46% 46%;border:3px solid var(--ink);box-shadow:inset -8px -8px 0 rgba(0,0,0,.12),3px 4px 0 rgba(20,20,20,.25);animation:balloonSway var(--swayDur,1.15s) ease-in-out infinite alternate}
 .c-balloon::before{content:"";position:absolute;top:12px;left:13px;width:13px;height:20px;border-radius:50%;background:rgba(255,255,255,.68);transform:rotate(-24deg)}
 .c-balloon::after{content:"";position:absolute;bottom:-42px;left:50%;width:2px;height:40px;background:var(--ink);transform:translateX(-50%)}
 @keyframes fwBurst{
@@ -92,6 +93,39 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
 }
 .c-comic-wrap{position:absolute;top:46%;left:50%;width:min(92vw,410px);height:min(76vw,330px);display:flex;align-items:center;justify-content:center;animation:comicSlam 2.4s cubic-bezier(.18,.89,.32,1.2) forwards}
 .c-comic-word{position:relative;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(60px,17vw,96px);letter-spacing:3px;color:#fff;-webkit-text-stroke:4px var(--ink);text-shadow:6px 6px 0 var(--ink),-2px -2px 0 var(--ink);transform:rotate(-6deg)}
+@keyframes confettiPop{
+  0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+  38%{transform:translate3d(var(--cx,90px),var(--cy,-68vh),0) rotate(260deg);opacity:1}
+  100%{transform:translate3d(calc(var(--cx,90px) * 1.45),24vh,0) rotate(760deg);opacity:0}
+}
+.c-confetti{position:absolute;bottom:-20px;width:14px;height:24px;border:2px solid var(--ink);border-radius:4px;animation:confettiPop var(--dur,2.8s) cubic-bezier(.16,.72,.35,1) var(--del,0s) forwards}
+@keyframes starShoot{
+  0%{transform:translate3d(-18vw,-16vh,0) rotate(28deg) scale(.7);opacity:0}
+  12%{opacity:1}
+  85%{opacity:1}
+  100%{transform:translate3d(122vw,68vh,0) rotate(28deg) scale(1.1);opacity:0}
+}
+.c-shoot-star{position:absolute;display:flex;align-items:center;animation:starShoot var(--dur,1.7s) linear var(--del,0s) both}
+.c-shoot-tail{width:110px;height:8px;border-radius:8px;background:linear-gradient(90deg,transparent,#FF2A85,#FFD600,#fff);margin-right:-8px}
+@keyframes discoDrop{
+  0%{transform:translate(-50%,-240px);opacity:0}
+  18%{transform:translate(-50%,0);opacity:1}
+  82%{transform:translate(-50%,0);opacity:1}
+  100%{transform:translate(-50%,-240px);opacity:0}
+}
+@keyframes discoSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.c-disco-wrap{position:absolute;top:0;left:50%;width:320px;height:340px;animation:discoDrop 3.3s cubic-bezier(.2,.85,.3,1) forwards}
+.c-disco-beams{position:absolute;top:118px;left:50%;width:520px;height:520px;margin-left:-260px;margin-top:-260px;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,229,255,.34) 0deg 22deg,transparent 22deg 60deg,rgba(255,42,133,.34) 60deg 82deg,transparent 82deg 120deg,rgba(255,214,0,.38) 120deg 142deg,transparent 142deg 180deg,rgba(0,245,155,.34) 180deg 202deg,transparent 202deg 240deg,rgba(157,78,221,.34) 240deg 262deg,transparent 262deg 300deg,rgba(255,109,0,.34) 300deg 322deg,transparent 322deg 360deg);animation:discoSpin 4s linear infinite}
+@keyframes trophyBounce{
+  0%{transform:translate(-50%,-50%) scale(0) rotate(-10deg);opacity:0}
+  22%{transform:translate(-50%,-54%) scale(1.12) rotate(4deg);opacity:1}
+  36%{transform:translate(-50%,-50%) scale(.96) rotate(-2deg);opacity:1}
+  50%{transform:translate(-50%,-52%) scale(1.03) rotate(0deg);opacity:1}
+  82%{transform:translate(-50%,-50%) scale(1);opacity:1}
+  100%{transform:translate(-50%,-62%) scale(1.25);opacity:0}
+}
+.c-trophy-wrap{position:absolute;top:48%;left:50%;width:270px;text-align:center;animation:trophyBounce 2.7s cubic-bezier(.18,.89,.32,1.2) forwards}
+#qrBox svg{display:block;width:140px;height:140px}
 </style>
 </head>
 <body>
@@ -707,6 +741,130 @@ function goRole(r) {
   if (r === "host" && !hostPeer) initHost(false);
   if (r === "player") renderJoinAgePills();
 }
+/* === BUILT-IN ZERO-DEPENDENCY SVG QR CODE GENERATOR (Fixes Desktop Canvas/CDN Blocks) === */
+const QR_CAP_L = [0,17,32,53,78,106,134,154,192,230,271];
+const QR_BLOCKS_L = [null,[[1,19,7]],[[1,34,10]],[[1,55,15]],[[1,80,20]],[[1,108,26]],[[2,68,18]],[[2,78,20]],[[2,97,24]],[[2,116,30]],[[2,68,18],[2,69,18]]];
+const QR_ALIGN = [[],[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+const QR_EXP = new Uint8Array(512), QR_LOG = new Uint8Array(256);
+(function initGF() {
+  let x = 1;
+  for (let i = 0; i < 255; i++) { QR_EXP[i] = x; QR_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) QR_EXP[i] = QR_EXP[i - 255];
+})();
+function qrMul(a, b) { return (a && b) ? QR_EXP[QR_LOG[a] + QR_LOG[b]] : 0; }
+function qrRsEncode(data, nsym) {
+  let g = [1];
+  for (let i = 0; i < nsym; i++) {
+    const ng = new Array(g.length + 1).fill(0);
+    for (let j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= qrMul(g[j], QR_EXP[i]); }
+    g = ng;
+  }
+  const res = [...data, ...new Array(nsym).fill(0)];
+  for (let i = 0; i < data.length; i++) {
+    const c = res[i];
+    if (c) for (let j = 1; j < g.length; j++) res[i + j] ^= qrMul(g[j], c);
+  }
+  return res.slice(data.length);
+}
+function buildQrSvg(text, px = 140) {
+  const bytes = Array.from(new TextEncoder().encode(text));
+  let ver = 1;
+  while (ver <= 10 && QR_CAP_L[ver] < bytes.length) ver++;
+  if (ver > 10) return "";
+  const spec = QR_BLOCKS_L[ver];
+  const totalData = spec.reduce((s, [c, d]) => s + c * d, 0);
+  const bits = [];
+  const pushB = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  pushB(4, 4);
+  pushB(bytes.length, ver < 10 ? 8 : 16);
+  bytes.forEach(b => pushB(b, 8));
+  pushB(0, Math.min(4, totalData * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  for (let p = 0; bits.length < totalData * 8; p++) pushB(p % 2 ? 0x11 : 0xec, 8);
+  const dataCw = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+    dataCw.push(b);
+  }
+  const dBlocks = [], eBlocks = [];
+  let pos = 0;
+  for (const [cnt, dlen, elen] of spec) {
+    for (let k = 0; k < cnt; k++) {
+      const blk = dataCw.slice(pos, pos + dlen); pos += dlen;
+      dBlocks.push(blk); eBlocks.push(qrRsEncode(blk, elen));
+    }
+  }
+  const finalCw = [];
+  const maxD = Math.max(...dBlocks.map(b => b.length)), maxE = Math.max(...eBlocks.map(b => b.length));
+  for (let i = 0; i < maxD; i++) for (const b of dBlocks) if (i < b.length) finalCw.push(b[i]);
+  for (let i = 0; i < maxE; i++) for (const b of eBlocks) if (i < b.length) finalCw.push(b[i]);
+
+  const sz = ver * 4 + 17;
+  const mat = Array.from({length: sz}, () => new Uint8Array(sz));
+  const fn = Array.from({length: sz}, () => new Uint8Array(sz));
+  const setF = (r, c, v) => { if (r >= 0 && r < sz && c >= 0 && c < sz) { mat[r][c] = v ? 1 : 0; fn[r][c] = 1; } };
+  const finder = (R, C) => {
+    for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+      const in7 = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+      const v = in7 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+      setF(R + dr, C + dc, v);
+    }
+  };
+  finder(0, 0); finder(0, sz - 7); finder(sz - 7, 0);
+  for (let i = 8; i < sz - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+  for (const r of QR_ALIGN[ver]) for (const c of QR_ALIGN[ver]) {
+    if ((r < 9 && c < 9) || (r < 9 && c > sz - 10) || (r > sz - 10 && c < 9)) continue;
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setF(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+  }
+  setF(sz - 8, 8, 1);
+  for (let i = 0; i < 9; i++) if (i !== 6) { if (!fn[8][i]) setF(8, i, 0); if (!fn[i][8]) setF(i, 8, 0); }
+  for (let i = 0; i < 8; i++) { if (!fn[8][sz - 1 - i]) setF(8, sz - 1 - i, 0); if (!fn[sz - 1 - i][8]) setF(sz - 1 - i, 8, 0); }
+  if (ver >= 7) {
+    let rv = ver;
+    for (let i = 0; i < 12; i++) rv = (rv << 1) ^ ((rv >> 11) & 1 ? 0x1f25 : 0);
+    const vb = (ver << 12) | rv;
+    for (let i = 0; i < 18; i++) { const bit = (vb >> i) & 1, a = sz - 11 + (i % 3), b = Math.floor(i / 3); setF(a, b, bit); setF(b, a, bit); }
+  }
+  const allBits = [];
+  for (const cw of finalCw) for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+  let bi = 0, up = true;
+  for (let col = sz - 1; col > 0; col -= 2) {
+    if (col === 6) col--;
+    for (let step = 0; step < sz; step++) {
+      const r = up ? (sz - 1 - step) : step;
+      for (let dc = 0; dc >= -1; dc--) {
+        const c = col + dc;
+        if (!fn[r][c]) {
+          let b = bi < allBits.length ? allBits[bi++] : 0;
+          if ((r + c) % 2 === 0) b ^= 1;
+          mat[r][c] = b;
+        }
+      }
+    }
+    up = !up;
+  }
+  let rf = 8;
+  for (let i = 0; i < 10; i++) rf = (rf << 1) ^ ((rf >> 9) & 1 ? 0x537 : 0);
+  const fmt = ((8 << 10) | rf) ^ 0x5412;
+  for (let i = 0; i < 6; i++) setF(8, i, (fmt >> (14 - i)) & 1);
+  setF(8, 7, (fmt >> 8) & 1); setF(8, 8, (fmt >> 7) & 1); setF(7, 8, (fmt >> 6) & 1);
+  for (let i = 9; i < 15; i++) setF(14 - i, 8, (fmt >> (14 - i)) & 1);
+  for (let i = 0; i < 8; i++) setF(8, sz - 1 - i, (fmt >> i) & 1);
+  for (let i = 0; i < 7; i++) setF(sz - 7 + i, 8, (fmt >> (14 - i)) & 1);
+  setF(sz - 8, 8, 1);
+
+  const pad = 2, full = sz + pad * 2;
+  let d = "";
+  for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) if (mat[r][c]) d += `M${c + pad},${r + pad}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${full} ${full}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${full}" height="${full}" fill="#fff"/><path d="${d}" fill="#141414"/></svg>`;
+}
+function renderHostQR() {
+  const qb = document.getElementById("qrBox");
+  const inp = document.getElementById("inviteUrlInp");
+  if (!qb || !inp || !inp.value) return;
+  const svg = buildQrSvg(inp.value, 140);
+  qb.innerHTML = svg || `<div style="padding:12px;font-size:12px;font-weight:800;max-width:140px">Room Code: ${esc(roomCode)}</div>`;
+}
 function initHost(forceNew) {
   if (hostPeer && !forceNew) return;
   if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} conns.clear(); }
@@ -715,8 +873,7 @@ function initHost(forceNew) {
   document.getElementById("qrRoomTxt").textContent = roomCode;
   const url = location.origin + location.pathname + "?room=" + roomCode;
   document.getElementById("inviteUrlInp").value = url;
-  const qb = document.getElementById("qrBox"); qb.innerHTML = "";
-  if (window.QRCode) new QRCode(qb, {text: url, width: 136, height: 136});
+  renderHostQR();
 
   const pill = document.getElementById("hostPeerPill");
   pill.textContent = "⏳ Connecting..."; pill.style.background = "#FFD600";
@@ -1129,7 +1286,11 @@ function renderScores() {
       ${!p.online ? `<button class="btn" title="Remove offline player" style="padding:3px 7px;font-size:11px;background:#ffe5e5" onclick="removeOfflinePlayer('${esc(p.id)}')">✕</button>` : ""}
     </span></div>`).join("");
 }
-function toggleQR() { document.getElementById("qrDrawer").classList.toggle("hidden"); }
+function toggleQR() {
+  const dr = document.getElementById("qrDrawer");
+  dr.classList.toggle("hidden");
+  if (!dr.classList.contains("hidden")) renderHostQR();
+}
 function copyInvite() {
   const inp = document.getElementById("inviteUrlInp");
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1172,16 +1333,603 @@ function renderJoinAgePills() {
 }
 renderJoinAgePills();
 
-/* === 5 CUTE FULLSCREEN CELEBRATIONS (Balloons, Fireworks, Rolling Smiley, 70s BAM!, 70s BOOM!) === */
+/* === 9 STANDARD CELEBRATIONS + EXCLUSIVE 2× AGE-GROUP 1960s ROCKET DOG === */
 let celebDeck = [];
-function triggerCelebration() {
+function stopCelebration(ov) {
+  const el = ov || document.getElementById("celebOverlay");
+  if (!el) return;
+  if (el._raf) { cancelAnimationFrame(el._raf); el._raf = 0; }
+  clearTimeout(el._cleanup);
+  if (Array.isArray(el._timers)) { el._timers.forEach(t => clearTimeout(t)); el._timers = []; }
+  el.innerHTML = "";
+}
+
+function rRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+window.playRocketDogCelebration = function(ov) {
+  const cvs = document.createElement("canvas");
+  cvs.style.cssText = "width:100%;height:100%;display:block";
+  ov.appendChild(cvs);
+  const ctx = cvs.getContext("2d");
+
+  let W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function syncSize() {
+    W = window.innerWidth; H = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+  }
+  syncSize();
+
+  // Gentle storybook synth sound effects (respects global mute)
+  ov._timers = [];
+  const cue = (ms, fn) => ov._timers.push(setTimeout(fn, ms));
+  for (let i = 0; i < 8; i++) cue(i * 260, () => tone(i % 2 ? 370 : 310, "triangle", 0.05, 0, 0.08));
+  cue(3050, () => { tone(196, "triangle", 0.12, 0, 0.14); tone(262, "triangle", 0.12, 0.07, 0.12); });
+  cue(3750, () => { tone(587, "sine", 0.08, 0, 0.12); tone(880, "sine", 0.11, 0.06, 0.12); });
+  [0, 1, 2, 3, 4].forEach(r => cue(5220 + r * 240, () => tone(392 + r * 65, "triangle", 0.06, 0, 0.1)));
+  cue(6950, () => tone(523, "square", 0.08, 0, 0.1));
+  cue(7250, () => {
+    for (let k = 0; k < 5; k++) tone(95 + k * 8, "sawtooth", 0.14, k * 0.11, 0.07);
+  });
+  cue(7850, () => {
+    if (muted) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), st = actx.currentTime;
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(130, st);
+      o.frequency.exponentialRampToValueAtTime(720, st + 1.45);
+      g.gain.setValueAtTime(0.11, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 1.55);
+      o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + 1.6);
+    } catch (e) {}
+  });
+
+  const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOut = t => { t = clamp01(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+  const easeOutBack = t => { t = clamp01(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+
+  const puffs = [];
+  const trailPts = [];
+  let lastPuffT = 0, lastTrailT = 0;
+
+  function spawnPuff(x, y, vx, vy, r0, vr, life, shade) {
+    puffs.push({x, y, vx, vy, r: r0, vr, age: 0, life, shade});
+  }
+
+  function drawSmallLadder(x1, y1, x2, y2, alpha) {
+    if (alpha <= 0.01) return;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / len) * 6.5, ny = (dx / len) * 6.5;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = "round";
+    // Rungs first
+    for (let i = 1; i <= 5; i++) {
+      const f = i / 6;
+      const cx = lerp(x1, x2, f), cy = lerp(y1, y2, f);
+      ctx.strokeStyle = "#141414"; ctx.lineWidth = 6.2;
+      ctx.beginPath(); ctx.moveTo(cx - nx, cy - ny); ctx.lineTo(cx + nx, cy + ny); ctx.stroke();
+      ctx.strokeStyle = "#FFD600"; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(cx - nx, cy - ny); ctx.lineTo(cx + nx, cy + ny); ctx.stroke();
+    }
+    // Side rails
+    [-1, 1].forEach(s => {
+      ctx.strokeStyle = "#141414"; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(x1 + nx * s, y1 + ny * s); ctx.lineTo(x2 + nx * s, y2 + ny * s); ctx.stroke();
+      ctx.strokeStyle = "#FF9100"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(x1 + nx * s, y1 + ny * s); ctx.lineTo(x2 + nx * s, y2 + ny * s); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawRetroRocket(rx, ry, rot, opts) {
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.rotate(rot);
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+
+    // 1. Exhaust flame during ignition & blastoff
+    if (opts.thrust > 0.02) {
+      const flk = 0.88 + 0.24 * Math.sin(opts.t * 48);
+      const flLen = (24 + 44 * opts.thrust) * flk;
+      ctx.beginPath();
+      ctx.moveTo(-11, -9);
+      ctx.quadraticCurveTo(-16, -9 + flLen * 0.5, 0, -9 + flLen);
+      ctx.quadraticCurveTo(16, -9 + flLen * 0.5, 11, -9);
+      ctx.closePath();
+      ctx.fillStyle = "#FF6D00"; ctx.fill();
+      ctx.lineWidth = 2.8; ctx.strokeStyle = "#141414"; ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-6, -9);
+      ctx.quadraticCurveTo(-8, -9 + flLen * 0.35, 0, -9 + flLen * 0.68);
+      ctx.quadraticCurveTo(8, -9 + flLen * 0.35, 6, -9);
+      ctx.closePath();
+      ctx.fillStyle = "#FFF176"; ctx.fill();
+    }
+
+    // 2. Classic 1960s swept side fins
+    [-1, 1].forEach(s => {
+      ctx.beginPath();
+      ctx.moveTo(s * 14, -48);
+      ctx.bezierCurveTo(s * 38, -42, s * 40, -18, s * 34, -3);
+      ctx.quadraticCurveTo(s * 23, -19, s * 12, -20);
+      ctx.closePath();
+      ctx.fillStyle = "#D50000"; ctx.fill();
+      ctx.lineWidth = 3.2; ctx.strokeStyle = "#141414"; ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(s * 34, -3.5, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFD600"; ctx.fill(); ctx.stroke();
+    });
+
+    // 3. Engine bell nozzle
+    ctx.beginPath();
+    ctx.moveTo(-9, -20); ctx.lineTo(-13, -8); ctx.lineTo(13, -8); ctx.lineTo(9, -20); ctx.closePath();
+    ctx.fillStyle = "#37474F"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#141414"; ctx.stroke();
+
+    // 4. Chrome nose needle antenna
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(0, -133); ctx.lineTo(0, -147); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -148, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFD600"; ctx.fill(); ctx.stroke();
+
+    // 5. Sleek 1960s red torpedo fuselage
+    const hullPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(0, -134);
+      ctx.bezierCurveTo(19, -108, 26, -72, 24, -44);
+      ctx.quadraticCurveTo(21, -24, 12, -18);
+      ctx.lineTo(-12, -18);
+      ctx.quadraticCurveTo(-21, -24, -24, -44);
+      ctx.bezierCurveTo(-26, -72, -19, -108, 0, -134);
+      ctx.closePath();
+    };
+    hullPath();
+    ctx.fillStyle = "#FF1744"; ctx.fill();
+
+    // Clipped 1960s retro nose checkers, gold tail band & glossy specular shine
+    ctx.save();
+    hullPath(); ctx.clip();
+    ctx.fillStyle = "#FFD600";
+    ctx.fillRect(-30, -113, 60, 5);
+    ctx.fillRect(-30, -29, 60, 5.5);
+    ctx.fillStyle = "#FFF9EB";
+    ctx.fillRect(-30, -108, 60, 10);
+    ctx.fillStyle = "#FF1744";
+    for (let row = 0; row < 2; row++) {
+      for (let col = -4; col <= 4; col++) {
+        if ((row + col + 8) % 2 === 0) ctx.fillRect(col * 7, -108 + row * 5, 7, 5);
+      }
+    }
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
+    [-113, -108, -98, -29, -23.5].forEach(yy => {
+      ctx.beginPath(); ctx.moveTo(-30, yy); ctx.lineTo(30, yy); ctx.stroke();
+    });
+    // Specular enamel highlight on left flank
+    ctx.strokeStyle = "rgba(255,255,255,0.42)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-7, -118); ctx.bezierCurveTo(-17, -92, -19, -62, -13, -33); ctx.stroke();
+    ctx.restore();
+
+    hullPath();
+    ctx.lineWidth = 3.4; ctx.strokeStyle = "#141414"; ctx.stroke();
+
+    // 6. Center front fin rib
+    rRectPath(ctx, -3.5, -42, 7, 39, 3.5);
+    ctx.fillStyle = "#D50000"; ctx.fill();
+    ctx.lineWidth = 2.8; ctx.strokeStyle = "#141414"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -3.5, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFD600"; ctx.fill(); ctx.stroke();
+
+    // 7. Round brass porthole window / hatch at y = -74
+    ctx.beginPath(); ctx.arc(0, -74, 15.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFD600"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#141414"; ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, -74, 11.8, 0, Math.PI * 2);
+    ctx.fillStyle = opts.hatchOpen > 0.12 ? "#1F1B2E" : "#80DEEA";
+    ctx.fill();
+    ctx.clip();
+
+    // Little dog peeking happily out the porthole once aboard!
+    if (opts.dogInside && opts.hatchOpen < 0.35) {
+      ctx.fillStyle = "#FFFDF7";
+      ctx.beginPath(); ctx.arc(-1, -70, 8.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2; ctx.stroke();
+      // Floppy brown ear
+      ctx.fillStyle = "#8D4E2A";
+      ctx.beginPath(); ctx.ellipse(-7.5, -69, 3.3, 6.2, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Happy eyes & button nose
+      ctx.fillStyle = "#141414";
+      ctx.beginPath(); ctx.arc(-2.5, -73, 1.5, 0, Math.PI * 2); ctx.arc(3, -73, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(4.8, -69.5, 2.4, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.5, -67.5, 3.2, 0.15, Math.PI - 0.15); ctx.stroke();
+    }
+    // Glass shine streak
+    if (opts.hatchOpen < 0.2) {
+      ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-7, -80); ctx.lineTo(-2, -85); ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.beginPath(); ctx.arc(0, -74, 11.8, 0, Math.PI * 2);
+    ctx.lineWidth = 2.6; ctx.strokeStyle = "#141414"; ctx.stroke();
+
+    // Swinging round hatch door when open
+    if (opts.hatchOpen > 0.03) {
+      const openW = Math.max(2.5, 12 * (1 - opts.hatchOpen * 0.45));
+      const hx = 14 + opts.hatchOpen * 11;
+      ctx.beginPath(); ctx.ellipse(hx, -74, openW, 13, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#FF1744"; ctx.fill();
+      ctx.lineWidth = 2.8; ctx.strokeStyle = "#141414"; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(hx, -74, Math.max(1.2, openW * 0.55), 7.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#80DEEA"; ctx.fill(); ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawLittleDog(dx, dy, pose) {
+    ctx.save();
+    ctx.translate(dx, dy + (pose.bob || 0));
+    if (pose.scale && pose.scale !== 1) ctx.scale(pose.scale, pose.scale);
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+
+    const sw = Math.sin(pose.step || 0);
+    const wag = Math.sin(pose.wag || 0) * 0.42;
+
+    // 1. Wagging tail
+    ctx.save();
+    ctx.translate(-10, -18);
+    ctx.rotate(-0.55 + wag);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-10, -5, -13, -14);
+    ctx.quadraticCurveTo(-6, -12, -2, -3);
+    ctx.closePath();
+    ctx.fillStyle = "#FFFDF7"; ctx.fill();
+    ctx.lineWidth = 2.8; ctx.strokeStyle = "#141414"; ctx.stroke();
+    ctx.restore();
+
+    // 2. Back leg & front leg
+    const climbLift = pose.mode === "climb" ? -3 : 0;
+    [-1, 1].forEach((s, idx) => {
+      const ang = s * sw * (pose.walking ? 0.48 : 0);
+      ctx.save();
+      ctx.translate(idx === 0 ? -4 : 4, -13);
+      ctx.rotate(ang);
+      rRectPath(ctx, -4, 0, 8, 13 + (idx === 1 ? climbLift * Math.max(0, sw) : climbLift * Math.max(0, -sw)), 4);
+      ctx.fillStyle = idx === 0 ? "#F3ECE0" : "#FFFDF7";
+      ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = "#141414"; ctx.stroke();
+      ctx.restore();
+    });
+
+    // 3. Back arm (when reaching behind or carrying)
+    const drawArm = (ax, ay, rotA, tint) => {
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(rotA);
+      rRectPath(ctx, -3.5, -2, 15, 7, 3.5);
+      ctx.fillStyle = tint; ctx.fill();
+      ctx.lineWidth = 2.7; ctx.strokeStyle = "#141414"; ctx.stroke();
+      ctx.restore();
+    };
+    if (pose.mode === "carry") drawArm(5, -28, -0.35, "#F3ECE0");
+    else if (pose.mode === "climb") drawArm(3, -31, -0.75 + sw * 0.35, "#F3ECE0");
+
+    // 4. Plump upright puppy body + caramel spot + collar
+    ctx.beginPath();
+    ctx.ellipse(0, -24, 11.5, 14, 0.05, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFFDF7"; ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "#A16236";
+    ctx.beginPath(); ctx.ellipse(-9, -23, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.ellipse(0, -24, 11.5, 14, 0.05, 0, Math.PI * 2);
+    ctx.lineWidth = 3; ctx.strokeStyle = "#141414"; ctx.stroke();
+
+    // Cyan space-cadet collar + gold tag
+    rRectPath(ctx, -7.5, -37.5, 16, 4.8, 2.4);
+    ctx.fillStyle = "#00E5FF"; ctx.fill();
+    ctx.lineWidth = 2.4; ctx.strokeStyle = "#141414"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(7, -33.5, 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFD600"; ctx.fill(); ctx.stroke();
+
+    // 5. Head & cheerful snout
+    ctx.beginPath();
+    ctx.arc(2, -46, 11, 0, Math.PI * 2);
+    ctx.moveTo(8, -51);
+    ctx.quadraticCurveTo(19, -50, 19, -43.5);
+    ctx.quadraticCurveTo(19, -37.5, 7, -38);
+    ctx.fillStyle = "#FFFDF7"; ctx.fill();
+
+    // Seamless head+snout outline
+    ctx.beginPath();
+    ctx.arc(2, -46, 11, 0.42, Math.PI * 2 - 0.45);
+    ctx.quadraticCurveTo(19, -50.5, 19, -43.8);
+    ctx.quadraticCurveTo(19, -37.5, 9.8, -38.2);
+    ctx.closePath();
+    ctx.fillStyle = "#FFFDF7"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#141414"; ctx.stroke();
+
+    // Shiny black button nose, happy eye & smile
+    ctx.fillStyle = "#141414";
+    ctx.beginPath(); ctx.ellipse(18.5, -45.5, 3, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(17.7, -46.2, 0.9, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#141414";
+    ctx.beginPath(); ctx.arc(6.5, -48.5, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(10, -41.5); ctx.quadraticCurveTo(14, -39.2, 16.5, -41.5); ctx.stroke();
+
+    // Floppy brown ear
+    ctx.save();
+    ctx.translate(-3, -49);
+    ctx.rotate(0.18 + Math.sin(pose.wag * 0.5) * 0.08);
+    ctx.beginPath();
+    ctx.ellipse(-2, 7.5, 4.6, 8.8, 0.12, 0, Math.PI * 2);
+    ctx.fillStyle = "#8D4E2A"; ctx.fill();
+    ctx.lineWidth = 2.8; ctx.strokeStyle = "#141414"; ctx.stroke();
+    ctx.restore();
+
+    // 6. Front arm based on current action
+    if (pose.mode === "carry") {
+      drawArm(2, -26, -0.18, "#FFFDF7");
+    } else if (pose.mode === "reachBack") {
+      drawArm(-2, -26, 2.65 + Math.sin(pose.t * 22) * 0.18, "#FFFDF7");
+      // Little comic rummage lines behind his back!
+      ctx.strokeStyle = "#FFD600"; ctx.lineWidth = 2.6;
+      [-0.5, 0, 0.5].forEach((a, k) => {
+        const len = 6 + (k % 2) * 3;
+        ctx.beginPath();
+        ctx.moveTo(-19, -25 + k * 4);
+        ctx.lineTo(-19 - Math.cos(a) * len, -25 + k * 4 + Math.sin(a) * len);
+        ctx.stroke();
+      });
+    } else if (pose.mode === "liftLadder") {
+      drawArm(1, -30, -1.05, "#FFFDF7");
+    } else if (pose.mode === "climb") {
+      drawArm(1, -29, -0.65 - sw * 0.35, "#FFFDF7");
+    } else {
+      drawArm(-1, -26, 0.55, "#FFFDF7");
+    }
+
+    ctx.restore();
+  }
+
+  const t0 = performance.now();
+
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    const dt = 1 / 60;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padX = Math.round(W * 0.54);
+    const groundY = H - 34;
+
+    // Launchpad ground shadow ellipse (fades away cleanly at end)
+    const padAlpha = t < 9.6 ? 0.24 : Math.max(0, 0.24 * (1 - (t - 9.6) / 1.4));
+    if (padAlpha > 0.01) {
+      ctx.fillStyle = `rgba(20,20,20,${padAlpha.toFixed(3)})`;
+      ctx.beginPath(); ctx.ellipse(padX - 10, groundY + 3, 68, 8, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Compute state across the 6 unhurried acts
+    let dogX = -80, dogY = groundY, dogShow = true, dogScale = 1, dogInside = false;
+    let dogMode = "idle", walking = false, bob = 0;
+    let rx = padX, ry = groundY, rRot = 0, hatchOpen = 0, thrust = 0;
+    let showLad = false, lx1 = 0, ly1 = 0, lx2 = 0, ly2 = 0, ladAlpha = 1;
+
+    if (t < 2.25) {
+      // ACT 1: Dog trots in carrying the 1960s red rocket
+      const p = clamp01(t / 2.25);
+      const smoothEnd = p < 0.85 ? (p / 0.85) * 0.88 : lerp(0.88, 1, easeInOut((p - 0.85) / 0.15));
+      dogX = lerp(-76, padX - 46, smoothEnd);
+      dogMode = "carry"; walking = p < 0.96;
+      bob = walking ? -Math.abs(Math.sin(t * 11)) * 3.5 : 0;
+      rx = dogX + 16; ry = groundY - 12 + bob; rRot = 0.38;
+    } else if (t < 3.35) {
+      // ACT 2: Dog sets the red rocket upright onto its tailfin pads
+      const p = easeInOut((t - 2.25) / 1.10);
+      dogX = lerp(padX - 46, padX - 58, p);
+      dogMode = p < 0.8 ? "carry" : "idle";
+      rx = lerp(padX - 30, padX, p);
+      ry = lerp(groundY - 12, groundY, p) - Math.sin(p * Math.PI) * 10;
+      rRot = lerp(0.38, 0, p);
+    } else if (t < 4.95) {
+      // ACT 3: Dog pulls small ladder out from behind his back & props it on rocket
+      dogX = padX - 58;
+      if (t < 3.68) {
+        dogMode = "reachBack";
+      } else if (t < 4.25) {
+        const p = easeOutBack((t - 3.68) / 0.57);
+        dogMode = p < 0.45 ? "reachBack" : "liftLadder";
+        showLad = true;
+        const sc = lerp(0.28, 1, clamp01((t - 3.68) / 0.45));
+        const bx = lerp(dogX - 14, dogX + 4, p), by = lerp(groundY - 22, groundY - 28, p);
+        lx1 = bx; ly1 = by;
+        lx2 = bx + 6 * sc; ly2 = by - 71 * sc;
+      } else {
+        const p = easeInOut((t - 4.25) / 0.70);
+        dogMode = p < 0.85 ? "liftLadder" : "idle";
+        showLad = true;
+        lx1 = lerp(dogX + 4, padX - 48, p);
+        ly1 = lerp(groundY - 28, groundY, p);
+        lx2 = lerp(dogX + 10, padX - 21, p);
+        ly2 = lerp(groundY - 99, groundY - 66, p);
+        if (t > 4.65) hatchOpen = easeInOut((t - 4.65) / 0.30);
+      }
+    } else if (t < 7.15) {
+      // ACT 4: Dog climbs up the 5 ladder rungs and hops into the rocket hatch
+      showLad = true;
+      lx1 = padX - 48; ly1 = groundY; lx2 = padX - 21; ly2 = groundY - 66;
+      hatchOpen = t < 6.90 ? 1 : (1 - easeInOut((t - 6.90) / 0.25));
+
+      if (t < 5.20) {
+        const p = easeInOut((t - 4.95) / 0.25);
+        dogX = lerp(padX - 58, padX - 48, p);
+        dogMode = "idle"; walking = true;
+      } else if (t < 6.50) {
+        const p = clamp01((t - 5.20) / 1.30);
+        const rungP = clamp01(p + 0.018 * Math.sin(p * Math.PI * 10));
+        dogX = lerp(padX - 48, padX - 24, rungP);
+        dogY = lerp(groundY, groundY - 54, rungP);
+        dogMode = "climb"; walking = true;
+      } else if (t < 6.95) {
+        const p = easeInOut((t - 6.50) / 0.45);
+        dogX = lerp(padX - 24, padX, p);
+        dogY = lerp(groundY - 54, groundY - 66, p) - Math.sin(p * Math.PI) * 14;
+        dogScale = lerp(1, 0.36, p);
+        dogMode = "idle";
+      } else {
+        dogShow = false;
+        dogInside = true;
+      }
+    } else {
+      // ACT 5 & 6: Ignition rumble, skyward blast-off & lingering fading smoke trail!
+      dogShow = false;
+      dogInside = true;
+      if (t < 7.85) {
+        const p = clamp01((t - 7.15) / 0.70);
+        thrust = p;
+        rx = padX + Math.sin(t * 58) * 2.5 * p;
+        ry = groundY;
+        // Ladder tips gently away and fades as pad smoke rolls out
+        showLad = true;
+        const tip = easeInOut(p);
+        lx1 = padX - 48; ly1 = groundY;
+        const ang = lerp(-1.18, -2.95, tip);
+        lx2 = lx1 + Math.cos(ang) * 71;
+        ly2 = ly1 + Math.sin(ang) * 71;
+        ladAlpha = 1 - tip * 0.95;
+
+        if (t - lastPuffT > 0.055) {
+          lastPuffT = t;
+          const side = (puffs.length % 2 === 0 ? -1 : 1);
+          spawnPuff(padX + side * (6 + Math.random() * 12), groundY - 4, side * (26 + Math.random() * 32), -6 - Math.random() * 12, 11 + Math.random() * 6, 16, 1.9 + Math.random() * 0.7, p > 0.5 ? "#FFF9EB" : "#ECEFF1");
+        }
+      } else {
+        const u = (t - 7.85) / 1.55;
+        thrust = u < 1.15 ? 1 : 0;
+        const climb = (H + 260) * (0.18 * u + 0.82 * u * u);
+        rx = padX + Math.sin(t * 42) * 1.2;
+        ry = groundY - climb;
+
+        if (ry > -160 && t - lastTrailT > 0.022) {
+          lastTrailT = t;
+          trailPts.push({x: rx, y: ry - 6, born: t});
+        }
+        if (ry > -140 && t - lastPuffT > 0.032) {
+          lastPuffT = t;
+          const spread = (Math.random() - 0.5) * 18;
+          spawnPuff(rx + spread * 0.35, ry - 4, spread * 1.1, 10 + Math.random() * 16, 13 + Math.random() * 8, 12 + Math.random() * 8, 2.35 + Math.random() * 0.75, puffs.length % 3 === 0 ? "#E0E6ED" : "#FFFFFF");
+        }
+      }
+    }
+
+    // 1. Draw continuous tapering contrail ribbon behind rocket (fades gracefully)
+    if (trailPts.length > 1) {
+      for (let i = 1; i < trailPts.length; i++) {
+        const p0 = trailPts[i - 1], p1 = trailPts[i];
+        const age = t - p1.born;
+        const life = 2.45;
+        if (age >= life) continue;
+        const k = 1 - age / life;
+        ctx.strokeStyle = `rgba(255,252,245,${(0.62 * k * k).toFixed(3)})`;
+        ctx.lineWidth = 12 + (1 - k) * 24;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      }
+    }
+
+    // 2. Update & draw billowing smoke puffs
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const pf = puffs[i];
+      pf.age += dt;
+      if (pf.age >= pf.life) { puffs.splice(i, 1); continue; }
+      pf.x += pf.vx * dt; pf.y += pf.vy * dt;
+      pf.vx *= 0.97; pf.r += pf.vr * dt;
+      const k = 1 - pf.age / pf.life;
+      const al = Math.min(1, pf.age * 7) * (k * k) * 0.88;
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.fillStyle = pf.shade;
+      ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(20,20,20,0.22)"; ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Layering: when carrying, rocket is held in front of back arm; when standing on pad, rocket -> ladder -> dog
+    if (t < 2.95) {
+      if (dogShow) drawLittleDog(dogX, dogY, {t, mode: dogMode, walking, step: t * 11, wag: t * 14, bob, scale: dogScale});
+      drawRetroRocket(rx, ry, rRot, {t, hatchOpen, dogInside, thrust});
+    } else {
+      if (ry > -240) drawRetroRocket(rx, ry, rRot, {t, hatchOpen, dogInside, thrust});
+      if (showLad) drawSmallLadder(lx1, ly1, lx2, ly2, ladAlpha);
+      if (dogShow) drawLittleDog(dogX, dogY, {t, mode: dogMode, walking, step: t * 12, wag: t * 14, bob, scale: dogScale});
+    }
+
+    // 4. Floating "2× AGE BONUS BLAST-OFF!" badge at top during launch
+    if (t > 0.25 && t < 9.6) {
+      const bIn = clamp01((t - 0.25) / 0.35);
+      const bOut = t > 8.8 ? clamp01(1 - (t - 8.8) / 0.8) : 1;
+      const bScale = easeOutBack(bIn) * bOut;
+      if (bScale > 0.02) {
+        ctx.save();
+        ctx.translate(W / 2, 54);
+        ctx.scale(bScale, bScale);
+        rRectPath(ctx, -142, -21, 284, 42, 18);
+        ctx.fillStyle = "#FFD600"; ctx.fill();
+        ctx.lineWidth = 3.2; ctx.strokeStyle = "#141414"; ctx.stroke();
+        ctx.fillStyle = "#141414";
+        ctx.font = "700 17px 'Fredoka', sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("🚀 2× AGE BONUS BLAST-OFF! 🐾", 0, 1);
+        ctx.restore();
+      }
+    }
+
+    if (t < 11.45) {
+      ov._raf = requestAnimationFrame(frame);
+    } else {
+      stopCelebration(ov);
+    }
+  }
+
+  ov._raf = requestAnimationFrame(frame);
+};
+
+function triggerCelebration(isDoubleAgeWin = false) {
   const ov = document.getElementById("celebOverlay");
   if (!ov) return;
-  ov.innerHTML = "";
-  clearTimeout(ov._cleanup);
+  stopCelebration(ov);
+
+  if (isDoubleAgeWin && typeof window.playRocketDogCelebration === "function") {
+    return window.playRocketDogCelebration(ov);
+  }
 
   if (!celebDeck.length) {
-    celebDeck = ["balloons", "fireworks", "smiley", "bam", "boom"];
+    celebDeck = ["balloons", "fireworks", "smiley", "bam", "boom", "confetti", "stars", "disco", "trophy"];
     for (let i = celebDeck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [celebDeck[i], celebDeck[j]] = [celebDeck[j], celebDeck[i]];
@@ -1192,15 +1940,19 @@ function triggerCelebration() {
 
   if (kind === "balloons") {
     for (let i = 0; i < 18; i++) {
+      const track = document.createElement("div");
+      track.className = "c-balloon-track";
+      track.style.left = (3 + (i * 5.3) + (Math.random() * 3 - 1.5)) + "%";
+      track.style.setProperty("--dur", (3.0 + Math.random() * 0.9).toFixed(2) + "s");
+      track.style.setProperty("--del", (Math.random() * 0.65).toFixed(2) + "s");
       const b = document.createElement("div");
       b.className = "c-balloon";
-      b.style.left = (3 + (i * 5.3) + (Math.random() * 3 - 1.5)) + "%";
       b.style.background = colors[i % colors.length];
-      b.style.setProperty("--dur", (2.8 + Math.random() * 1.1).toFixed(2) + "s");
-      b.style.setProperty("--del", (Math.random() * 0.65).toFixed(2) + "s");
-      b.style.setProperty("--sway1", ((i % 2 === 0 ? 1 : -1) * (14 + Math.random() * 18)).toFixed(0) + "px");
-      b.style.setProperty("--sway2", ((i % 2 === 0 ? -1 : 1) * (14 + Math.random() * 18)).toFixed(0) + "px");
-      ov.appendChild(b);
+      b.style.setProperty("--sway", (12 + Math.random() * 14).toFixed(0) + "px");
+      b.style.setProperty("--swayDur", (0.95 + Math.random() * 0.55).toFixed(2) + "s");
+      b.style.animationDelay = (-Math.random() * 1.5).toFixed(2) + "s";
+      track.appendChild(b);
+      ov.appendChild(track);
     }
   } else if (kind === "fireworks") {
     const spots = [
@@ -1245,7 +1997,7 @@ function triggerCelebration() {
       </svg>`;
       ov.appendChild(sm);
     });
-  } else {
+  } else if (kind === "bam" || kind === "boom") {
     const isBam = (kind === "bam");
     const outerCol = isBam ? "#FFD600" : "#00E5FF";
     const innerCol = isBam ? "#FF2A85" : "#FF6D00";
@@ -1261,9 +2013,73 @@ function triggerCelebration() {
       </svg>
       <div class="c-comic-word">${word}</div>`;
     ov.appendChild(wrap);
+  } else if (kind === "confetti") {
+    for (let i = 0; i < 38; i++) {
+      const c = document.createElement("div");
+      c.className = "c-confetti";
+      const fromLeft = i % 2 === 0;
+      c.style.left = fromLeft ? (4 + Math.random() * 14) + "%" : (82 + Math.random() * 14) + "%";
+      c.style.background = colors[i % colors.length];
+      if (i % 3 === 0) { c.style.width = "9px"; c.style.height = "34px"; c.style.borderRadius = "8px"; }
+      const dir = fromLeft ? 1 : -1;
+      c.style.setProperty("--cx", (dir * (18 + Math.random() * 52)).toFixed(1) + "vw");
+      c.style.setProperty("--cy", (-52 - Math.random() * 38).toFixed(1) + "vh");
+      c.style.setProperty("--dur", (2.4 + Math.random() * 0.9).toFixed(2) + "s");
+      c.style.setProperty("--del", (Math.random() * 0.35).toFixed(2) + "s");
+      ov.appendChild(c);
+    }
+  } else if (kind === "stars") {
+    for (let i = 0; i < 10; i++) {
+      const st = document.createElement("div");
+      st.className = "c-shoot-star";
+      st.style.left = (-8 + (i % 3) * 8) + "%";
+      st.style.top = (4 + i * 7.5) + "%";
+      st.style.setProperty("--dur", (1.35 + (i % 3) * 0.28).toFixed(2) + "s");
+      st.style.setProperty("--del", (i * 0.16).toFixed(2) + "s");
+      const starCol = colors[i % colors.length];
+      st.innerHTML = `<div class="c-shoot-tail"></div>
+        <svg viewBox="0 0 60 60" width="44" height="44" style="filter:drop-shadow(3px 3px 0 #141414)">
+          <polygon points="30,3 38,20 57,22 43,35 47,54 30,45 13,54 17,35 3,22 22,20" fill="${starCol}" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+        </svg>`;
+      ov.appendChild(st);
+    }
+  } else if (kind === "disco") {
+    const d = document.createElement("div");
+    d.className = "c-disco-wrap";
+    d.innerHTML = `<div class="c-disco-beams"></div>
+      <div style="position:absolute;top:0;left:50%;width:5px;height:66px;margin-left:-2.5px;background:#141414"></div>
+      <svg viewBox="0 0 120 120" width="114" height="114" style="position:absolute;top:60px;left:50%;margin-left:-57px;filter:drop-shadow(5px 5px 0 #141414)">
+        <circle cx="60" cy="60" r="54" fill="#E0F7FA" stroke="#141414" stroke-width="5"/>
+        <ellipse cx="60" cy="60" rx="34" ry="54" fill="none" stroke="#141414" stroke-width="3"/>
+        <ellipse cx="60" cy="60" rx="14" ry="54" fill="none" stroke="#141414" stroke-width="3"/>
+        <line x1="6" y1="60" x2="114" y2="60" stroke="#141414" stroke-width="3"/>
+        <line x1="12" y1="36" x2="108" y2="36" stroke="#141414" stroke-width="3"/>
+        <line x1="12" y1="84" x2="108" y2="84" stroke="#141414" stroke-width="3"/>
+        <rect x="46" y="38" width="13" height="20" fill="#FFD600"/>
+        <rect x="61" y="61" width="13" height="21" fill="#FF2A85"/>
+        <rect x="28" y="61" width="16" height="21" fill="#00F59B"/>
+        <circle cx="42" cy="28" r="7" fill="#fff"/>
+      </svg>
+      <div class="arc" style="position:absolute;top:188px;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--yel);border:3.5px solid var(--ink);border-radius:18px;padding:6px 18px;font-size:28px;box-shadow:5px 5px 0 var(--ink);white-space:nowrap">✨ GROOVY! ✨</div>`;
+    ov.appendChild(d);
+  } else if (kind === "trophy") {
+    const tr = document.createElement("div");
+    tr.className = "c-trophy-wrap";
+    tr.innerHTML = `<svg viewBox="0 0 180 180" width="175" height="175" style="filter:drop-shadow(6px 6px 0 #141414)">
+        <path d="M42,38 H18 V62 C18,84 36,96 52,96" fill="none" stroke="#FFD600" stroke-width="14" stroke-linecap="round"/>
+        <path d="M42,38 H18 V62 C18,84 36,96 52,96" fill="none" stroke="#141414" stroke-width="4"/>
+        <path d="M138,38 H162 V62 C162,84 144,96 128,96" fill="none" stroke="#FFD600" stroke-width="14" stroke-linecap="round"/>
+        <path d="M138,38 H162 V62 C162,84 144,96 128,96" fill="none" stroke="#141414" stroke-width="4"/>
+        <path d="M42,26 H138 V74 C138,104 116,120 90,120 C64,120 42,104 42,74 Z" fill="#FFD600" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+        <polygon points="90,44 96,58 112,60 100,70 103,85 90,77 77,85 80,70 68,60 84,58" fill="#fff" stroke="#141414" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="78" y="120" width="24" height="24" fill="#FFD600" stroke="#141414" stroke-width="5"/>
+        <rect x="54" y="144" width="72" height="20" rx="6" fill="#FF2A85" stroke="#141414" stroke-width="5"/>
+      </svg>
+      <div class="arc" style="margin-top:-6px;display:inline-block;background:var(--mint);border:3.5px solid var(--ink);border-radius:18px;padding:6px 20px;font-size:28px;box-shadow:5px 5px 0 var(--ink)">🏆 WICKED! 🏆</div>`;
+    ov.appendChild(tr);
   }
 
-  ov._cleanup = setTimeout(() => { ov.innerHTML = ""; }, 4200);
+  ov._cleanup = setTimeout(() => { ov.innerHTML = ""; }, 4400);
 }
 
 async function keepAwake() {
@@ -1431,7 +2247,7 @@ function renderPlayerState(s) {
       if (lastWinnerId !== myPid) {
         SFX.win();
         vib([90, 45, 140]);
-        triggerCelebration();
+        triggerCelebration(!!s.wasDouble);
       }
       setPad(
         "var(--mint)",
@@ -1479,6 +2295,7 @@ document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
 });
 function leavePlayer() {
   if (pPeer) try { pPeer.destroy(); } catch (e) {}
+  stopCelebration();
   curPState = null; lastQUid = null; lastFactShown = false; lastActiveId = null; lastWinnerId = null;
   document.getElementById("pLiveCard").classList.add("hidden");
   document.getElementById("pJoinCard").classList.remove("hidden");
