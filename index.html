@@ -72,6 +72,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
         <button class="btn" style="background:var(--cyan);padding:7px 12px;font-size:13px" onclick="goRole('player')">📱 Join as Player</button>
         <button id="muteBtn" class="btn" style="padding:7px 12px;font-size:13px" onclick="toggleMute()">🔊</button>
         <button class="btn" style="background:var(--mint);padding:7px 12px;font-size:13px" onclick="toggleAudit()">🔍 Audit Qs</button>
+        <button class="btn" title="Force-fetch latest update from GitHub" style="padding:7px 11px;font-size:13px" onclick="forceUpdateApp()">🔄</button>
       </div>
     </div>
   </header>
@@ -92,7 +93,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
     <div class="box" style="background:var(--yel);text-align:center;padding:28px">
       <div style="font-size:46px">👑</div>
       <h2 style="font-size:26px;margin:8px 0">HOST A GAME (Game Master)</h2>
-      <p style="font-weight:800;margin:8px 0 18px">Create a 4-letter Room Code + QR invite, mix Age Brackets, Topic Categories &amp; Potent Potables (<span id="landingTotalLbl">1,150</span> Qs + Fun Facts), and referee buzzes!</p>
+      <p style="font-weight:800;margin:8px 0 18px">Create a 4-letter Room Code + QR invite, mix Age Brackets, Topics, TV/Movies, Music &amp; Potent Potables (<span id="landingTotalLbl">1,650</span> Qs + Fun Facts), and referee buzzes!</p>
       <button class="btn" style="background:var(--mag);color:#fff;font-size:19px;padding:14px 26px" onclick="goRole('host')">🎬 Launch Game Master</button>
     </div>
     <div class="box" style="background:var(--cyan);text-align:center;padding:28px">
@@ -132,50 +133,77 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
     <div class="grid-gm">
       <!-- LEFT: POOL SELECTORS + QUESTION CONSOLE -->
       <div style="display:flex;flex-direction:column;gap:14px">
-        <!-- POOL SELECTOR: AGES + TOPICS + POTENT POTABLES -->
+        <!-- POOL SELECTOR: AGES + TOPICS + TV/MOVIES + MUSIC + POTENT POTABLES -->
         <div class="box">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
             <h2 style="font-size:19px">🎯 1. Select Trivia Pools</h2>
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               <button class="btn" style="padding:5px 10px;font-size:12px;background:var(--cyan)" onclick="setPoolGroup('all',true)">Select All</button>
               <button class="btn" style="padding:5px 10px;font-size:12px" onclick="setPoolGroup('all',false)">Clear All</button>
+              <button id="foldPoolsBtn" class="btn" style="padding:5px 10px;font-size:12px;background:var(--yel)" onclick="togglePoolDrawer()">▾ Fold Pools</button>
             </div>
           </div>
 
-          <!-- Age Brackets -->
-          <div class="pool-sec">
-            <div class="pool-sec-hdr">
-              <strong style="font-family:'Fredoka',sans-serif;font-size:15px">🎂 Age Brackets (<span id="hdrAgesCnt">0</span> Qs)</strong>
-              <div style="display:flex;gap:5px">
-                <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--mint)" onclick="setPoolGroup('ages',true)">All Ages</button>
-                <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('ages',false)">Off</button>
+          <div id="poolDrawerBody">
+            <!-- Age Brackets -->
+            <div class="pool-sec">
+              <div class="pool-sec-hdr">
+                <strong style="font-family:'Fredoka',sans-serif;font-size:15px">🎂 Age Brackets (<span id="hdrAgesCnt">0</span> Qs)</strong>
+                <div style="display:flex;gap:5px">
+                  <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--mint)" onclick="setPoolGroup('ages',true)">All Ages</button>
+                  <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('ages',false)">Off</button>
+                </div>
               </div>
+              <div id="gridAges" class="pill-grid"></div>
             </div>
-            <div id="gridAges" class="pill-grid"></div>
-          </div>
 
-          <!-- Topic Categories -->
-          <div class="pool-sec">
-            <div class="pool-sec-hdr">
-              <strong style="font-family:'Fredoka',sans-serif;font-size:15px">🧠 Topic Categories (<span id="hdrTopicsCnt">0</span> Qs)</strong>
-              <div style="display:flex;gap:5px">
-                <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--mint)" onclick="setPoolGroup('topics',true)">All Topics</button>
-                <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('topics',false)">Off</button>
+            <!-- Topic Categories -->
+            <div class="pool-sec">
+              <div class="pool-sec-hdr">
+                <strong style="font-family:'Fredoka',sans-serif;font-size:15px">🧠 Topic Categories (<span id="hdrTopicsCnt">0</span> Qs)</strong>
+                <div style="display:flex;gap:5px">
+                  <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--mint)" onclick="setPoolGroup('topics',true)">All Topics</button>
+                  <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('topics',false)">Off</button>
+                </div>
               </div>
+              <div id="gridTopics" class="pill-grid"></div>
             </div>
-            <div id="gridTopics" class="pill-grid"></div>
-          </div>
 
-          <!-- Potent Potables Wildcard -->
-          <div class="pool-sec" style="background:#FFF0F7">
-            <div class="pool-sec-hdr">
-              <strong style="font-family:'Fredoka',sans-serif;font-size:15px">🍸 Potent Potables — Wildcard Any-Trivia (<span id="hdrPotablesCnt">0</span> Qs)</strong>
-              <div style="display:flex;gap:5px">
-                <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--yel)" onclick="setPoolGroup('potables',true)">All Potables</button>
-                <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('potables',false)">Off</button>
+            <!-- TV / Movies Sub-Categories -->
+            <div class="pool-sec" style="background:#FFF8E1">
+              <div class="pool-sec-hdr">
+                <strong style="font-family:'Fredoka',sans-serif;font-size:15px">🎬 TV / Movies — Easy Era &amp; Disney (<span id="hdrTvMoviesCnt">0</span> Qs)</strong>
+                <div style="display:flex;gap:5px">
+                  <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--yel)" onclick="setPoolGroup('tvmovies',true)">All TV/Movies</button>
+                  <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('tvmovies',false)">Off</button>
+                </div>
               </div>
+              <div id="gridTvMovies" class="pill-grid"></div>
             </div>
-            <div id="gridPotables" class="pill-grid"></div>
+
+            <!-- Music Sub-Categories -->
+            <div class="pool-sec" style="background:#F3E8FF">
+              <div class="pool-sec-hdr">
+                <strong style="font-family:'Fredoka',sans-serif;font-size:15px">🎵 Music — Easy Era &amp; Disney (<span id="hdrMusicCnt">0</span> Qs)</strong>
+                <div style="display:flex;gap:5px">
+                  <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--cyan)" onclick="setPoolGroup('music',true)">All Music</button>
+                  <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('music',false)">Off</button>
+                </div>
+              </div>
+              <div id="gridMusic" class="pill-grid"></div>
+            </div>
+
+            <!-- Potent Potables Wildcard -->
+            <div class="pool-sec" style="background:#FFF0F7">
+              <div class="pool-sec-hdr">
+                <strong style="font-family:'Fredoka',sans-serif;font-size:15px">🍸 Potent Potables — Wildcard Any-Trivia (<span id="hdrPotablesCnt">0</span> Qs)</strong>
+                <div style="display:flex;gap:5px">
+                  <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--yel)" onclick="setPoolGroup('potables',true)">All Potables</button>
+                  <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('potables',false)">Off</button>
+                </div>
+              </div>
+              <div id="gridPotables" class="pill-grid"></div>
+            </div>
           </div>
 
           <div style="margin-top:10px;font-size:13px;font-weight:800;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
@@ -347,6 +375,10 @@ window.addEventListener("error", function(e) {
 <script src="trivia-categories-1.js"></script>
 <script src="trivia-categories-2.js"></script>
 <script src="trivia-potables.js"></script>
+<script src="trivia-tvmovies-1.js"></script>
+<script src="trivia-tvmovies-2.js"></script>
+<script src="trivia-music-1.js"></script>
+<script src="trivia-music-2.js"></script>
 <script src="trivia-custom.js"></script>
 
 <script>
@@ -367,6 +399,18 @@ const CORE_POOLS = [
   {id:"tv",         group:"topics",   label:"📺 TV Shows",     bg:"#AA00FF", fg:"#fff",    file:"trivia-categories-2.js"},
   {id:"games",      group:"topics",   label:"🎮 Games",        bg:"#00E5FF", fg:"#141414", file:"trivia-categories-2.js"},
 
+  {id:"tvm-disney", group:"tvmovies", label:"🏰 Disney",       badgeLabel:"TV/Movies • Disney",       bg:"#00B0FF", fg:"#141414", file:"trivia-tvmovies-1.js"},
+  {id:"tvm-pre80s", group:"tvmovies", label:"📺 Pre-80s",      badgeLabel:"TV/Movies • Pre-80s",      bg:"#FFD600", fg:"#141414", file:"trivia-tvmovies-1.js"},
+  {id:"tvm-80s",    group:"tvmovies", label:"📼 80s",          badgeLabel:"TV/Movies • 80s",          bg:"#FF2A85", fg:"#fff",    file:"trivia-tvmovies-1.js"},
+  {id:"tvm-90s",    group:"tvmovies", label:"💿 90s",          badgeLabel:"TV/Movies • 90s",          bg:"#00F59B", fg:"#141414", file:"trivia-tvmovies-2.js"},
+  {id:"tvm-00s",    group:"tvmovies", label:"🍿 00s & Later",  badgeLabel:"TV/Movies • 00s & Later",  bg:"#9D4EDD", fg:"#fff",    file:"trivia-tvmovies-2.js"},
+
+  {id:"mus-disney", group:"music",    label:"🏰 Disney Songs", badgeLabel:"Music • Disney Songs",     bg:"#00E5FF", fg:"#141414", file:"trivia-music-1.js"},
+  {id:"mus-pre80s", group:"music",    label:"📻 Pre-80s",      badgeLabel:"Music • Pre-80s",          bg:"#FF9100", fg:"#141414", file:"trivia-music-1.js"},
+  {id:"mus-80s",    group:"music",    label:"🎸 80s",          badgeLabel:"Music • 80s",              bg:"#FF1744", fg:"#fff",    file:"trivia-music-1.js"},
+  {id:"mus-90s",    group:"music",    label:"🎤 90s",          badgeLabel:"Music • 90s",              bg:"#00E676", fg:"#141414", file:"trivia-music-2.js"},
+  {id:"mus-00s",    group:"music",    label:"🎧 00s & Later",  badgeLabel:"Music • 00s & Later",      bg:"#AA00FF", fg:"#fff",    file:"trivia-music-2.js"},
+
   {id:"pp-easy",    group:"potables", label:"🍹 Easy",   badgeLabel:"Potent Potables • Easy",   bg:"#00F59B", fg:"#141414", file:"trivia-potables.js"},
   {id:"pp-medium",  group:"potables", label:"🍸 Medium", badgeLabel:"Potent Potables • Medium", bg:"#FFD600", fg:"#141414", file:"trivia-potables.js"},
   {id:"pp-hard",    group:"potables", label:"🥃 Hard",   badgeLabel:"Potent Potables • Hard",   bg:"#FF2A85", fg:"#fff",    file:"trivia-potables.js"}
@@ -386,6 +430,8 @@ const CUSTOM_PALETTE = [
 function formatCustomLabel(rawKey) {
   let group = "topics", name = String(rawKey || "").trim();
   if (/^ages:/i.test(name)) { group = "ages"; name = name.slice(5).trim(); }
+  else if (/^(tvmovies|tvm):/i.test(name)) { group = "tvmovies"; name = name.replace(/^(tvmovies|tvm):/i, "").trim(); }
+  else if (/^(music|mus):/i.test(name)) { group = "music"; name = name.replace(/^(music|mus):/i, "").trim(); }
   else if (/^(potables|pp):/i.test(name)) { group = "potables"; name = name.replace(/^(potables|pp):/i, "").trim(); }
 
   // Prettify plain snake_case / kebab-case keys while preserving custom casing & emojis
@@ -394,7 +440,8 @@ function formatCustomLabel(rawKey) {
   }
   const startsWithEmoji = /^[^\w\s]/.test(name);
   const label = (group === "ages" || startsWithEmoji) ? name : ("✨ " + name);
-  const badgeLabel = group === "potables" ? ("Potent Potables • " + label) : label;
+  const prefixMap = {potables: "Potent Potables • ", tvmovies: "TV/Movies • ", music: "Music • "};
+  const badgeLabel = (prefixMap[group] || "") + label;
   return {group, label, badgeLabel};
 }
 
@@ -425,7 +472,7 @@ for (const rawKey of Object.keys(window.TRIVIA_RAW || {})) {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const DB = {};
-const AUDIT = {totalLoaded: 0, activePools: 0, groupTotals: {ages: 0, topics: 0, potables: 0}, issues: [...(window.TRIVIA_SCRIPT_ERRORS || [])], stats: []};
+const AUDIT = {totalLoaded: 0, activePools: 0, groupTotals: {ages: 0, topics: 0, tvmovies: 0, music: 0, potables: 0}, issues: [...(window.TRIVIA_SCRIPT_ERRORS || [])], stats: []};
 const seenQuestions = new Map();
 
 for (const p of POOLS) {
@@ -463,6 +510,8 @@ document.getElementById("poolTotalLbl").textContent = AUDIT.activePools.toLocale
 document.getElementById("landingTotalLbl").textContent = AUDIT.totalLoaded.toLocaleString();
 document.getElementById("hdrAgesCnt").textContent = (AUDIT.groupTotals.ages || 0).toLocaleString();
 document.getElementById("hdrTopicsCnt").textContent = (AUDIT.groupTotals.topics || 0).toLocaleString();
+document.getElementById("hdrTvMoviesCnt").textContent = (AUDIT.groupTotals.tvmovies || 0).toLocaleString();
+document.getElementById("hdrMusicCnt").textContent = (AUDIT.groupTotals.music || 0).toLocaleString();
 document.getElementById("hdrPotablesCnt").textContent = (AUDIT.groupTotals.potables || 0).toLocaleString();
 
 if (window.TRIVIA_SCRIPT_ERRORS && window.TRIVIA_SCRIPT_ERRORS.length) {
@@ -661,10 +710,23 @@ function broadcastState() {
 }
 
 /* === 5. GM CONTROLS: POOLS, QUESTIONS + FACTS, SINGLE-AWARD LOCK & SCORES === */
+function forceUpdateApp() {
+  const u = new URL(location.href);
+  u.searchParams.set("v", Date.now());
+  location.replace(u.toString());
+}
+function togglePoolDrawer() {
+  const body = document.getElementById("poolDrawerBody");
+  const btn = document.getElementById("foldPoolsBtn");
+  const hidden = body.classList.toggle("hidden");
+  btn.textContent = hidden ? "▸ Show Pools" : "▾ Fold Pools";
+}
 function renderPools() {
   const containers = {
     ages: document.getElementById("gridAges"),
     topics: document.getElementById("gridTopics"),
+    tvmovies: document.getElementById("gridTvMovies"),
+    music: document.getElementById("gridMusic"),
     potables: document.getElementById("gridPotables")
   };
   for (const k in containers) containers[k].innerHTML = "";
