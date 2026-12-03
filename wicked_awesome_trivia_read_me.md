@@ -4,18 +4,31 @@ Welcome to **The Wicked Awesome Trivia Game**! Because your game engine (`index.
 
 ---
 
-## 📁 1. Your 8 Game Files (Keep Together in One Folder)
+## 📁 1. Your 19 Game Files (Keep Together in One Folder)
 
-All 8 files must stay together in the same flat folder (no subfolders needed):
+All 19 files must stay together in the same flat folder (no subfolders needed):
 
-* `index.html` — The main game engine, WebRTC buzzer system, synth audio, live player rankings, and built-in Question Auditor.
+* `index.html` — The main game engine, WebRTC buzzer system (up to 16 connections), 5-era Aesthetic Switcher (`50s`, `60s`, `70s`, `80s/90s`, `00+`), synth audio, live player rankings, HD Canvas 2D celebration graphics, and built-in Question Auditor.
 * `trivia-ages-1.js` — Ages 5–10 (100 Qs) & Ages 11–19 (100 Qs)
 * `trivia-ages-2.js` — Ages 20–29 (100 Qs) & Ages 30–39 (100 Qs)
-* `trivia-ages-3.js` — Ages 40–49 (100 Qs) & Ages 50–65+ (100 Qs)
-* `trivia-categories-1.js` — Space, Science, Literature & Geography (50 Qs each)
-* `trivia-categories-2.js` — Movies, TV Shows & Games (50 Qs each)
-* `trivia-potables.js` — Potent Potables Wildcard: Easy (67), Medium (67) & Hard (66)
+* `trivia-ages-3.js` — Ages 40–49 (100 Qs) & Ages 50–64 (100 Qs)
+* `trivia-ages-4.js` — Ages 65+ (100 Qs)
+* `trivia-categories-1.js` — Space, Science, Literature & Geography (100 Qs each)
+* `trivia-categories-2.js` — Movies, TV Shows & Games (100 Qs each)
+* `trivia-categories-3.js` — Technology, American History & World History (100 Qs each)
+* `trivia-sports-1.js` — Baseball, Softball, Soccer & Football (100 Qs each)
+* `trivia-sports-2.js` — Hockey, Auto Racing & Lesser Known Sports (100 Qs each)
+* `trivia-states-1.js` — West Coast, Mountain Time & Midwest (100 Qs each)
+* `trivia-states-2.js` — East Coast & The South (100 Qs each)
+* `trivia-tvmovies-1.js` — TV/Movies: Disney, Pre-80s & 80s (100 Qs each)
+* `trivia-tvmovies-2.js` — TV/Movies: 90s & 00s & Later (100 Qs each)
+* `trivia-music-1.js` — Music: Disney Songs, Pre-80s & 80s (100 Qs each)
+* `trivia-music-2.js` — Music: 90s & 00s & Later (100 Qs each)
+* `trivia-potables.js` — Potent Potables Wildcard: Easy, Medium & Hard (100 Qs each)
+* `trivia-unpotent.js` — Un-Potent Potables: 500 humorous/interesting questions with hilarious true fun facts
 * `trivia-custom.js` — **Your personal expansion file** for adding custom categories and questions!
+
+**Built-in Total:** **4,700** easy, fact-checked questions + fun facts across **43** categories!
 
 > **Filename Tip:** If your browser ever appends `_2` or `(1)` when downloading an updated file (for example, `index_2.html` or `trivia-ages-2_2.js`), rename it back to its exact original name above so `index.html` finds it automatically.
 
@@ -39,24 +52,26 @@ Who sang the 1995 hit single "You Oughta Know"? | Alanis Morissette | Red Hot Ch
 3. Save `trivia-custom.js` and refresh `index.html` in your browser. Your new **🎵 90s Music** button will appear immediately!
 
 ### Choosing Which Section Your New Button Appears In:
-By default, custom categories appear under **🧠 Topic Categories**. You can route a custom button into any of the three dashboard sections by adding an optional prefix before a colon (`:`):
+By default, custom categories appear under **🧠 Topic Categories**. You can route a custom button into any dashboard section by adding an optional prefix before a colon (`:`):
 
-* **Topic Categories (Default):**
-  `window.TRIVIA_RAW["✈️ Aviation"] = `...`;` ➔ Appears under **🧠 Topic Categories** as `✈️ Aviation`
-* **Potent Potables Wildcard:**
-  `window.TRIVIA_RAW["potables:🔥 Impossible"] = `...`;` ➔ Appears under **🍸 Potent Potables** as `🔥 Impossible`
-* **Age Brackets:**
-  `window.TRIVIA_RAW["ages:Ages 70+"] = `...`;` ➔ Appears under **🎂 Age Brackets** as `Ages 70+`
+* **Topic Categories (Default):** `window.TRIVIA_RAW["✈️ Aviation"] = `...`;`
+* **Sports:** `window.TRIVIA_RAW["sports:⛳ Golf"] = `...`;`
+* **U.S. States:** `window.TRIVIA_RAW["states:🏝️ Territories"] = `...`;`
+* **TV / Movies:** `window.TRIVIA_RAW["tvmovies:🎞️ 70s"] = `...`;`
+* **Music:** `window.TRIVIA_RAW["music:🎷 Jazz"] = `...`;`
+* **Potent Potables Wildcard:** `window.TRIVIA_RAW["potables:🔥 Bonus"] = `...`;`
+* **Un-Potent Potables:** `window.TRIVIA_RAW["unpotent:🤪 Silly"] = `...`;`
+* **Age Brackets:** `window.TRIVIA_RAW["ages:Ages 70+"] = `...`;`
 
-*(Note: If you don't put an emoji at the start of a Topic or Potables name, the game will automatically add a `✨` sparkle icon to the button for you.)*
+*(Note: If you don't put an emoji at the start of a category name, the game will automatically add a `✨` sparkle icon to the button for you.)*
 
 ---
 
 ## ➕ 3. How to Add Questions to Existing Categories
 
-Want to add 20 more Space questions or 30 more Movies questions?
+Want to add 20 more Space questions or 30 more Baseball questions?
 
-1. Open the file that holds that category (check Section 1 above—for example, `trivia-categories-1.js` has `"space"`, and `trivia-categories-2.js` has `"movies"`).
+1. Open the file that holds that category (check Section 1 above—for example, `trivia-categories-1.js` has `"space"`, and `trivia-sports-1.js` has `"sp-baseball"`).
 2. Scroll to the bottom of that category's list—right **before** the closing backtick and semicolon (`` `; ``).
 3. Paste your new `Question | Answer | Fact` lines, one question per line.
 4. Save the file and refresh your browser. All category totals and header counters update automatically!
@@ -80,38 +95,21 @@ Follow these four rules whenever editing any `trivia-*.js` file so your question
 
 ---
 
-## 🔍 5. Auditing Your Changes (`🔍 Audit Qs`)
+## 🎨 5. Aesthetic Switcher, Connections & HD Celebrations
+
+* **5-Era Aesthetic Switcher (`🎨` button in Top Bar):** Click to cycle between **80s/90s** (default Memphis Pop), **00+** (Glossy Modern Glass), **50s** (Retro Diner & Chrome), **60s** (Mod & Groovy Pop-Art), and **70s** (Disco Funk Studio), each with custom typography, colors, patterns, and header motifs. Your preference saves automatically.
+* **Multiplayer Connections:** Supports **up to 16 simultaneous WebRTC connections** (phones/tablets) in a room—ideal for individuals or teams sharing buzzers.
+* **HD Celebration Graphics:** Winning a round triggers HiDPI Canvas 2D animations across the winning player's screen (Balloons, Fireworks, Smileys, BAM!, BOOM!, Confetti, Shooting Stars, Disco Ball, Championship Trophy, plus the exclusive **2× Age Bonus Rocket Dog**). You can also preview every animation from the **🔍 Audit Qs** drawer.
+
+---
+
+## 🔍 6. Auditing Your Changes (`🔍 Audit Qs`)
 
 Every time you add or edit questions, let the built-in auditor double-check your work:
 
 1. Open `index.html` in your browser.
 2. Click the green **🔍 Audit Qs** button in the top-right navigation bar.
 3. Verify the summary banner reads **`✅ 0 Data/Fact Errors Detected`**.
-
-**What the Auditor Checks Automatically:**
-* Missing answers or missing single-line fun facts
-* Extra `|` pipe symbols accidentally typed inside a line
-* Duplicate questions repeated across *any* category or file
-* JavaScript syntax typos (such as a missing closing `` `; `` or a stray backtick)—if a syntax error ever happens in a `trivia-*.js` file, the Audit drawer pops open automatically on load and tells you the exact filename and line number!
-
----
-
-## 🚀 6. Testing Locally vs. Updating Online (GitHub Pages)
-
-### Testing on Your Computer (Offline / Local)
-* Simply double-click `index.html` in your folder to open it in Chrome, Edge, Safari, or Firefox.
-* Because all trivia packs use `<script src="...">` `.js` files instead of `fetch()`, everything loads instantaneously off your hard drive with zero CORS security errors.
-* *(Note: Phones scanning the QR code can only reach your game once the files are hosted on a web URL like GitHub Pages, rather than a local `C:\` or `file://` path.)*
-
-### Publishing Updates to GitHub Pages (So Phones Can Join)
-Whenever you finish adding new questions or updating `trivia-custom.js`:
-
-1. Open your repository on **GitHub.com**.
-2. Click **Add file** ➔ **Upload files**.
-3. Drag and drop your updated file(s) (for example, `trivia-custom.js`—or all 8 files if doing a full update) into the upload box so they overwrite the older versions in the root folder.
-4. Click the green **Commit changes** button at the bottom.
-5. Wait **60 to 90 seconds** for GitHub Pages to finish deploying.
-6. **Hard-refresh** the Host browser (`Ctrl + F5` on Windows, `Cmd + Shift + R` on Mac) so your browser grabs the fresh trivia file instead of a cached copy!
 
 ---
 
