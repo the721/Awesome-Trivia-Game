@@ -293,7 +293,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
           <div class="box" style="box-shadow:none">
             <div id="hostAgeWarnBar" class="age-warn hidden" style="background:var(--yel);color:var(--ink)">
               <div id="hostAgeWarnTitle" class="arc" style="font-size:15.5px">⚠️ AGE BRACKET ROUND!</div>
-              <div id="hostAgeWarnSub" style="font-size:12.5px;margin-top:3px">Only matching age players can buzz in first for 2× Double Points!</div>
+              <div id="hostAgeWarnSub" style="font-size:12.5px;margin-top:3px">Only matching age players can buzz in first — correct answer earns double points!</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
               <span id="qTargetBadge" class="badge" style="background:var(--mag);color:#fff">TARGET: READY</span>
@@ -381,7 +381,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
       </div>
       <div id="pJoinAgesGrid" class="pill-grid" style="grid-template-columns:repeat(auto-fit,minmax(108px,1fr));margin-bottom:16px"></div>
       <button class="btn" style="width:100%;background:var(--mint);font-size:20px;padding:15px" onclick="joinRoom()">🚀 JOIN GAME</button>
-      <div id="pJoinMsg" style="text-align:center;font-weight:800;font-size:13px;margin-top:10px;color:#555">Age-bracket rounds award 2× Double Points!</div>
+      <div id="pJoinMsg" style="text-align:center;font-weight:800;font-size:13px;margin-top:10px;color:#555">Age-bracket rounds award double points!</div>
     </div>
 
     <div id="pLiveCard" class="hidden">
@@ -1045,7 +1045,7 @@ function nextQuestion() {
   renderPools(); renderQA();
   if (isAgeQuestion(curQ)) {
     SFX.ageWarn();
-    toast(`⚠️ AGE TARGET QUESTION: ${curQ.label} Only! (2× Double Points!)`);
+    toast(`⚠️ AGE TARGET QUESTION: ${curQ.label} Only! (Double Points!)`);
   }
 }
 function renderQA() {
@@ -1075,7 +1075,7 @@ function renderQA() {
         subEl.textContent = `0 connected players selected ${curQ.label}. Tap "🌍 UNLOCK ALL BUZZERS" on the right to open the floor!`;
       } else {
         warnBar.style.background = "var(--yel)"; warnBar.style.color = "var(--ink)";
-        titleEl.textContent = `⚠️ AGE-RANGE QUESTION: ${curQ.label.toUpperCase()} ONLY! (2× DOUBLE POINTS = +${ptStep * 2} PTS)`;
+        titleEl.textContent = `⚠️ AGE-RANGE QUESTION: ${curQ.label.toUpperCase()} ONLY! (DOUBLE POINTS = +${ptStep * 2} PTS)`;
         subEl.textContent = matching.length
           ? `Buzzers enabled ONLY for ${curQ.label}: ${matching.map(m => m.name).join(", ")}. If they miss or pass, tap "🌍 UNLOCK ALL BUZZERS"!`
           : `Buzzers will restrict to ${curQ.label} players first (+${ptStep * 2} pts), or tap "🌍 UNLOCK ALL BUZZERS" anytime!`;
@@ -1131,7 +1131,7 @@ function judge(correct) {
     if (p) p.score += pts;
     SFX.win();
     toast(isDouble
-      ? `🎉 2× DOUBLE POINTS! +${pts} pts awarded to ${p ? p.name : "Player"}!`
+      ? `🎉 DOUBLE POINTS! +${pts} pts awarded to ${p ? p.name : "Player"}!`
       : `✅ +${pts} pts awarded once to ${p ? p.name : "Player"}!`);
     renderScores(); renderReferee(); broadcastState();
   } else {
@@ -2178,7 +2178,7 @@ function renderPlayerState(s) {
       if (s.ageEligible) {
         pWarn.style.background = "var(--mint)"; pWarn.style.color = "var(--ink)";
         pWarnTitle.textContent = `🎯 ${s.qCat.toUpperCase()} QUESTION — YOU'RE IN RANGE!`;
-        pWarnSub.textContent = `Buzz in & answer right for 2× DOUBLE POINTS (+${dbl} pts)!`;
+        pWarnSub.textContent = `Correct answer earns double points (+${dbl} pts)`;
       } else {
         pWarn.style.background = "var(--yel)"; pWarn.style.color = "var(--ink)";
         pWarnTitle.textContent = `⚠️ HEADS UP: ${s.qCat.toUpperCase()} ONLY!`;
@@ -2188,14 +2188,14 @@ function renderPlayerState(s) {
       pWarn.style.background = "var(--cyan)"; pWarn.style.color = "var(--ink)";
       pWarnTitle.textContent = `🌍 ALL BUZZERS UNLOCKED!`;
       pWarnSub.textContent = s.ageEligible
-        ? `Open to all ages — you still earn 2× (+${dbl} pts) if correct!`
+        ? `Open to all ages — correct answer still earns double points (+${dbl} pts)`
         : `Open to all ages now (+${s.ptStep || 10} pts)!`;
     }
     if (isNewQ) {
       SFX.ageWarn();
       vib(s.ageEligible ? [60, 40, 90] : [45]);
       toast(s.ageEligible
-        ? `🎯 ${s.qCat} Question! You're eligible for 2× Double Points!`
+        ? `🎯 ${s.qCat} Question! Correct answer earns double points (+${dbl} pts)`
         : `⚠️ ${s.qCat} Question! Buzzers locked to ${s.qCat} first.`);
     }
   } else {
