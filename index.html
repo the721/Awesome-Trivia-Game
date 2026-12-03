@@ -29,7 +29,14 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
 .badge{display:inline-block;padding:4px 12px;border:2.5px solid var(--ink);border-radius:20px;font-family:'Fredoka',sans-serif;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
 .wrap{max-width:1160px;margin:0 auto;padding:12px}
 .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,var(--mag),var(--pur),var(--cyan));margin-bottom:14px}
-.topbar-in{width:100%;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.topbar-in{width:100%;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:11px 15px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.retro-title{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;line-height:1.15;padding:2px 0 4px}
+.rt-the{display:inline-block;background:var(--mint);color:var(--ink);border:2.5px solid var(--ink);border-radius:9px;padding:1px 7px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(11px,1.5vw,13px);letter-spacing:.06em;box-shadow:2.5px 2.5px 0 var(--ink);transform:rotate(-8deg) translateY(-1px)}
+.rt-word{display:inline-block;font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(20px,3.4vw,28px);letter-spacing:.04em;paint-order:stroke fill;-webkit-text-stroke:4px var(--ink)}
+.rt-wicked{color:var(--yel);text-shadow:3px 3px 0 var(--mag),5px 5px 0 var(--ink);transform:skewX(-8deg) rotate(-1.4deg)}
+.rt-awesome{color:var(--mag);text-shadow:3px 3px 0 var(--cyan),5px 5px 0 var(--ink);transform:skewX(-8deg) rotate(1deg)}
+.rt-trivia{color:var(--cyan);text-shadow:3px 3px 0 var(--pur),5px 5px 0 var(--ink);transform:skewX(-8deg) rotate(-.8deg);white-space:nowrap}
+.retro-sub{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:12.5px;font-weight:800;color:#333;margin-top:3px}
 .grid-gm{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
 @media(max-width:860px){.grid-gm{grid-template-columns:1fr}}
 .pool-sec{border:2.5px solid var(--ink);border-radius:16px;padding:10px 12px;background:var(--cream);margin-top:10px}
@@ -136,18 +143,30 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
   <!-- TOP UTILITY BAR -->
   <header class="box topbar" style="padding:8px">
     <div class="topbar-in">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="badge" style="background:var(--yel);font-size:20px;padding:4px 10px">⚡</span>
-        <div>
-          <h1 style="font-size:clamp(17px,3.2vw,24px)">THE WICKED AWESOME TRIVIA GAME</h1>
-          <div style="font-size:12px;font-weight:800;color:#555">80s/90s WebRTC Buzzer • <span id="qTotalLbl">0</span> Qs Loaded • <span id="poolTotalLbl">0</span> Pools</div>
+      <div>
+        <h1 class="retro-title" aria-label="The Wicked Awesome Trivia Game">
+          <span class="rt-the">THE</span>
+          <span class="rt-word rt-wicked">WICKED</span>
+          <span class="rt-word rt-awesome">AWESOME</span>
+          <span class="rt-word rt-trivia">TRIVIA GAME</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;transform:rotate(12deg);filter:drop-shadow(2px 2px 0 #141414)">
+            <polygon points="12,1 15,9 23,12 15,15 12,23 9,15 1,12 9,9" fill="#FFD600" stroke="#141414" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+        </h1>
+        <div class="retro-sub">
+          <svg width="58" height="11" viewBox="0 0 58 11" aria-hidden="true" style="flex-shrink:0">
+            <polyline points="2,9 9,2 16,9 23,2 30,9 37,2 44,9" fill="none" stroke="#141414" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="2,9 9,2 16,9 23,2 30,9 37,2 44,9" fill="none" stroke="#FF2A85" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="51,2 57,9 48,9" fill="#00E5FF" stroke="#141414" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <span><span id="qTotalLbl">0</span> Questions in <span id="poolTotalLbl">0</span> Categories</span>
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
         <button class="btn" style="background:var(--yel);padding:7px 12px;font-size:13px" onclick="goRole('host')">👑 Host</button>
         <button class="btn" style="background:var(--cyan);padding:7px 12px;font-size:13px" onclick="goRole('player')">📱 Join as Player</button>
         <button id="muteBtn" class="btn" style="padding:7px 12px;font-size:13px" onclick="toggleMute()">🔊</button>
-        <button class="btn" style="background:var(--mint);padding:7px 12px;font-size:13px" onclick="toggleAudit()">🔍 Audit Qs</button>
+        <button id="auditBtn" class="btn" style="background:var(--mint);padding:7px 12px;font-size:13px" onclick="toggleAudit()">🔍 Audit Qs</button>
         <button class="btn" title="Force-fetch latest update from GitHub" style="padding:7px 11px;font-size:13px" onclick="forceUpdateApp()">🔄</button>
       </div>
     </div>
@@ -615,12 +634,15 @@ document.getElementById("hdrPotablesCnt").textContent = (AUDIT.groupTotals.potab
 
 if (window.TRIVIA_SCRIPT_ERRORS && window.TRIVIA_SCRIPT_ERRORS.length) {
   window.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("auditDrawer").classList.remove("hidden");
-    renderAudit();
+    if (document.getElementById("viewPlayer").classList.contains("hidden")) {
+      document.getElementById("auditDrawer").classList.remove("hidden");
+      renderAudit();
+    }
   });
 }
 
 function toggleAudit() {
+  if (!document.getElementById("viewPlayer").classList.contains("hidden")) return;
   const dr = document.getElementById("auditDrawer");
   dr.classList.toggle("hidden");
   if (!dr.classList.contains("hidden")) renderAudit();
@@ -738,6 +760,9 @@ function goRole(r) {
   document.getElementById("viewLanding").classList.add("hidden");
   document.getElementById("viewHost").classList.toggle("hidden", r !== "host");
   document.getElementById("viewPlayer").classList.toggle("hidden", r !== "player");
+  const auditBtn = document.getElementById("auditBtn");
+  if (auditBtn) auditBtn.classList.toggle("hidden", r === "player");
+  if (r === "player") document.getElementById("auditDrawer").classList.add("hidden");
   if (r === "host" && !hostPeer) initHost(false);
   if (r === "player") renderJoinAgePills();
 }
