@@ -194,7 +194,6 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
         <button id="themeBtn" class="btn" title="Switch Era Aesthetic (50s / 60s / 70s / 80s-90s / 00+)" style="background:var(--pur);color:#fff;padding:7px 12px;font-size:13px" onclick="cycleEra()">🎨 80s/90s</button>
         <button id="muteBtn" class="btn" title="Toggle Sound On/Off" style="padding:7px 12px;font-size:13px" onclick="toggleMute()">🔊</button>
         <button id="vibBtn" class="btn" title="Toggle Vibration On/Off" aria-label="Toggle Vibration On/Off" style="padding:7px 11px;font-size:13px" onclick="toggleVib()"></button>
-        <button id="auditBtn" class="btn" style="background:var(--btn-audit-bg);color:var(--btn-audit-fg);padding:7px 12px;font-size:13px" onclick="toggleAudit()">🔍 Audit Qs</button>
         <button class="btn" title="Force-fetch latest update from GitHub" style="padding:7px 11px;font-size:13px" onclick="forceUpdateApp()">🔄</button>
       </div>
     </div>
@@ -272,7 +271,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
         <!-- POOL SELECTOR -->
         <div class="box">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
-            <h2 style="font-size:19px">🎯 1. Select Trivia Pools</h2>
+            <h2 style="font-size:19px">🎯 Trivia Pools</h2>
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               <button class="btn" style="padding:5px 10px;font-size:12px;background:var(--btn-alt-bg);color:var(--btn-alt-fg)" onclick="setPoolGroup('all',true)">Select All</button>
               <button class="btn" style="padding:5px 10px;font-size:12px" onclick="setPoolGroup('all',false)">Clear All</button>
@@ -284,7 +283,10 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
             <!-- Age Brackets -->
             <div class="pool-sec">
               <div class="pool-sec-hdr">
-                <strong>🎂 Age Brackets (<span id="hdrAgesCnt">0</span> Qs)</strong>
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+                  <strong>🎂 Age Brackets (<span id="hdrAgesCnt">0</span> Qs)</strong>
+                  <span class="badge" style="background:var(--btn-fold-bg);color:var(--btn-fold-fg);font-size:11px;padding:2px 8px">⚡ 2× DOUBLE POINTS</span>
+                </div>
                 <div style="display:flex;gap:5px">
                   <button class="btn" style="padding:3px 9px;font-size:11px;background:var(--btn-go-bg);color:var(--btn-go-fg)" onclick="setPoolGroup('ages',true)">All Ages</button>
                   <button class="btn" style="padding:3px 9px;font-size:11px" onclick="setPoolGroup('ages',false)">Off</button>
@@ -421,7 +423,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <h2 style="font-size:19px">🚨 2. Buzzer &amp; Runner-Up Queue</h2>
+            <h2 style="font-size:19px">🚨 Buzzer &amp; Runner-Up Queue</h2>
             <span id="armBadge" class="badge" style="background:var(--pur);color:#fff">🔒 LOCKED</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
@@ -446,7 +448,7 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
 
         <div class="box">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px">
-            <h2 style="font-size:19px">🏆 3. Ranked Scoreboard</h2>
+            <h2 style="font-size:19px">🏆 Scoreboard</h2>
             <div style="display:flex;align-items:center;gap:6px">
               <select id="ptStepSel" class="inp" style="width:auto;padding:5px 10px;font-size:13px;background:var(--yel)" onchange="ptStep=+this.value;renderQA();renderReferee();renderScores();broadcastState()">
                 <option value="1">1 pt</option>
@@ -1026,8 +1028,6 @@ function goRole(r) {
   document.getElementById("viewLanding").classList.add("hidden");
   document.getElementById("viewHost").classList.toggle("hidden", r !== "host");
   document.getElementById("viewPlayer").classList.toggle("hidden", r !== "player");
-  const auditBtn = document.getElementById("auditBtn");
-  if (auditBtn) auditBtn.classList.toggle("hidden", r === "player");
   if (r === "player") document.getElementById("auditDrawer").classList.add("hidden");
   if (r === "host" && !hostPeer) initHost(false);
   if (r === "player") renderJoinAgePills();
@@ -1156,32 +1156,155 @@ function renderHostQR() {
   const svg = buildQrSvg(inp.value, 140);
   qb.innerHTML = svg || `<div style="padding:12px;font-size:12px;font-weight:800;max-width:140px">Room Code: ${esc(roomCode)}</div>`;
 }
-function initHost(forceNew) {
-  if (hostPeer && !forceNew) return;
-  if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} conns.clear(); }
-  roomCode = randCode();
-  document.getElementById("hostCodeLbl").textContent = roomCode;
-  document.getElementById("qrRoomTxt").textContent = roomCode;
-  const url = location.origin + location.pathname + "?room=" + roomCode;
-  document.getElementById("inviteUrlInp").value = url;
-  renderHostQR();
-
+const PEER_OPTS = {
+  secure: location.protocol !== "http:",
+  pingInterval: 5000,
+  config: {
+    iceServers: [
+      {urls: "stun:stun.l.google.com:19302"},
+      {urls: "stun:stun1.l.google.com:19302"},
+      {urls: "stun:stun2.l.google.com:19302"},
+      {urls: "stun:stun.cloudflare.com:3478"}
+    ],
+    iceCandidatePoolSize: 4
+  }
+};
+let hostActive = false, hostHasOpened = false, hostRetryTimer = 0, hostRetryFallback = 0, hostRetryAttempt = 0, hostWatchdog = 0;
+function setHostPill(text, bg, fg = "#141414") {
   const pill = document.getElementById("hostPeerPill");
-  pill.textContent = "⏳ Connecting..."; pill.style.background = "#FFD600";
-  hostPeer = new Peer("watg-2026-" + roomCode);
-  hostPeer.on("open", () => { pill.textContent = "🟢 Live Online"; pill.style.background = "#00F59B"; });
-  hostPeer.on("error", err => {
-    if (err.type === "unavailable-id") initHost(true);
-    else { pill.textContent = "⚠️ Broker Retry"; pill.style.background = "#FF2A85"; }
+  if (!pill) return;
+  pill.textContent = text;
+  pill.style.background = bg;
+  pill.style.color = fg;
+  pill.style.cursor = "pointer";
+  pill.title = "Connection status (Tap to force reconnect)";
+  if (!pill._boundClick) {
+    pill._boundClick = true;
+    pill.onclick = () => { if (hostActive) reconnectHostNow(true); };
+  }
+}
+function scheduleHostReconnect(reason, forceRebuild) {
+  clearTimeout(hostRetryTimer);
+  clearTimeout(hostRetryFallback);
+  if (!hostActive || !roomCode) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    setHostPill("📡 Offline — Auto-Reconnecting...", "#FFD600");
+    hostRetryTimer = setTimeout(() => scheduleHostReconnect("offline-poll", true), 5000);
+    return;
+  }
+  const delays = [1200, 2000, 3000, 4500, 6000];
+  const wait = delays[Math.min(hostRetryAttempt++, delays.length - 1)];
+  hostRetryTimer = setTimeout(() => reconnectHostNow(forceRebuild), wait);
+}
+function reconnectHostNow(forceRebuild) {
+  clearTimeout(hostRetryTimer);
+  clearTimeout(hostRetryFallback);
+  if (!hostActive || !roomCode) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return scheduleHostReconnect("offline", true);
+  }
+  const peer = hostPeer;
+  if (!forceRebuild && peer && !peer.destroyed && peer.disconnected) {
+    setHostPill("🔄 Reconnecting...", "#FFD600");
+    try { peer.reconnect(); } catch (e) { return connectHostBroker(true); }
+    hostRetryFallback = setTimeout(() => {
+      if (hostActive && hostPeer === peer && (!peer.open || peer.disconnected)) {
+        connectHostBroker(true);
+      }
+    }, 5000);
+    return;
+  }
+  if (!forceRebuild && peer && !peer.destroyed && peer.open) return;
+  connectHostBroker(true);
+}
+function connectHostBroker(isRecovery) {
+  clearTimeout(hostRetryTimer);
+  clearTimeout(hostRetryFallback);
+  if (!hostActive || !roomCode) return;
+  if (hostPeer) {
+    const oldPeer = hostPeer;
+    hostPeer = null;
+    try { oldPeer.destroy(); } catch (e) {}
+  }
+  setHostPill(isRecovery ? "🔄 Reconnecting..." : "⏳ Connecting...", "#FFD600");
+  const peer = new Peer("watg-2026-" + roomCode, PEER_OPTS);
+  hostPeer = peer;
+  peer.on("open", () => {
+    if (hostPeer !== peer) return;
+    hostHasOpened = true;
+    hostRetryAttempt = 0;
+    clearTimeout(hostRetryTimer);
+    clearTimeout(hostRetryFallback);
+    setHostPill("🟢 Live Online", "#00F59B");
   });
-  hostPeer.on("connection", conn => {
+  peer.on("disconnected", () => {
+    if (hostPeer !== peer || peer.destroyed) return;
+    setHostPill("🔄 Reconnecting...", "#FFD600");
+    scheduleHostReconnect("disconnected", false);
+  });
+  peer.on("close", () => {
+    if (hostPeer !== peer) return;
+    setHostPill("🔄 Reconnecting...", "#FFD600");
+    scheduleHostReconnect("close", true);
+  });
+  peer.on("error", err => {
+    if (hostPeer !== peer) return;
+    if (err && err.type === "unavailable-id") {
+      if (!hostHasOpened) {
+        initHost(true);
+      } else {
+        setHostPill("🔄 Reclaiming Room...", "#FFD600");
+        scheduleHostReconnect("reclaim", true);
+      }
+    } else {
+      setHostPill("🔄 Reconnecting...", "#FFD600");
+      scheduleHostReconnect((err && err.type) || "error", true);
+    }
+  });
+  peer.on("connection", conn => {
     conn.on("data", msg => onHostData(conn, msg));
+    conn.on("error", () => {});
     conn.on("close", () => {
       if (conn._pid && players.has(conn._pid)) players.get(conn._pid).online = false;
       conns.delete(conn._pid);
       updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
     });
   });
+}
+function initHost(forceNew) {
+  hostActive = true;
+  if (hostPeer && !forceNew && roomCode) return;
+  clearTimeout(hostRetryTimer);
+  clearTimeout(hostRetryFallback);
+  if (forceNew) {
+    conns.clear();
+    hostHasOpened = false;
+  }
+  if (!roomCode || forceNew) {
+    roomCode = randCode();
+    hostHasOpened = false;
+  }
+  hostRetryAttempt = 0;
+  document.getElementById("hostCodeLbl").textContent = roomCode;
+  document.getElementById("qrRoomTxt").textContent = roomCode;
+  const url = location.origin + location.pathname + "?room=" + roomCode;
+  document.getElementById("inviteUrlInp").value = url;
+  renderHostQR();
+  keepAwake();
+
+  if (!hostWatchdog) {
+    hostWatchdog = setInterval(() => {
+      if (!hostActive || !roomCode) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      if (!hostPeer || hostPeer.destroyed) {
+        reconnectHostNow(true);
+      } else if (hostPeer.disconnected) {
+        reconnectHostNow(false);
+      }
+    }, 10000);
+  }
+
+  connectHostBroker(false);
   renderPools(); renderQA(); renderReferee(); renderScores();
 }
 function updateConnCount() {
@@ -1189,6 +1312,7 @@ function updateConnCount() {
 }
 function onHostData(conn, msg) {
   if (!msg || !msg.type) return;
+  if (msg.type === "ping") return;
   if (msg.type === "join") {
     const pid = msg.pid || ("p_" + Math.random().toString(36).slice(2, 8));
     conn._pid = pid; conns.set(pid, conn);
@@ -1201,6 +1325,7 @@ function onHostData(conn, msg) {
       name: String(msg.name || "Player").trim().slice(0, 16) || "Player",
       ages: validAges,
       score: prev ? prev.score : 0,
+      wrongStreak: prev ? (prev.wrongStreak || 0) : 0,
       online: true
     });
     updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
@@ -1252,6 +1377,7 @@ function broadcastState() {
       winnerName,
       isSteal: activeIdx > 0,
       eliminated: eliminated.has(pid),
+      wrongStreak: pObj ? (pObj.wrongStreak || 0) : 0,
       qRank: qIdx >= 0 ? qIdx + 1 : 0,
       delta: qIdx >= 0 ? buzzOrder[qIdx].delta : 0,
       qUid: curQ ? curQ.uid : "",
@@ -1426,15 +1552,19 @@ function judge(correct) {
     activeIdx = -1;
     armed = false;
     document.getElementById("correctBtn").disabled = true;
-    if (p) p.score += pts;
+    if (p) {
+      p.score += pts;
+      p.wrongStreak = 0;
+    }
     SFX.win();
     toast(isDouble
       ? `🎉 DOUBLE POINTS! +${pts} pts awarded to ${p ? p.name : "Player"}!`
       : `✅ +${pts} pts awarded once to ${p ? p.name : "Player"}!`);
     renderScores(); renderReferee(); broadcastState();
   } else {
-    // Wrong answer: 0 points deducted, pass to next in runner-up queue
+    // Wrong answer: 0 points deducted, increment consecutive wrong streak, pass to next in runner-up queue
     eliminated.add(cur.id);
+    if (p) p.wrongStreak = (p.wrongStreak || 0) + 1;
     SFX.wrong();
     const nextIdx = buzzOrder.findIndex((b, idx) => idx > activeIdx && !eliminated.has(b.id));
     if (nextIdx !== -1) {
@@ -1563,7 +1693,7 @@ function removeOfflinePlayer(id) {
   renderQA(); renderReferee(); renderScores(); broadcastState();
 }
 function resetScores() {
-  for (const p of players.values()) p.score = 0;
+  for (const p of players.values()) { p.score = 0; p.wrongStreak = 0; }
   renderScores(); broadcastState(); toast("All scores reset to 0!");
 }
 function renderScores() {
@@ -1600,7 +1730,7 @@ function copyInvite() {
 }
 
 /* === 6. PLAYER CLIENT, AGE MULTI-SELECT, CELEBRATIONS & LIVE STANDINGS === */
-let pPeer = null, pConn = null, wakeLock = null, lastActiveId = null, lastWinnerId = null, lastQUid = null, lastFactShown = false, curPState = null;
+let pPeer = null, pConn = null, wakeLock = null, lastActiveId = null, lastWinnerId = null, lastEliminated = false, lastQUid = null, lastFactShown = false, curPState = null;
 const myPid = sessionStorage.getItem("watg_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
 sessionStorage.setItem("watg_pid", myPid);
 
@@ -2905,6 +3035,1293 @@ function previewCeleb(kind) {
   }
 }
 
+const SCOLD_QUIPS = [
+  "NOPE! NOT EVEN CLOSE!",
+  "TISK, TISK, TISK!",
+  "SWING AND A MISS!",
+  "SO CLOSE... YET SO FAR!",
+  "BUZZER HAPPY, EH?",
+  "OH COME ON!",
+  "BACK TO TRIVIA SCHOOL!",
+  "CONFIDENTLY INCORRECT!",
+  "BOLD STRATEGY. ZERO POINTS.",
+  "10/10 CONFIDENCE, 0/10 RIGHT!",
+  "DID YOU JUST MAKE THAT UP?",
+  "EVEN MY DOG KNEW THAT ONE!",
+  "ARE YOU JUST MASHING BUTTONS?",
+  "OUCH. EVEN GOOGLE CRINGED.",
+  "HA HA HA HA HA HA!",
+  "NIL PWAH!",
+  "WHAT WAS THAT?",
+  "WHAT WERE YOU THINKING?",
+  "PURE VIBES. ZERO FACTS.",
+  "THE BUZZER REGRETS THIS.",
+  "YOUR BRAIN JUST BUFFERED!",
+  "BRAIN.EXE HAS STOPPED!",
+  "CLOSE? (NOT EVEN A LITTLE.)",
+  "WHO LET YOU BUZZ IN?!",
+  "DID YOUR THUMB SLIP?",
+  "A MASTERCLASS IN WRONGNESS!",
+  "HIGH ENTHUSIASM. LOW ACCURACY.",
+  "DID YOU EVEN HEAR THE QUESTION?!",
+  "THAT WAS CREATIVELY WRONG!"
+];
+const DOUBLE_WRONG_ACTIONS = [
+  "finger_wag",
+  "silent_shake",
+  "shoe_throw",
+  "penalty_flag",
+  "red_card",
+  "facepalm",
+  "hat_stomp",
+  "whistle_blast",
+  "thumbs_down",
+  "clipboard_toss",
+  "trash_can",
+  "door_slam",
+  "kettle_pop",
+  "storm_cloud",
+  "table_flip"
+];
+const _memDecks = {};
+function drawFromPersistentDeck(storageKey, masterList, lastKey) {
+  let deck = [];
+  let lastItem = null;
+  try {
+    lastItem = localStorage.getItem(lastKey);
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if (Array.isArray(saved)) deck = saved.filter(x => masterList.includes(x));
+  } catch (e) {
+    deck = Array.isArray(_memDecks[storageKey]) ? [..._memDecks[storageKey]] : [];
+    lastItem = _memDecks[lastKey] || null;
+  }
+  if (!deck.length) {
+    deck = [...masterList];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    // Avoid immediate back-to-back repeat across deck boundaries
+    if (deck.length > 1 && lastItem && deck[deck.length - 1] === lastItem) {
+      const swapIdx = Math.floor(Math.random() * (deck.length - 1));
+      [deck[deck.length - 1], deck[swapIdx]] = [deck[swapIdx], deck[deck.length - 1]];
+    }
+  }
+  const picked = deck.pop();
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(deck));
+    localStorage.setItem(lastKey, picked);
+  } catch (e) {}
+  _memDecks[storageKey] = deck;
+  _memDecks[lastKey] = picked;
+  return picked;
+}
+
+function playWrongScold(ov, mode) {
+  const cvs = document.createElement("canvas");
+  cvs.style.cssText = "width:100%;height:100%;display:block";
+  ov.appendChild(cvs);
+  const ctx = cvs.getContext("2d");
+
+  let W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  function syncSize() {
+    W = window.innerWidth; H = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+  }
+  syncSize();
+  ov._onResize = syncSize;
+  window.addEventListener("resize", syncSize);
+
+  const actMode = mode || "quip";
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const quip = actMode === "quip" ? drawFromPersistentDeck("watg_scold_quips_deck", SCOLD_QUIPS, "watg_scold_quips_last") : "";
+  const durMap = {
+    quip: 4.20, finger_wag: 4.20, silent_shake: 4.20, shoe_throw: 4.60,
+    penalty_flag: 4.45, red_card: 4.40, facepalm: 4.35, hat_stomp: 4.75,
+    whistle_blast: 4.35, thumbs_down: 4.40, clipboard_toss: 4.55,
+    trash_can: 4.65, door_slam: 4.55, kettle_pop: 4.75,
+    storm_cloud: 4.75, table_flip: 4.65
+  };
+  const durMax = durMap[actMode] || 4.35;
+  const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
+  const easeOut = t => 1 - Math.pow(1 - clamp01(t), 2.2);
+  const easeIn = t => Math.pow(clamp01(t), 1.8);
+  const easeOutBack = t => { t = clamp01(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+
+  function sweepTone(type, f1, f2, dur, vol) {
+    if (muted) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(), st = actx.currentTime;
+      o.type = type;
+      o.frequency.setValueAtTime(f1, st);
+      o.frequency.exponentialRampToValueAtTime(f2, st + dur);
+      g.gain.setValueAtTime(vol, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + dur + 0.02);
+      o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // Mode-tailored cartoon audio cues (respects global mute)
+  ov._timers = [];
+  const cue = (ms, fn) => ov._timers.push(setTimeout(fn, ms));
+  [120, 320, 520, 720].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 150 : 175, "triangle", 0.04, 0, 0.07)));
+  if (actMode === "quip" || actMode === "finger_wag") {
+    cue(1150, () => { tone(392, "triangle", 0.10, 0, 0.11); tone(294, "triangle", 0.14, 0.11, 0.12); });
+    cue(1950, () => { tone(349, "triangle", 0.08, 0, 0.09); tone(262, "triangle", 0.13, 0.09, 0.10); });
+    [3500, 3720, 3940].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 165 : 140, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "silent_shake") {
+    cue(1850, () => { tone(310, "sine", 0.18, 0, 0.07); tone(235, "sine", 0.28, 0.14, 0.06); tone(180, "sine", 0.35, 0.30, 0.045); });
+    [3400, 3620, 3840].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 160 : 138, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "shoe_throw") {
+    cue(1050, () => tone(240, "triangle", 0.09, 0, 0.08));
+    cue(1720, () => sweepTone("sine", 220, 760, 0.32, 0.08));
+    cue(2080, () => { tone(110, "sawtooth", 0.14, 0, 0.16); tone(68, "triangle", 0.20, 0.02, 0.18); tone(520, "square", 0.05, 0.04, 0.07); });
+    [2750, 2990, 3230, 3470].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 170 : 145, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "penalty_flag") {
+    cue(1320, () => { tone(1480, "sine", 0.18, 0, 0.08); tone(1560, "sine", 0.24, 0.10, 0.09); });
+    cue(1650, () => sweepTone("sine", 280, 680, 0.28, 0.08));
+    cue(2300, () => tone(196, "triangle", 0.14, 0, 0.09));
+    [3580, 3800, 4020].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 165 : 142, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "red_card") {
+    cue(1080, () => { tone(1520, "sine", 0.22, 0, 0.09); tone(1620, "sine", 0.18, 0.16, 0.08); });
+    cue(2100, () => sweepTone("square", 440, 210, 0.18, 0.08));
+    cue(2650, () => sweepTone("square", 440, 190, 0.20, 0.08));
+    [3550, 3770, 3990].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 165 : 142, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "facepalm") {
+    cue(1480, () => { tone(135, "sawtooth", 0.08, 0, 0.14); tone(85, "triangle", 0.12, 0.02, 0.15); });
+    cue(1750, () => sweepTone("sine", 320, 140, 0.65, 0.07));
+    [3480, 3700, 3920].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 158 : 136, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "hat_stomp") {
+    cue(1280, () => { tone(120, "sawtooth", 0.10, 0, 0.14); });
+    [1680, 2150, 2620].forEach(ms => cue(ms, () => { tone(95, "sawtooth", 0.12, 0, 0.16); tone(62, "triangle", 0.16, 0.02, 0.18); }));
+    [3900, 4120, 4340].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 172 : 148, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "whistle_blast") {
+    cue(1500, () => {
+      [0, 1, 2, 3, 4].forEach(k => cue(k * 90, () => tone(k % 2 ? 1640 : 1510, "sine", 0.12, 0, 0.10)));
+    });
+    cue(2150, () => tone(1580, "sine", 0.45, 0, 0.09));
+    [3480, 3700, 3920].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 162 : 140, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "thumbs_down") {
+    cue(1650, () => { tone(293, "sawtooth", 0.18, 0, 0.09); tone(277, "sawtooth", 0.18, 0.22, 0.09); tone(261, "sawtooth", 0.18, 0.44, 0.09); tone(246, "sawtooth", 0.42, 0.66, 0.10); });
+    [3550, 3770, 3990].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 165 : 142, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "clipboard_toss") {
+    cue(1550, () => sweepTone("triangle", 260, 740, 0.30, 0.09));
+    cue(1850, () => [520, 440, 390, 330].forEach((f, k) => tone(f, "sine", 0.07, k * 0.07, 0.06)));
+    [3620, 3840, 4060].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 164 : 142, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "trash_can") {
+    cue(1650, () => sweepTone("sine", 540, 190, 0.25, 0.08));
+    cue(2050, () => { tone(180, "square", 0.08, 0, 0.13); tone(120, "sawtooth", 0.16, 0.02, 0.14); tone(660, "triangle", 0.07, 0.04, 0.07); });
+    [3680, 3900, 4120].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 165 : 142, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "door_slam") {
+    cue(2480, () => { tone(88, "sawtooth", 0.16, 0, 0.18); tone(56, "triangle", 0.22, 0.01, 0.20); });
+  } else if (actMode === "kettle_pop") {
+    cue(1150, () => sweepTone("sine", 340, 1480, 0.92, 0.09));
+    cue(2080, () => { tone(240, "square", 0.08, 0, 0.13); sweepTone("triangle", 320, 920, 0.28, 0.10); });
+    cue(3050, () => tone(190, "triangle", 0.10, 0, 0.10));
+    [3880, 4100, 4320].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 172 : 148, "triangle", 0.04, 0, 0.06)));
+  } else if (actMode === "storm_cloud") {
+    cue(950, () => sweepTone("sawtooth", 140, 68, 0.45, 0.08));
+    cue(1400, () => { tone(880, "square", 0.06, 0, 0.12); tone(180, "sawtooth", 0.18, 0.03, 0.14); tone(75, "triangle", 0.28, 0.05, 0.16); });
+    [1850, 2250, 2650, 3050].forEach(ms => cue(ms, () => tone(420, "sine", 0.03, 0, 0.035)));
+    [3600, 3900, 4200].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 142 : 124, "triangle", 0.05, 0, 0.055)));
+  } else if (actMode === "table_flip") {
+    cue(1450, () => sweepTone("triangle", 180, 740, 0.30, 0.11));
+    cue(1800, () => { tone(130, "sawtooth", 0.16, 0, 0.16); tone(74, "triangle", 0.22, 0.02, 0.18); tone(310, "square", 0.08, 0.09, 0.09); });
+    [3520, 3760, 4000, 4240].forEach((ms, i) => cue(ms, () => tone(i % 2 ? 172 : 148, "triangle", 0.04, 0, 0.06)));
+  }
+
+  const dust = [];
+  const steam = [];
+  const pages = Array.from({length: 7}, (_, idx) => ({
+    vx: (idx - 3) * 48 + (Math.random() - 0.5) * 35,
+    vy: -240 - Math.random() * 140,
+    rotSpd: (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 4),
+    sway: Math.random() * Math.PI * 2
+  }));
+  let lastDustT = 0, lastSteamT = 0;
+  const start = performance.now();
+
+  function drawShoeGraphic(scaleX = 1, scaleY = 1) {
+    ctx.save();
+    ctx.scale(scaleX, scaleY);
+    ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+    rRectPath(ctx, -11, -6, 23, 12, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    rRectPath(ctx, 4, -5, 8, 9, 4); ctx.fill();
+    rRectPath(ctx, -9, 2, 20, 4.5, 2); ctx.fill();
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(-1, -1); ctx.moveTo(0, -5); ctx.lineTo(3, -1); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStripedSock() {
+    ctx.save();
+    ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+    rRectPath(ctx, -6, 13, 16, 13, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FF1744";
+    ctx.fillRect(-4, 15, 9, 2.2);
+    ctx.fillRect(-4, 19, 9, 2.2);
+    ctx.restore();
+  }
+
+  function drawRefCap(facingSign, capAngle = 0, capSquish = 1) {
+    ctx.save();
+    ctx.rotate(capAngle);
+    ctx.scale(1 + (1 - capSquish) * 0.45, capSquish);
+    ctx.fillStyle = "#1E293B"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(0, -8, 23, Math.PI, 0); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-3, -29, 6, 17);
+    ctx.fillStyle = "#0F172A";
+    ctx.beginPath();
+    ctx.ellipse(8 * facingSign, -9, 17, 5, 0.1 * facingSign, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawArmStroke(pts) {
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+  }
+
+  function drawGlove(gx, gy, r = 7) {
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(gx, gy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  function drawRef(x, y, s, o) {
+    const {
+      walkPhase = 0, walkAmp = 0, wagT = 0, talkT = 0, shakeAngle = 0, facingSign = 1,
+      bodyTilt = 0, bodyBounceY = 0, alpha = 1, silentMode = false, silentT = 0,
+      shoeState = null, hatOnGround = false, hatOffsetY = 0, hatSpin = 0, capAngle = 0, capSquish = 1,
+      redness = 0, cheekPuff = 0, whistleInMouth = false,
+      leftArm = "walk", rightArm = "walk", armParam = 0,
+      holdingFlag = false, holdingCard = false, holdingBoard = false, holdingBuzzer = false,
+      slump = 0
+    } = o;
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(20,20,20,0.22)";
+    ctx.beginPath(); ctx.ellipse(0, 2, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+    const hopOff = (shoeState && shoeState.missingRightShoe && walkAmp > 0) ? Math.abs(Math.sin(walkPhase * 1.4)) * 7 : 0;
+    const bob = Math.abs(Math.sin(walkPhase)) * 6 * walkAmp + hopOff + bodyBounceY;
+    const strideA = Math.sin(walkPhase) * 18 * walkAmp;
+    const strideB = -strideA;
+    const tapOffset = wagT > 0 ? Math.abs(Math.sin(wagT * 14)) * 7 : 0;
+    const legLift = shoeState ? shoeState.legLift : 0;
+
+    // Back leg
+    ctx.save();
+    ctx.translate(-10 * facingSign, -28 - bob * 0.4);
+    ctx.rotate((strideB * 0.03) * facingSign);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 22); ctx.stroke();
+    ctx.strokeStyle = "#F4A261"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.stroke();
+    ctx.save(); ctx.translate(2, 23); drawShoeGraphic(); ctx.restore();
+    ctx.restore();
+
+    // Front leg
+    ctx.save();
+    ctx.translate(10 * facingSign, -28 - bob * 0.4 - tapOffset * 0.25 - legLift * 6);
+    ctx.rotate(((strideA * 0.03) * facingSign) - (tapOffset * 0.04) - legLift * 0.85);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 22); ctx.stroke();
+    ctx.strokeStyle = "#F4A261"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.stroke();
+    if (shoeState && shoeState.missingRightShoe) {
+      drawStripedSock();
+    } else {
+      ctx.save(); ctx.translate(2, 23); drawShoeGraphic(); ctx.restore();
+    }
+    ctx.restore();
+
+    // Torso
+    ctx.save();
+    ctx.translate(0, -34 - bob + slump * 6);
+    ctx.rotate(bodyTilt + slump * 0.14);
+
+    // Shorts
+    ctx.fillStyle = "#1E293B"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2;
+    rRectPath(ctx, -22, -4, 44, 16, 6); ctx.fill(); ctx.stroke();
+
+    // Striped shirt
+    ctx.save();
+    rRectPath(ctx, -24, -44, 48, 44, 12); ctx.clip();
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-26, -46, 52, 48);
+    ctx.fillStyle = "#141414";
+    for (let sx = -20; sx <= 20; sx += 11) ctx.fillRect(sx, -46, 5.5, 48);
+    ctx.restore();
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.4;
+    rRectPath(ctx, -24, -44, 48, 44, 12); ctx.stroke();
+
+    // Yellow whistle on lanyard (hidden from chest when in mouth!)
+    ctx.strokeStyle = "#FF1744"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(-8, -42); ctx.quadraticCurveTo(0, whistleInMouth ? -52 : -24, 8, -42); ctx.stroke();
+    if (!whistleInMouth) {
+      ctx.fillStyle = "#FFD600"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -25, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Left arm
+    ctx.save();
+    ctx.translate(-24, -34);
+    if (leftArm === "crossed") {
+      drawArmStroke([[0, 0], [12, 16], [30, 11]]);
+    } else if (leftArm === "hip") {
+      ctx.rotate(-0.55);
+      drawArmStroke([[0, 0], [-10, 14], [4, 24]]);
+    } else if (leftArm === "emperor") {
+      ctx.rotate(-0.15 + armParam * 0.25);
+      drawArmStroke([[0, 0], [-24, -6]]);
+      drawGlove(-26, -6, 7);
+      // Giant left thumbs-down!
+      ctx.save();
+      ctx.translate(-29, -6);
+      ctx.rotate(armParam * 1.45);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+      rRectPath(ctx, -4, -15, 7, 13, 3); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else if (leftArm === "wide") {
+      ctx.rotate(0.5);
+      drawArmStroke([[0, 0], [-18, -14]]);
+      drawGlove(-20, -16, 6.5);
+    } else if (leftArm === "brush") {
+      const b = Math.sin(armParam * 18) * 10;
+      drawArmStroke([[0, 0], [10 + b, 18]]);
+      drawGlove(12 + b, 19, 6.5);
+    } else {
+      ctx.rotate(-strideA * 0.04);
+      drawArmStroke([[0, 0], [-5, 22]]);
+    }
+    ctx.restore();
+
+    // Head
+    ctx.save();
+    ctx.translate(0, -68 + slump * 7);
+    ctx.rotate(shakeAngle);
+
+    ctx.fillStyle = "#FDCB9E"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    if (redness > 0) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, 22.5, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = `rgba(239,68,68,${(redness * 0.72).toFixed(2)})`;
+      ctx.fillRect(-25, 24 - 48 * redness, 50, 48 * redness);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = "rgba(255,64,96,0.45)";
+    ctx.beginPath(); ctx.ellipse(-13, 6, 5 + cheekPuff * 4, 3.2 + cheekPuff * 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(13, 6, 5 + cheekPuff * 4, 3.2 + cheekPuff * 3, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Cap (on head or floating above during kettle_pop!)
+    if (!hatOnGround) {
+      ctx.save();
+      ctx.translate(0, hatOffsetY);
+      ctx.rotate(hatSpin);
+      drawRefCap(facingSign, capAngle, capSquish);
+      ctx.restore();
+    }
+
+    // Eyes
+    const ex = 4 * facingSign;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(-7 + ex * 0.4, -1, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(7 + ex * 0.4, -1, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#141414";
+    ctx.beginPath(); ctx.arc(-6 + ex * 0.6, -1, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(8 + ex * 0.6, -1, 2.5, 0, Math.PI * 2); ctx.fill();
+
+    if (silentMode) {
+      ctx.fillStyle = "#FDCB9E"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(-7 + ex * 0.4, -1, 6.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(7 + ex * 0.4, -1, 6.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // Furrowed brows
+    const browDip = (wagT > 0 || silentMode || redness > 0.2) ? 4.8 : 2.5;
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.6; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-14 + ex * 0.3, -10); ctx.lineTo(-2 + ex * 0.3, -10 + browDip);
+    ctx.moveTo(14 + ex * 0.3, -10); ctx.lineTo(2 + ex * 0.3, -10 + browDip);
+    ctx.stroke();
+
+    // Mouth / Whistle in mouth
+    if (whistleInMouth) {
+      ctx.fillStyle = "#FFD600"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+      rRectPath(ctx, -2, 8, 16, 7, 3); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-3, 12, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      const talkOpen = talkT > 0 ? (0.35 + 0.65 * Math.abs(Math.sin(talkT * 18))) : 0;
+      ctx.fillStyle = "#7F1D1D"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+      if (talkOpen > 0.1) {
+        ctx.beginPath(); ctx.ellipse(ex * 0.4, 12, 6.5, 2.5 + talkOpen * 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(ex * 0.4, 17, 7.5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      }
+    }
+
+    // Drifting sigh puff on silent_shake
+    if (silentMode && silentT > 0.75 && silentT < 1.95) {
+      const sp = clamp01((silentT - 0.75) / 1.15);
+      ctx.save();
+      ctx.globalAlpha = (1 - sp) * 0.82;
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(14 + sp * 22, 11 + sp * 10, 4 + sp * 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(21 + sp * 28, 13 + sp * 13, 3 + sp * 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore(); // head
+
+    // Right arm + held props
+    ctx.save();
+    ctx.translate(24, -35);
+    if (rightArm === "crossed") {
+      drawArmStroke([[0, 0], [-10, 15], [-28, 12]]);
+    } else if (rightArm === "grab_shoe") {
+      const p = armParam;
+      const hx = 10 - p * 12, hy = 18 + (1 - p) * 18;
+      drawArmStroke([[0, 0], [hx, hy]]);
+      drawGlove(hx, hy, 7);
+      if (shoeState && shoeState.shoeInHand) {
+        ctx.save(); ctx.translate(hx, hy + 4); ctx.rotate(-0.4); drawShoeGraphic(0.95, 0.95); ctx.restore();
+      }
+    } else if (rightArm === "windup_shoe" || rightArm === "follow_shoe") {
+      ctx.rotate(rightArm === "windup_shoe" ? (-1.9 * armParam) : (0.55 - 0.35 * armParam));
+      drawArmStroke([[0, 0], [14, -22]]);
+      drawGlove(15, -24, 7.5);
+      if (shoeState && shoeState.shoeInHand) {
+        ctx.save(); ctx.translate(18, -28); ctx.rotate(-0.6); drawShoeGraphic(1, 1); ctx.restore();
+      }
+    } else if (rightArm === "wag") {
+      const wag = Math.sin(wagT * 22) * 0.38;
+      ctx.rotate(-0.4 + wag);
+      drawArmStroke([[0, 0], [14, -22]]);
+      ctx.save();
+      ctx.translate(15, -24); ctx.rotate(wag * 0.55);
+      drawGlove(0, 0, 7.5);
+      rRectPath(ctx, -3, -20, 6, 16, 3); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else if (rightArm === "raise_card") {
+      ctx.rotate(-0.12);
+      drawArmStroke([[0, 0], [12, -32 * armParam]]);
+      const cy = -34 * armParam;
+      drawGlove(12, cy, 7);
+      if (holdingCard) {
+        ctx.save();
+        ctx.translate(12, cy - 16);
+        ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+        rRectPath(ctx, -12, -17, 24, 34, 4); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(6, 8); ctx.moveTo(6, -8); ctx.lineTo(-6, 8); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (rightArm === "eject_thumb") {
+      const jerk = Math.sin(armParam * 18) * 8;
+      drawArmStroke([[0, 0], [18 + jerk, -16]]);
+      ctx.save();
+      ctx.translate(20 + jerk, -17);
+      drawGlove(0, 0, 7.5);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+      rRectPath(ctx, 2, -12, 13, 6, 3); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else if (rightArm === "throw_wide") {
+      ctx.rotate(-0.45);
+      drawArmStroke([[0, 0], [20, -14]]);
+      drawGlove(22, -16, 7);
+      if (holdingFlag) {
+        ctx.fillStyle = "#FFD600"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(24, -18, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    } else if (rightArm === "facepalm") {
+      const slideY = -33 + armParam * 22;
+      drawArmStroke([[0, 0], [-14, slideY + 12], [-22, slideY]]);
+      drawGlove(-22, slideY, 8);
+    } else if (rightArm === "emperor") {
+      ctx.rotate(0.15 - armParam * 0.25);
+      drawArmStroke([[0, 0], [24, -6]]);
+      drawGlove(26, -6, 7);
+      ctx.save();
+      ctx.translate(29, -6);
+      ctx.rotate(-armParam * 1.45);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+      rRectPath(ctx, -3, -15, 7, 13, 3); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else if (rightArm === "hold_board") {
+      drawArmStroke([[0, 0], [12, -12]]);
+      drawGlove(13, -13, 6.5);
+      if (holdingBoard) {
+        ctx.save();
+        ctx.translate(16, -24);
+        ctx.fillStyle = "#92400E"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+        rRectPath(ctx, -13, -16, 26, 32, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fff"; rRectPath(ctx, -10, -12, 20, 25, 2); ctx.fill();
+        ctx.strokeStyle = "#FF1744"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(6, 6); ctx.moveTo(6, -6); ctx.lineTo(-6, 6); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (rightArm === "toss_high") {
+      drawArmStroke([[0, 0], [18, -28]]);
+      drawGlove(19, -30, 7);
+    } else if (rightArm === "hold_buzzer") {
+      drawArmStroke([[0, 0], [16, -4 + armParam * 10]]);
+      drawGlove(17, -4 + armParam * 10, 6.5);
+      if (holdingBuzzer) {
+        ctx.save();
+        ctx.translate(22, -10 + armParam * 10);
+        ctx.fillStyle = "#141414"; rRectPath(ctx, -9, 2, 18, 7, 3); ctx.fill();
+        ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 2, 8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (rightArm === "slam_lid") {
+      drawArmStroke([[0, 0], [22, -6 + armParam * 18]]);
+      drawGlove(23, -6 + armParam * 18, 7);
+    } else if (rightArm === "brush") {
+      const b = Math.sin(armParam * 18) * 10;
+      drawArmStroke([[0, 0], [-10 - b, 18]]);
+      drawGlove(-12 - b, 19, 6.5);
+    } else {
+      ctx.rotate(strideA * 0.04);
+      drawArmStroke([[0, 0], [5, 22]]);
+    }
+    ctx.restore(); // right arm
+
+    ctx.restore(); // torso
+    ctx.restore();
+  }
+
+  function drawSpeechBubble(cx, topY, s, popT, quipText, tSec) {
+    if (popT <= 0.01 || !quipText) return;
+    const sc = easeOutBack(popT) * Math.min(s, 1.15);
+    ctx.save();
+    ctx.translate(cx, topY);
+    ctx.scale(sc, sc);
+    ctx.font = "900 17px 'Fredoka', 'Nunito', sans-serif";
+    const tw = ctx.measureText(quipText).width;
+    const bw = Math.max(190, Math.min(W * 0.88 / Math.max(sc, 0.5), tw + 40));
+    const bh = 52;
+
+    ctx.fillStyle = "#141414";
+    rRectPath(ctx, -bw / 2 + 4, -bh + 4, bw, bh, 18); ctx.fill();
+    ctx.fillStyle = "#FFF9EB"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.5;
+    rRectPath(ctx, -bw / 2, -bh, bw, bh, 18); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#FFF9EB";
+    ctx.beginPath(); ctx.moveTo(-10, -2); ctx.lineTo(0, 15); ctx.lineTo(12, -2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(0, 15); ctx.lineTo(12, 0); ctx.stroke();
+
+    ctx.fillStyle = "#D50000";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(quipText, 0, -bh / 2 + 1, bw - 28);
+
+    const pulse = 1 + Math.sin(tSec * 14) * 0.14;
+    ctx.save();
+    ctx.translate(bw / 2 - 10, -bh + 4);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "900 15px 'Fredoka', sans-serif";
+    ctx.fillText("!", 0, 1);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawFlyingShoeFX(tSec, midX, groundY, s) {
+    if (tSec < 1.72 || tSec > 3.55) return;
+    const handX = midX + 32 * s, handY = groundY - 82 * s;
+    const impactX = W * 0.5, impactY = H * 0.44;
+    const baseSc = Math.min(Math.max(Math.min(W, H) / 480, 0.8), 1.35);
+
+    if (tSec < 2.08) {
+      const p = clamp01((tSec - 1.72) / 0.36);
+      const easeP = p * p * (0.4 + 0.6 * p);
+      ctx.save();
+      ctx.translate(handX + (impactX - handX) * easeP, handY + (impactY - handY) * easeP - Math.sin(p * Math.PI) * 55);
+      ctx.rotate(p * 9.5);
+      ctx.scale(baseSc * (0.9 + 3.4 * Math.pow(p, 1.55)), baseSc * (0.9 + 3.4 * Math.pow(p, 1.55)));
+      drawShoeGraphic(1, 1);
+      ctx.restore();
+    } else if (tSec < 2.48) {
+      const dt = tSec - 2.08, slideY = impactY + dt * 36, impFade = clamp01(1 - dt / 0.40);
+      const squash = dt < 0.10 ? (1 + (0.10 - dt) * 1.4) : 1, sc = baseSc * 4.2;
+      ctx.save();
+      ctx.translate(impactX, impactY); ctx.globalAlpha = impFade * 0.9;
+      ctx.strokeStyle = "#FFD600"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, (42 + dt * 190) * baseSc, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#FF1744"; ctx.lineWidth = 3;
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * Math.PI * 2 + 0.15;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 32 * baseSc, Math.sin(a) * 32 * baseSc);
+        ctx.lineTo(Math.cos(a) * (68 + dt * 140) * baseSc, Math.sin(a) * (68 + dt * 140) * baseSc); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.save(); ctx.translate(impactX, slideY); ctx.rotate(-0.22); ctx.scale(sc * squash, sc / squash);
+      drawShoeGraphic(1, 1); ctx.restore();
+    } else {
+      const dt = tSec - 2.48, sy = impactY + 14.4 + 0.5 * 1450 * dt * dt;
+      if (sy < H + 140) {
+        const sc = baseSc * Math.max(2.6, 4.2 - dt * 0.9);
+        ctx.save(); ctx.translate(impactX, sy); ctx.rotate(-0.22 + dt * 2.8); ctx.scale(sc, sc);
+        drawShoeGraphic(1, 1); ctx.restore();
+      }
+    }
+  }
+
+  function addDust(charX, groundY, s, rate = 0.14, t) {
+    if (t - lastDustT > rate) {
+      lastDustT = t;
+      dust.push({x: charX - dir * 16 * s, y: groundY - 6, vx: -dir * (28 + Math.random() * 20), vy: -16 - Math.random() * 14, r: 5 + Math.random() * 4, life: 0});
+    }
+  }
+
+  function frame(now) {
+    const t = (now - start) / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const s = Math.min(Math.max(Math.min(W, H) / 480, 0.78), 1.32);
+    const groundY = H - Math.max(26, Math.min(62, H * 0.08));
+    const edgeOffset = 78 * s;
+    const startX = dir > 0 ? -edgeOffset : (W + edgeOffset);
+    const midX = W * 0.5;
+    const exitX = dir > 0 ? (W + edgeOffset) : -edgeOffset;
+
+    const opts = {
+      charX: midX, walkAmp: 0, walkPhase: 0, wagT: 0, talkT: 0, shakeAngle: 0,
+      facingSign: dir, bodyTilt: 0, bodyBounceY: 0, alpha: 1,
+      silentMode: false, silentT: 0, shoeState: null, hatOnGround: false,
+      hatOffsetY: 0, hatSpin: 0, capAngle: 0, capSquish: 1, redness: 0,
+      cheekPuff: 0, whistleInMouth: false, leftArm: "walk", rightArm: "walk",
+      armParam: 0, holdingFlag: false, holdingCard: false, holdingBoard: false,
+      holdingBuzzer: false, slump: 0
+    };
+    let bubbleT = 0;
+    let drawBeforeRef = null;
+    let drawAfterRef = null;
+
+    if (actMode === "quip" || actMode === "finger_wag") {
+      const showBubble = actMode === "quip";
+      if (t < 0.85) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.85);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.10) {
+        const p = clamp01((t - 0.85) / 0.25);
+        opts.facingSign = dir * (1 - p);
+        opts.leftArm = "hip";
+        opts.rightArm = showBubble ? "hip" : "wag";
+        opts.wagT = showBubble ? 0 : 0.05 * p;
+      } else if (t < 3.15) {
+        const dt = t - 1.10;
+        opts.facingSign = 0.15;
+        opts.leftArm = "hip";
+        opts.rightArm = showBubble ? "hip" : "wag";
+        opts.wagT = showBubble ? 0 : dt;
+        opts.talkT = showBubble ? dt : 0;
+        opts.shakeAngle = Math.sin(dt * 6) * 0.07;
+        bubbleT = showBubble ? clamp01(dt / 0.22) : 0;
+        if (!showBubble) {
+          drawAfterRef = () => {
+            const p = 1 + Math.sin(t * 16) * 0.15;
+            ctx.save(); ctx.translate(opts.charX + 44 * s, groundY - 120 * s); ctx.scale(p * s, p * s);
+            ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.8;
+            ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fff"; ctx.font = "900 17px 'Fredoka',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("!", 0, 1); ctx.restore();
+          };
+        }
+      } else if (t < 3.45) {
+        opts.facingSign = 0; opts.shakeAngle = Math.sin((t - 3.15) * 28) * 0.18;
+        opts.leftArm = "hip"; opts.rightArm = "hip";
+        bubbleT = showBubble ? clamp01(1 - (t - 3.15) / 0.20) : 0;
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.45) / 0.75);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.45) * 19; opts.facingSign = dir; opts.bodyTilt = 0.07 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      }
+    } else if (actMode === "silent_shake") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.05) {
+        opts.facingSign = dir * (1 - clamp01((t - 0.80) / 0.25));
+        opts.silentMode = true; opts.leftArm = "crossed"; opts.rightArm = "crossed";
+      } else if (t < 3.25) {
+        opts.facingSign = 0; opts.silentMode = true; opts.silentT = t - 1.05;
+        opts.leftArm = "crossed"; opts.rightArm = "crossed";
+        opts.shakeAngle = Math.sin(opts.silentT * 5.2) * 0.21;
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.25) / 0.95);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.25) * 17; opts.facingSign = dir; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.15, t);
+      }
+    } else if (actMode === "shoe_throw") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.45) {
+        const p = clamp01((t - 0.80) / 0.65);
+        opts.facingSign = p < 0.25 ? dir * (1 - p * 4) : 0.1;
+        opts.shoeState = {legLift: p < 0.5 ? (p * 2) : (1 - (p - 0.5) * 2), missingRightShoe: t >= 1.12, shoeInHand: t >= 1.12};
+        opts.rightArm = "grab_shoe"; opts.armParam = p;
+      } else if (t < 1.72) {
+        opts.facingSign = 0.1; opts.bodyTilt = -0.10;
+        opts.shoeState = {legLift: 0, missingRightShoe: true, shoeInHand: true};
+        opts.rightArm = "windup_shoe"; opts.armParam = clamp01((t - 1.45) / 0.27);
+      } else if (t < 2.55) {
+        opts.facingSign = 0.1; opts.bodyTilt = 0.08;
+        opts.shoeState = {legLift: 0, missingRightShoe: true, shoeInHand: false};
+        opts.rightArm = "follow_shoe"; opts.armParam = clamp01((t - 1.72) / 0.35);
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 2.55) / 2.05);
+        opts.walkAmp = 1; opts.walkPhase = (t - 2.55) * 16; opts.facingSign = dir; opts.bodyTilt = 0.07 * dir;
+        opts.shoeState = {legLift: 0, missingRightShoe: true, shoeInHand: false};
+        addDust(opts.charX, groundY, s, 0.16, t);
+      }
+      drawAfterRef = () => drawFlyingShoeFX(t, midX, groundY, s);
+    } else if (actMode === "penalty_flag") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.65) {
+        opts.facingSign = 0.1; opts.whistleInMouth = true; opts.cheekPuff = 0.4;
+        opts.leftArm = "hip"; opts.rightArm = "throw_wide"; opts.holdingFlag = true;
+      } else if (t < 3.45) {
+        opts.facingSign = 0; opts.leftArm = "wide"; opts.rightArm = "throw_wide";
+        opts.redness = 0.25;
+        drawAfterRef = () => {
+          const dt = t - 1.65;
+          if (dt > 1.75) return;
+          const p = clamp01(dt / 1.4);
+          const fx = midX + (dt * 22);
+          const fy = (groundY - 90 * s) - Math.sin(p * Math.PI) * Math.min(H * 0.45, 250) + (p > 0.7 ? (p - 0.7) * 260 : 0);
+          const fsc = s * (1 + Math.sin(p * Math.PI) * 1.35);
+          ctx.save(); ctx.translate(fx, fy); ctx.rotate(p * 11); ctx.scale(fsc, fsc);
+          ctx.fillStyle = "#FFD600"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(18, 12); ctx.lineTo(-14, 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#FF9100"; ctx.beginPath(); ctx.arc(0, 2, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.45) / 1.00);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.45) * 18; opts.facingSign = dir; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.15, t);
+      }
+    } else if (actMode === "red_card") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 2.05) {
+        const p = clamp01((t - 0.80) / 0.45);
+        opts.facingSign = 0.1; opts.leftArm = "hip"; opts.rightArm = "raise_card"; opts.armParam = easeOutBack(p);
+        opts.holdingCard = true; opts.whistleInMouth = t < 1.35; opts.redness = 0.3;
+      } else if (t < 3.40) {
+        opts.facingSign = 0.25; opts.leftArm = "hip"; opts.rightArm = "eject_thumb";
+        opts.armParam = t - 2.05; opts.redness = 0.35;
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.40) / 1.00);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.40) * 18; opts.facingSign = dir; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.15, t);
+      }
+    } else if (actMode === "facepalm") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.45) {
+        opts.facingSign = 0; opts.leftArm = "hip"; opts.rightArm = "hip"; opts.silentMode = true;
+      } else if (t < 3.30) {
+        const dt = t - 1.45;
+        opts.facingSign = 0; opts.silentMode = true; opts.leftArm = "hip"; opts.rightArm = "facepalm";
+        opts.armParam = clamp01((dt - 0.25) / 1.35);
+        opts.slump = clamp01((dt - 0.15) / 1.2) * 0.9;
+        if (dt < 0.28) {
+          drawAfterRef = () => {
+            ctx.save(); ctx.translate(midX, groundY - 115 * s); ctx.scale(s, s);
+            ctx.strokeStyle = "#FFD600"; ctx.lineWidth = 3;
+            for (let k = 0; k < 6; k++) {
+              const a = (k / 6) * Math.PI * 2;
+              ctx.beginPath(); ctx.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); ctx.lineTo(Math.cos(a) * 32, Math.sin(a) * 32); ctx.stroke();
+            }
+            ctx.restore();
+          };
+        }
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.30) / 1.05);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.30) * 15; opts.facingSign = dir; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.16, t);
+      }
+    } else if (actMode === "hat_stomp") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.07 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.30) {
+        opts.facingSign = 0; opts.redness = 0.5; opts.leftArm = "hip"; opts.rightArm = "throw_wide";
+        const p = clamp01((t - 0.80) / 0.50);
+        opts.hatOnGround = true;
+        drawBeforeRef = () => {
+          ctx.save(); ctx.translate(midX + 26 * s * (1 - p * 0.6), (groundY - 110 * s) + p * 102 * s); ctx.scale(s, s);
+          drawRefCap(0, p * 2.5, 1); ctx.restore();
+        };
+      } else if (t < 3.15) {
+        const dt = t - 1.30;
+        const stompCycle = (dt % 0.52) / 0.52;
+        const jump = stompCycle < 0.5 ? Math.sin(stompCycle * Math.PI * 2) * 28 : 0;
+        const hits = Math.floor(dt / 0.52) + 1;
+        opts.charX = midX + 8 * s;
+        opts.facingSign = 0.1; opts.redness = 0.78; opts.bodyBounceY = jump;
+        opts.leftArm = "wide"; opts.rightArm = "throw_wide";
+        opts.hatOnGround = true;
+        if (t - lastSteamT > 0.14) {
+          lastSteamT = t;
+          steam.push({x: opts.charX - 24 * s, y: groundY - (102 + jump) * s, vx: -55, vy: -22, r: 5, life: 0});
+          steam.push({x: opts.charX + 24 * s, y: groundY - (102 + jump) * s, vx: 55, vy: -22, r: 5, life: 0});
+        }
+        drawBeforeRef = () => {
+          const sq = stompCycle > 0.45 && stompCycle < 0.7 ? 0.42 : Math.max(0.55, 1 - hits * 0.12);
+          ctx.save(); ctx.translate(midX + 8 * s, groundY - 2); ctx.scale(s, s);
+          drawRefCap(0.1, 0, sq); ctx.restore();
+        };
+      } else if (t < 3.70) {
+        opts.facingSign = 0; opts.redness = 0.5; opts.capAngle = 0.28; opts.capSquish = 0.68;
+        opts.leftArm = "hip"; opts.rightArm = "hip";
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.70) / 1.05);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.70) * 19; opts.facingSign = dir; opts.bodyTilt = 0.08 * dir;
+        opts.capAngle = 0.28; opts.capSquish = 0.68; opts.redness = 0.4;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      }
+    } else if (actMode === "whistle_blast") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.45) {
+        const p = clamp01((t - 0.80) / 0.65);
+        opts.facingSign = 0.15; opts.whistleInMouth = true; opts.cheekPuff = p * 0.9; opts.redness = p * 0.55;
+        opts.leftArm = "hip"; opts.rightArm = "hip";
+      } else if (t < 3.25) {
+        const dt = t - 1.45;
+        opts.facingSign = 0.15; opts.whistleInMouth = true; opts.cheekPuff = 1; opts.redness = 0.7;
+        opts.capAngle = -0.35 - Math.sin(dt * 24) * 0.08;
+        opts.leftArm = "hip"; opts.rightArm = "hip";
+        opts.charX = midX + Math.sin(dt * 45) * 3;
+        drawAfterRef = () => {
+          ctx.save(); ctx.translate(opts.charX + 24 * s, groundY - 92 * s); ctx.scale(s, s);
+          for (let w = 0; w < 3; w++) {
+            const p = ((dt * 2.4 + w * 0.33) % 1);
+            ctx.globalAlpha = (1 - p) * 0.9;
+            ctx.strokeStyle = w % 2 ? "#FFD600" : "#FF1744"; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(0, 0, 18 + p * 95, -0.7, 0.7); ctx.stroke();
+          }
+          ctx.restore();
+        };
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.25) / 1.10);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.25) * 18; opts.facingSign = dir; opts.bodyTilt = 0.06 * dir;
+        opts.capAngle = -0.25;
+        addDust(opts.charX, groundY, s, 0.15, t);
+      }
+    } else if (actMode === "thumbs_down") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.65) {
+        opts.facingSign = 0; opts.leftArm = "emperor"; opts.rightArm = "emperor"; opts.armParam = 0;
+        opts.silentMode = true;
+      } else if (t < 3.40) {
+        const p = clamp01((t - 1.65) / 0.25);
+        opts.facingSign = 0; opts.leftArm = "emperor"; opts.rightArm = "emperor"; opts.armParam = easeOutBack(p);
+        opts.redness = 0.25;
+        if (p > 0.6) {
+          drawAfterRef = () => {
+            const pulse = 1 + Math.sin(t * 14) * 0.12;
+            ctx.save(); ctx.translate(midX, groundY - 155 * s); ctx.scale(s * pulse, s * pulse);
+            ctx.font = "900 22px 'Fredoka',sans-serif"; ctx.textAlign = "center";
+            ctx.strokeStyle = "#141414"; ctx.lineWidth = 5; ctx.strokeText("👎 NOPE! 👎", 0, 0);
+            ctx.fillStyle = "#FF1744"; ctx.fillText("👎 NOPE! 👎", 0, 0);
+            ctx.restore();
+          };
+        }
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.40) / 1.00);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.40) * 17; opts.facingSign = dir; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.15, t);
+      }
+    } else if (actMode === "clipboard_toss") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        opts.leftArm = "hip"; opts.rightArm = "hold_board"; opts.holdingBoard = true;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.55) {
+        opts.facingSign = 0.1; opts.leftArm = "hip"; opts.rightArm = "hold_board"; opts.holdingBoard = true;
+        opts.shakeAngle = Math.sin((t - 0.80) * 8) * 0.12;
+      } else if (t < 3.45) {
+        const dt = t - 1.55;
+        opts.facingSign = 0; opts.leftArm = dt < 0.5 ? "wide" : "hip";
+        opts.rightArm = dt < 0.5 ? "toss_high" : "hip";
+        opts.slump = 0.35;
+        drawAfterRef = () => {
+          for (const pg of pages) {
+            const px = midX + pg.vx * dt + Math.sin(dt * 5 + pg.sway) * 24;
+            const py = (groundY - 95 * s) + pg.vy * dt + 0.5 * 460 * dt * dt;
+            if (py > H + 40) continue;
+            ctx.save(); ctx.translate(px, py); ctx.rotate(pg.rotSpd * dt); ctx.scale(s, s);
+            ctx.fillStyle = "#fff"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+            rRectPath(ctx, -10, -13, 20, 26, 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(6, -6); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.moveTo(-6, 6); ctx.lineTo(4, 6); ctx.stroke();
+            ctx.restore();
+          }
+        };
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.45) / 1.10);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.45) * 16; opts.facingSign = dir; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.16, t);
+      }
+    } else if (actMode === "trash_can") {
+      const canX = midX + 58 * s;
+      const canSlide = t < 0.65 ? easeOut(t / 0.65) : (t > 3.95 ? clamp01(1 - (t - 3.95) / 0.70) : 1);
+      const lidLift = (t > 1.35 && t < 2.05) ? 1 : 0;
+      const canRattle = (t > 2.05 && t < 2.35) ? Math.sin((t - 2.05) * 45) * 0.08 : 0;
+      drawAfterRef = () => {
+        if (canSlide <= 0.01) return;
+        const dropY = (1 - canSlide) * 130;
+        ctx.save(); ctx.translate(canX, groundY + dropY); ctx.rotate(canRattle); ctx.scale(s, s);
+        ctx.fillStyle = "#CBD5E1"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+        rRectPath(ctx, -20, -52, 40, 52, 5); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#64748B"; ctx.lineWidth = 2;
+        for (let rx = -10; rx <= 10; rx += 10) { ctx.beginPath(); ctx.moveTo(rx, -44); ctx.lineTo(rx, -6); ctx.stroke(); }
+        // Lid
+        ctx.save();
+        ctx.translate(20, -52); ctx.rotate(lidLift * 0.85);
+        ctx.fillStyle = "#94A3B8"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+        rRectPath(ctx, -43, -9, 46, 10, 4); ctx.fill(); ctx.stroke();
+        rRectPath(ctx, -26, -15, 12, 6, 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+        if (t >= 1.62 && t < 2.04) {
+          const dp = clamp01((t - 1.62) / 0.42);
+          ctx.save(); ctx.translate(canX, groundY - 82 * s + dp * 42 * s); ctx.scale(s, s);
+          ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(0, 0, 8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      };
+      if (t < 0.85) {
+        opts.charX = startX + (midX - 24 * s - startX) * easeOut(t / 0.85);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        opts.leftArm = "hip"; opts.rightArm = "hold_buzzer"; opts.holdingBuzzer = true;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.62) {
+        opts.charX = midX - 24 * s; opts.facingSign = 0.25;
+        opts.leftArm = "hip"; opts.rightArm = "hold_buzzer"; opts.holdingBuzzer = true;
+      } else if (t < 2.45) {
+        opts.charX = midX - 24 * s; opts.facingSign = 0.25;
+        opts.leftArm = "hip"; opts.rightArm = "slam_lid";
+        opts.armParam = t > 1.98 ? clamp01((t - 1.98) / 0.14) : 0;
+      } else if (t < 3.45) {
+        opts.charX = midX - 24 * s; opts.facingSign = 0;
+        opts.leftArm = "brush"; opts.rightArm = "brush"; opts.armParam = t - 2.45;
+      } else {
+        const p = easeIn((t - 3.45) / 1.20);
+        opts.charX = (midX - 24 * s) + (exitX - (midX - 24 * s)) * p;
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.45) * 18; opts.facingSign = dir; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.15, t);
+      }
+    } else if (actMode === "door_slam") {
+      const doorX = midX + 54 * s;
+      const doorShow = t < 0.55 ? easeOut(t / 0.55) : (t > 3.70 ? clamp01(1 - (t - 3.70) / 0.85) : 1);
+      const openAmt = (t >= 1.55 && t < 2.42) ? clamp01((t - 1.55) / 0.30) : (t >= 2.42 && t < 2.52 ? clamp01(1 - (t - 2.42) / 0.10) : 0);
+      const slamShake = (t >= 2.48 && t < 2.95) ? Math.sin((t - 2.48) * 55) * 6 * (1 - (t - 2.48) / 0.47) : 0;
+      const drawDoor = () => {
+        if (doorShow <= 0.01) return;
+        ctx.save(); ctx.translate(doorX + slamShake, groundY); ctx.scale(s * doorShow, s * doorShow);
+        // Frame & dark interior
+        ctx.fillStyle = "#1E293B"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.5;
+        rRectPath(ctx, -32, -124, 64, 124, 5); ctx.fill(); ctx.stroke();
+        // Door panel
+        ctx.save(); ctx.translate(-28, 0); ctx.scale(Math.max(0.18, 1 - openAmt * 0.78), 1);
+        ctx.fillStyle = "#DC2626"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+        rRectPath(ctx, 0, -120, 56, 120, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FFD600"; ctx.beginPath(); ctx.arc(46, -58, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        if (t >= 2.48 && t < 3.15) {
+          ctx.fillStyle = "#FFD600"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 4;
+          ctx.font = "900 22px 'Fredoka',sans-serif"; ctx.textAlign = "center";
+          ctx.strokeText("BAM!", 0, -136); ctx.fillText("BAM!", 0, -136);
+        }
+        ctx.restore();
+      };
+      if (t < 0.80) {
+        opts.charX = startX + (midX - 32 * s - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+        drawBeforeRef = drawDoor;
+      } else if (t < 1.55) {
+        opts.charX = midX - 32 * s; opts.facingSign = 0; opts.silentMode = true;
+        opts.leftArm = "crossed"; opts.rightArm = "crossed";
+        drawBeforeRef = drawDoor;
+      } else if (t < 2.46) {
+        const p = clamp01((t - 1.55) / 0.82);
+        opts.charX = (midX - 32 * s) + (doorX - (midX - 32 * s)) * p;
+        opts.walkAmp = 1; opts.walkPhase = (t - 1.55) * 16; opts.facingSign = 1;
+        opts.alpha = clamp01(1 - (p - 0.55) / 0.45);
+        drawBeforeRef = drawDoor;
+      } else {
+        opts.alpha = 0;
+        drawAfterRef = drawDoor;
+      }
+    } else if (actMode === "kettle_pop") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.06 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 2.08) {
+        const p = clamp01((t - 0.80) / 1.28);
+        opts.facingSign = 0; opts.redness = p; opts.leftArm = "hip"; opts.rightArm = "hip";
+        opts.charX = midX + Math.sin(t * 58) * (1.5 + p * 4.5);
+        if (p > 0.25 && t - lastSteamT > 0.06) {
+          lastSteamT = t;
+          steam.push({x: opts.charX - 24 * s, y: groundY - 102 * s, vx: -95 - p * 85, vy: -22 - Math.random() * 25, r: 5 + p * 5, life: 0});
+          steam.push({x: opts.charX + 24 * s, y: groundY - 102 * s, vx: 95 + p * 85, vy: -22 - Math.random() * 25, r: 5 + p * 5, life: 0});
+        }
+      } else if (t < 3.25) {
+        const dt = t - 2.08;
+        opts.facingSign = 0; opts.redness = Math.max(0.25, 1 - dt * 0.5);
+        opts.leftArm = "wide"; opts.rightArm = "throw_wide";
+        const hopP = clamp01(dt / 1.02);
+        const hY = -Math.sin(hopP * Math.PI) * Math.min(H * 0.45, 210);
+        opts.hatOffsetY = hY; opts.hatSpin = hopP * Math.PI * 4;
+        if (dt > 1.0) opts.capAngle = 0.30;
+        if (dt < 0.45 && t - lastSteamT > 0.05) {
+          lastSteamT = t;
+          steam.push({x: midX + (Math.random() - 0.5) * 14, y: groundY - 122 * s, vx: (Math.random() - 0.5) * 45, vy: -140, r: 7, life: 0});
+        }
+        if (dt < 0.25) {
+          drawAfterRef = () => {
+            ctx.save(); ctx.translate(midX, groundY - 138 * s); ctx.scale(s, s);
+            ctx.font = "900 20px 'Fredoka',sans-serif"; ctx.textAlign = "center";
+            ctx.strokeStyle = "#141414"; ctx.lineWidth = 4.5; ctx.strokeText("POP!", 0, 0);
+            ctx.fillStyle = "#FFD600"; ctx.fillText("POP!", 0, 0);
+            ctx.restore();
+          };
+        }
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.25) / 1.50);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.25) * 19; opts.facingSign = dir; opts.bodyTilt = 0.07 * dir;
+        opts.capAngle = 0.30; opts.redness = 0.25;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      }
+    } else if (actMode === "storm_cloud") {
+      if (t < 0.80) {
+        opts.charX = startX + (midX - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      } else if (t < 1.40) {
+        opts.facingSign = 0; opts.leftArm = "wide"; opts.rightArm = "throw_wide"; opts.slump = 0.25;
+      } else if (t < 1.72) {
+        opts.facingSign = 0; opts.leftArm = "wide"; opts.rightArm = "throw_wide";
+        opts.charX = midX + Math.sin(t * 72) * 5;
+        opts.capAngle = -0.18; opts.redness = 0.35;
+      } else if (t < 3.45) {
+        opts.facingSign = 0; opts.silentMode = true; opts.slump = 0.55; opts.capAngle = -0.22;
+        opts.leftArm = "crossed"; opts.rightArm = "crossed";
+      } else {
+        opts.charX = midX + (exitX - midX) * easeIn((t - 3.45) / 1.30);
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.45) * 14; opts.facingSign = dir; opts.slump = 0.45; opts.capAngle = -0.22;
+        opts.silentMode = true;
+        addDust(opts.charX, groundY, s, 0.18, t);
+      }
+      if (t >= 0.80) {
+        drawAfterRef = () => {
+          const cEnter = clamp01((t - 0.80) / 0.45);
+          const cx = opts.charX;
+          const cy = groundY - (146 + (1 - cEnter) * 45) * s;
+          ctx.save(); ctx.globalAlpha = cEnter * 0.96; ctx.translate(cx, cy); ctx.scale(s, s);
+          // Dark cartoon storm cloud
+          ctx.fillStyle = "#475569"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(-22, 2, 16, Math.PI * 0.5, Math.PI * 1.65);
+          ctx.arc(0, -8, 21, Math.PI, 0);
+          ctx.arc(24, 2, 16, Math.PI * 1.35, Math.PI * 0.5);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#334155";
+          ctx.beginPath(); ctx.ellipse(0, 6, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+          // Lightning zap!
+          if (t >= 1.40 && t < 1.72) {
+            ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(-4, 10); ctx.lineTo(10, 26); ctx.lineTo(1, 28); ctx.lineTo(12, 48);
+            ctx.lineTo(-9, 28); ctx.lineTo(0, 26); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          }
+          // Pouring rain streaks onto ref!
+          if (t >= 1.72) {
+            ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+            for (let r = 0; r < 9; r++) {
+              const rx = -24 + r * 6;
+              const ry = 14 + (((t * 170 + r * 23) % 105));
+              ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 11); ctx.stroke();
+            }
+          }
+          ctx.restore();
+        };
+      }
+    } else if (actMode === "table_flip") {
+      const tableBaseX = midX + 46 * s;
+      const slideIn = t < 0.70 ? easeOut(t / 0.70) : 1;
+      const drawTableAndProps = () => {
+        if (t < 1.45) {
+          // Table resting beside ref with mini yellow buzzer + coffee mug
+          const tx = tableBaseX + (1 - slideIn) * 140;
+          ctx.save(); ctx.translate(tx, groundY); ctx.scale(s, s);
+          ctx.fillStyle = "#78350F"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+          ctx.fillRect(-34, -44, 8, 44); ctx.strokeRect(-34, -44, 8, 44);
+          ctx.fillRect(26, -44, 8, 44); ctx.strokeRect(26, -44, 8, 44);
+          ctx.fillStyle = "#B45309";
+          rRectPath(ctx, -40, -52, 80, 11, 4); ctx.fill(); ctx.stroke();
+          // Tiny coffee mug + red buzzer on table
+          ctx.fillStyle = "#fff"; ctx.fillRect(8, -64, 11, 12); ctx.strokeRect(8, -64, 11, 12);
+          ctx.fillStyle = "#FF1744"; ctx.beginPath(); ctx.arc(-14, -52, 8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        } else if (t < 2.65) {
+          // Flipped table flying spinning across screen + scattered props!
+          const dt = t - 1.45;
+          const tx = tableBaseX + dt * 210 * s;
+          const ty = groundY - 26 * s - (290 * dt - 0.5 * 460 * dt * dt) * s;
+          if (ty < H + 120) {
+            ctx.save(); ctx.translate(tx, ty); ctx.rotate(dt * 8.8); ctx.scale(s, s);
+            ctx.fillStyle = "#78350F"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+            ctx.fillRect(-34, -22, 8, 44); ctx.strokeRect(-34, -22, 8, 44);
+            ctx.fillRect(26, -22, 8, 44); ctx.strokeRect(26, -22, 8, 44);
+            ctx.fillStyle = "#B45309";
+            rRectPath(ctx, -40, -30, 80, 11, 4); ctx.fill(); ctx.stroke();
+            ctx.restore();
+            // Mug flying off in another arc
+            const mx = tableBaseX + 10 * s + dt * 135 * s;
+            const my = groundY - 64 * s - (340 * dt - 0.5 * 520 * dt * dt) * s;
+            ctx.save(); ctx.translate(mx, my); ctx.rotate(-dt * 12); ctx.scale(s, s);
+            ctx.fillStyle = "#fff"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+            ctx.fillRect(-5, -6, 11, 12); ctx.strokeRect(-5, -6, 11, 12);
+            ctx.restore();
+          }
+          if (dt < 0.35) {
+            ctx.save(); ctx.translate(tableBaseX - 10 * s, groundY - 96 * s); ctx.scale(s, s);
+            ctx.font = "900 22px 'Fredoka',sans-serif"; ctx.textAlign = "center";
+            ctx.strokeStyle = "#141414"; ctx.lineWidth = 5; ctx.strokeText("FLIP!", 0, 0);
+            ctx.fillStyle = "#FFD600"; ctx.fillText("FLIP!", 0, 0);
+            ctx.restore();
+          }
+        }
+      };
+      if (t < 0.80) {
+        opts.charX = startX + (midX - 18 * s - startX) * easeOut(t / 0.80);
+        opts.walkAmp = 1; opts.walkPhase = t * 18; opts.bodyTilt = 0.05 * dir;
+        addDust(opts.charX, groundY, s, 0.14, t);
+        drawBeforeRef = drawTableAndProps;
+      } else if (t < 1.45) {
+        const p = clamp01((t - 0.80) / 0.65);
+        opts.charX = midX - 18 * s; opts.facingSign = 0.35;
+        opts.redness = p * 0.7; opts.slump = 0.35 * p;
+        opts.leftArm = "hip"; opts.rightArm = "hold_buzzer";
+        opts.charX += Math.sin(t * 48) * (p * 3);
+        drawBeforeRef = drawTableAndProps;
+      } else if (t < 2.15) {
+        opts.charX = midX - 18 * s; opts.facingSign = 0.25;
+        opts.redness = 0.85; opts.leftArm = "wide"; opts.rightArm = "toss_high";
+        drawAfterRef = drawTableAndProps;
+      } else if (t < 3.40) {
+        opts.charX = midX - 18 * s; opts.facingSign = 0;
+        opts.redness = 0.55; opts.leftArm = "hip"; opts.rightArm = "hip";
+        opts.shakeAngle = Math.sin((t - 2.15) * 14) * 0.12;
+        drawAfterRef = drawTableAndProps;
+      } else {
+        const p = easeIn((t - 3.40) / 1.25);
+        opts.charX = (midX - 18 * s) + (exitX - (midX - 18 * s)) * p;
+        opts.walkAmp = 1; opts.walkPhase = (t - 3.40) * 19; opts.facingSign = dir; opts.bodyTilt = 0.07 * dir;
+        opts.redness = 0.3;
+        addDust(opts.charX, groundY, s, 0.14, t);
+      }
+    }
+
+    // Update & render dust puffs
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const d = dust[i];
+      d.life += 0.032;
+      if (d.life >= 1) { dust.splice(i, 1); continue; }
+      d.x += d.vx * 0.016; d.y += d.vy * 0.016;
+      ctx.globalAlpha = (1 - d.life) * 0.55;
+      ctx.fillStyle = "#FFF9EB";
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1 + d.life * 0.8), 0, Math.PI * 2); ctx.fill();
+    }
+    // Update & render steam puffs
+    for (let i = steam.length - 1; i >= 0; i--) {
+      const st = steam[i];
+      st.life += 0.036;
+      if (st.life >= 1) { steam.splice(i, 1); continue; }
+      st.x += st.vx * 0.016; st.y += st.vy * 0.016;
+      ctx.globalAlpha = (1 - st.life) * 0.78;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r * (1 + st.life * 1.1), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (drawBeforeRef) drawBeforeRef();
+    drawRef(opts.charX, groundY, s, opts);
+    if (drawAfterRef) drawAfterRef();
+    if (actMode === "quip") {
+      drawSpeechBubble(Math.max(125, Math.min(W - 125, opts.charX)), groundY - 142 * s, s, bubbleT, quip, t);
+    }
+
+    if (t < durMax) {
+      ov._raf = requestAnimationFrame(frame);
+    } else {
+      stopCelebration(ov);
+    }
+  }
+
+  ov._raf = requestAnimationFrame(frame);
+}
+
+function triggerWrongScold(forcedMode, isDoubleWrong = false) {
+  const ov = document.getElementById("celebOverlay");
+  if (!ov) return;
+  stopCelebration(ov);
+  const mode = forcedMode || (isDoubleWrong
+    ? drawFromPersistentDeck("watg_double_wrong_deck", DOUBLE_WRONG_ACTIONS, "watg_double_wrong_last")
+    : "quip");
+  playWrongScold(ov, mode);
+}
+window.triggerWrongScold = triggerWrongScold;
+
 async function keepAwake() {
   try {
     if ("wakeLock" in navigator) {
@@ -2913,9 +4330,70 @@ async function keepAwake() {
     }
   } catch (e) {}
 }
+let playerActive = false, joinTimer = 0, playerReconnTimer = 0, playerReconnAttempts = 0, playerPingInterval = 0, netSwitchDebounce = 0;
+
+function schedulePlayerAutoReconnect(delayMs = 3500) {
+  clearTimeout(playerReconnTimer);
+  if (!playerActive) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    setPad("#9D4EDD", "#fff", "📡", "OFFLINE", "Auto-reconnecting when signal returns...");
+    return;
+  }
+  if (playerReconnAttempts >= 25) return;
+  playerReconnTimer = setTimeout(() => {
+    if (!playerActive || (pConn && pConn.open)) return;
+    playerReconnAttempts++;
+    joinRoom(true);
+  }, delayMs);
+}
+
+function handleNetworkResume(delayMs = 800) {
+  if (hostActive && roomCode) {
+    hostRetryAttempt = 0;
+    setHostPill("🔄 Network Changed — Reconnecting...", "#FFD600");
+    clearTimeout(hostRetryTimer);
+    hostRetryTimer = setTimeout(() => connectHostBroker(true), delayMs);
+  }
+  if (playerActive) {
+    playerReconnAttempts = 0;
+    const liveShown = !document.getElementById("pLiveCard").classList.contains("hidden");
+    if (liveShown || isReconnPending()) {
+      clearTimeout(playerReconnTimer);
+      playerReconnTimer = setTimeout(() => {
+        if (playerActive && (!pConn || !pConn.open)) joinRoom(true);
+      }, delayMs + 500);
+    }
+  }
+}
+function isReconnPending() {
+  return !document.getElementById("reconnBtn").classList.contains("hidden");
+}
+
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && pConn) keepAwake();
+  if (document.visibilityState === "visible") {
+    if (pConn || (hostActive && roomCode)) keepAwake();
+    if (hostActive && roomCode && (!hostPeer || hostPeer.destroyed || hostPeer.disconnected)) {
+      reconnectHostNow(false);
+    }
+    if (playerActive && (!pConn || !pConn.open) && !document.getElementById("pLiveCard").classList.contains("hidden")) {
+      schedulePlayerAutoReconnect(800);
+    }
+  }
 });
+
+window.addEventListener("offline", () => {
+  if (hostActive) setHostPill("📡 Offline — Waiting...", "#FFD600");
+  if (playerActive && !document.getElementById("pLiveCard").classList.contains("hidden")) {
+    setPad("#9D4EDD", "#fff", "📡", "NETWORK LOST", "Waiting for Wi-Fi or mobile data...");
+  }
+});
+window.addEventListener("online", () => handleNetworkResume(700));
+if (typeof navigator !== "undefined" && navigator.connection && typeof navigator.connection.addEventListener === "function") {
+  navigator.connection.addEventListener("change", () => {
+    clearTimeout(netSwitchDebounce);
+    netSwitchDebounce = setTimeout(() => handleNetworkResume(900), 400);
+  });
+}
 
 function joinRoom(isReconn) {
   const code = document.getElementById("pRoomInp").value.trim().toUpperCase();
@@ -2924,13 +4402,33 @@ function joinRoom(isReconn) {
   if (!myAges.size) return toast("Select at least one Age Range above to join!");
   const agesArr = [...myAges];
   sessionStorage.setItem("watg_ages", JSON.stringify(agesArr));
+  playerActive = true;
+  if (!isReconn) playerReconnAttempts = 0;
   SFX.unlock(); vib(35); keepAwake();
+  const liveShown = !document.getElementById("pLiveCard").classList.contains("hidden");
   document.getElementById("pJoinMsg").textContent = "Connecting to Room " + code + "...";
+  if (liveShown) setPad("#9D4EDD", "#fff", "🔄", "RECONNECTING...", "Joining Room " + code + "...");
+  clearTimeout(joinTimer);
+  clearTimeout(playerReconnTimer);
+  clearInterval(playerPingInterval);
   if (pPeer) try { pPeer.destroy(); } catch (e) {}
-  pPeer = new Peer();
+  pPeer = new Peer(PEER_OPTS);
+  joinTimer = setTimeout(() => {
+    if (!pConn || !pConn.open) {
+      document.getElementById("pJoinMsg").textContent = "Connection timed out — ensure Host shows 🟢 Live Online, check signal/Wi-Fi (no VPN / Private Relay), and retry!";
+      if (isReconn || !document.getElementById("pLiveCard").classList.contains("hidden")) {
+        document.getElementById("reconnBtn").classList.remove("hidden");
+        setPad("#9D4EDD", "#fff", "📡", "RECONNECTING...", "Waiting for Host (or tap Reconnect below)");
+        schedulePlayerAutoReconnect(3500);
+      }
+    }
+  }, 12000);
   pPeer.on("open", () => {
-    pConn = pPeer.connect("watg-2026-" + code, {reliable: true});
+    pConn = pPeer.connect("watg-2026-" + code, {reliable: true, serialization: "json"});
     pConn.on("open", () => {
+      clearTimeout(joinTimer);
+      clearTimeout(playerReconnTimer);
+      playerReconnAttempts = 0;
       document.getElementById("pJoinCard").classList.add("hidden");
       document.getElementById("pLiveCard").classList.remove("hidden");
       document.getElementById("reconnBtn").classList.add("hidden");
@@ -2938,16 +4436,39 @@ function joinRoom(isReconn) {
       document.getElementById("pLiveName").textContent = name;
       document.getElementById("pLiveAges").textContent = "🎂 Ages: " + agesArr.map(id => AGE_LABEL_MAP.get(id) || id).join(" • ");
       pConn.send({type: "join", pid: myPid, name, ages: agesArr});
+      clearInterval(playerPingInterval);
+      playerPingInterval = setInterval(() => {
+        if (pConn && pConn.open) try { pConn.send({type: "ping"}); } catch (e) {}
+      }, 15000);
     });
     pConn.on("data", renderPlayerState);
+    pConn.on("error", () => {
+      clearTimeout(joinTimer);
+      clearInterval(playerPingInterval);
+      document.getElementById("pJoinMsg").textContent = "Connection dropped — reconnecting...";
+      if (isReconn || !document.getElementById("pLiveCard").classList.contains("hidden")) {
+        document.getElementById("reconnBtn").classList.remove("hidden");
+        schedulePlayerAutoReconnect(3000);
+      }
+    });
     pConn.on("close", () => {
+      clearTimeout(joinTimer);
+      clearInterval(playerPingInterval);
+      if (!playerActive) return;
       document.getElementById("reconnBtn").classList.remove("hidden");
-      setPad("#9D4EDD", "#fff", "📡", "DISCONNECTED", "Tap Reconnect below");
+      setPad("#9D4EDD", "#fff", "📡", "RECONNECTING...", "Connection lost — retrying automatically");
+      schedulePlayerAutoReconnect(3000);
     });
   });
-  pPeer.on("error", () => {
-    document.getElementById("pJoinMsg").textContent = "Could not find Room " + code + ". Check code & retry!";
-    if (isReconn) document.getElementById("reconnBtn").classList.remove("hidden");
+  pPeer.on("error", err => {
+    clearTimeout(joinTimer);
+    document.getElementById("pJoinMsg").textContent = (err && err.type === "peer-unavailable")
+      ? "Waiting for Room " + code + " — check code or wait for Host to come back online!"
+      : "Network switch or WebRTC blip — retrying automatically...";
+    if (isReconn || !document.getElementById("pLiveCard").classList.contains("hidden")) {
+      document.getElementById("reconnBtn").classList.remove("hidden");
+      schedulePlayerAutoReconnect(3500);
+    }
   });
 }
 function setPad(bg, fg, icon, main, sub, pulse) {
@@ -3065,6 +4586,9 @@ function renderPlayerState(s) {
     lastFactShown = false;
   }
 
+  if (isNewQ && lastEliminated && !s.eliminated) {
+    stopCelebration();
+  }
   const ptsWon = s.awardedPts || s.ptStep || 10;
   const lockedByAge = !!(s.isAgeQ && s.ageLockActive && !s.ageEligible);
 
@@ -3087,6 +4611,11 @@ function renderPlayerState(s) {
       setPad("var(--pur)", "#fff", "👏", `${s.winnerName} GOT IT!`, `+${ptsWon} pts${s.wasDouble ? " (2× Bonus!)" : ""} • Next Q coming up`);
     }
   } else if (s.eliminated) {
+    if (!lastEliminated) {
+      SFX.wrong();
+      vib([110, 50, 140]);
+      triggerWrongScold(null, (s.wrongStreak || 1) >= 2);
+    }
     setPad("var(--red)", "#fff", "❌", "INCORRECT (0 PTS)", s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question");
   } else if (s.activeId === myPid) {
     if (lastActiveId !== myPid) { s.isSteal ? SFX.steal() : SFX.win(); vib([80, 40, 120]); }
@@ -3108,6 +4637,7 @@ function renderPlayerState(s) {
   }
   lastActiveId = s.activeId;
   lastWinnerId = s.winnerId;
+  lastEliminated = !!s.eliminated;
 }
 document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
   e.preventDefault();
@@ -3120,9 +4650,13 @@ document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
   pConn.send({type: "buzz"}); SFX.buzz(); vib(40);
 });
 function leavePlayer() {
+  playerActive = false;
+  clearTimeout(joinTimer);
+  clearTimeout(playerReconnTimer);
+  clearInterval(playerPingInterval);
   if (pPeer) try { pPeer.destroy(); } catch (e) {}
   stopCelebration();
-  curPState = null; lastQUid = null; lastFactShown = false; lastActiveId = null; lastWinnerId = null;
+  curPState = null; lastQUid = null; lastFactShown = false; lastActiveId = null; lastWinnerId = null; lastEliminated = false;
   document.getElementById("pLiveCard").classList.add("hidden");
   document.getElementById("pJoinCard").classList.remove("hidden");
   renderJoinAgePills();

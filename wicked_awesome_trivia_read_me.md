@@ -8,7 +8,7 @@ Welcome to **The Wicked Awesome Trivia Game**! Because your game engine (`index.
 
 All 19 files must stay together in the same flat folder (no subfolders needed):
 
-* `index.html` — The main game engine, WebRTC buzzer system (up to 16 connections), 5-era Aesthetic Switcher (`50s`, `60s`, `70s`, `80s/90s`, `00+`), synth audio, live player rankings, HD Canvas 2D celebration graphics, and built-in Question Auditor.
+* `index.html` — The main game engine, WebRTC buzzer system (up to 16 connections), 5-era Aesthetic Switcher (`50s`, `60s`, `70s`, `80s/90s`, `00+`), synth audio, live player rankings, HD Canvas 2D celebration & wrong-answer scolding graphics, and automatic syntax-error detection for custom packs.
 * `trivia-ages-1.js` — Ages 5–10 (100 Qs) & Ages 11–19 (100 Qs)
 * `trivia-ages-2.js` — Ages 20–29 (100 Qs) & Ages 30–39 (100 Qs)
 * `trivia-ages-3.js` — Ages 40–49 (100 Qs) & Ages 50–64 (100 Qs)
