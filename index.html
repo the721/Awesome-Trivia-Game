@@ -191,9 +191,6 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
 @media(max-width:420px){.av-grid{grid-template-columns:repeat(4,1fr)}}
 .av-btn{border:2.5px solid var(--ink);border-radius:12px;background:var(--cream);padding:6px 0;font-size:20px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .08s}
 .av-btn.sel{background:var(--yel);transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
-.sfx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin:4px 0 14px}
-.sfx-btn{border:2.5px solid var(--ink);border-radius:12px;background:var(--cream);color:var(--ink);padding:7px 8px;font-family:'Fredoka',sans-serif;font-size:12px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);text-align:center}
-.sfx-btn.sel{background:var(--cyan);color:#141414;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
 .modal-bg{position:fixed;inset:0;z-index:145;background:rgba(10,14,24,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 #podiumModal{z-index:150}
 .modal-card{width:100%;max-width:660px;max-height:90dvh;overflow-y:auto;background:var(--card);color:var(--ink);animation:cardPop .22s ease-out}
@@ -204,9 +201,12 @@ h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
 .podium-3{background:linear-gradient(180deg,#FDBA74,#EA580C);color:#fff;min-height:108px}
 .award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px}
 .award-card{border:2.5px solid var(--ink);border-radius:14px;background:var(--cream);padding:9px 11px;box-shadow:3px 3px 0 var(--ink);font-size:12.5px;font-weight:800}
-html[data-era="00+"] .clock-wrap,html[data-era="00+"] .award-card,html[data-era="00+"] .av-btn,html[data-era="00+"] .sfx-btn{background:#04151E;color:#E2FFF0;border-color:rgba(0,240,255,.55)}
+.roast-card{border:2.5px solid var(--ink);border-left:6px solid var(--red);border-radius:14px;background:#FFF5F5;color:#141414;padding:9px 11px;box-shadow:3px 3px 0 var(--ink);font-size:12.5px;font-weight:800}
+.roast-quote{margin-top:8px;padding:9px 12px;border:2.5px dashed var(--red);border-radius:14px;background:var(--yel);color:#141414;font-weight:800;font-style:italic;font-size:13px;line-height:1.35}
+html[data-era="00+"] .clock-wrap,html[data-era="00+"] .award-card,html[data-era="00+"] .av-btn{background:#04151E;color:#E2FFF0;border-color:rgba(0,240,255,.55)}
+html[data-era="00+"] .roast-card{background:#1F0910;color:#FFE4E6;border-color:rgba(255,42,133,.6);border-left:6px solid #FF2A85}
+html[data-era="00+"] .roast-quote{background:#04151E;color:#FACC15;border-color:#FF2A85}
 html[data-era="00+"] .av-btn.sel{background:#FACC15;color:#031218}
-html[data-era="00+"] .sfx-btn.sel{background:#00FF66;color:#031218}
 html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
 /* === FULLSCREEN HD PLAYER CELEBRATION OVERLAY (Canvas 2D HiDPI Engine) === */
 #celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden}
@@ -493,9 +493,9 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
             <div style="display:flex;align-items:center;gap:6px">
               <select id="shotClockSel" class="inp" title="Shot Clock countdown after someone buzzes in" style="width:auto;padding:4px 8px;font-size:12px;background:var(--cream)" onchange="setShotClock(+this.value)">
                 <option value="0" selected>⏱️ Clock: Off</option>
+                <option value="5">⏱️ 5s Clock</option>
                 <option value="10">⏱️ 10s Clock</option>
                 <option value="15">⏱️ 15s Clock</option>
-                <option value="20">⏱️ 20s Clock</option>
               </select>
               <span id="armBadge" class="badge" style="background:var(--pur);color:#fff">🔒 LOCKED</span>
             </div>
@@ -564,8 +564,6 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
       <input id="pNameInp" class="inp" maxlength="16" placeholder="Zack Attack" style="margin:4px 0 12px">
       <label style="font-size:12px;font-weight:800">🎭 PICK YOUR AVATAR</label>
       <div id="pAvatarGrid" class="av-grid"></div>
-      <label style="font-size:12px;font-weight:800">🔊 PICK YOUR BUZZER SOUND (TAP TO PREVIEW)</label>
-      <div id="pSfxGrid" class="sfx-grid"></div>
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px;margin-bottom:6px">
         <label style="font-size:12px;font-weight:800">🎂 SELECT YOUR AGE RANGE(S)</label>
         <span style="font-size:11.5px;font-weight:800;color:var(--fact-accent)">Teams: tap all ages playing!</span>
@@ -671,6 +669,9 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
     <div id="podiumStage" class="podium-stage"></div>
     <h3 style="font-size:17px;margin-top:8px">🏅 Match Superlatives</h3>
     <div id="podiumAwards" class="award-grid"></div>
+    <h3 style="font-size:17px;margin-top:14px">😤 Grumpy Ref's Walk of Shame</h3>
+    <div id="podiumRoastBanner" class="roast-quote hidden"></div>
+    <div id="podiumRoasts" class="award-grid"></div>
     <div id="podiumHostBtns" style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
       <button class="btn" style="background:var(--btn-go-bg);color:var(--btn-go-fg)" onclick="startNewMatchFromPodium()">🔄 New Match (Reset Scores)</button>
       <button class="btn" onclick="closePodium()">✕ Close</button>
@@ -922,42 +923,10 @@ function tone(f, t, d, delay = 0, v = 0.18) {
   } catch (e) {}
 }
 const PLAYER_AVATARS = ["😎","🦊","🐸","🦁","🐙","🤖","👽","🦄","🐼","🐯","🦖","🐝","🐲","🤠","👻","🧠"];
-const BUZZER_SOUNDS = [
-  {id:"classic", label:"🔔 Classic"},
-  {id:"laser",   label:"🔫 Laser"},
-  {id:"airhorn", label:"📯 Airhorn"},
-  {id:"duck",    label:"🦆 Quack"},
-  {id:"gong",    label:"🥁 Gong"},
-  {id:"bell",    label:"🥊 Boxing Bell"},
-  {id:"warp",    label:"🛸 Warp"},
-  {id:"boing",   label:"🌀 Boing"}
-];
 const SFX = {
   unlock:  () => { tone(523, "triangle", .09); tone(784, "triangle", .14, .07); },
   ageWarn: () => { tone(659, "square", .09); tone(523, "square", .09, .09); tone(880, "triangle", .22, .18); },
   buzz:    () => { tone(587, "sawtooth", .08); tone(880, "square", .18, .06); },
-  playBuzz: kind => {
-    if (kind === "laser") {
-      tone(1320, "sawtooth", .08, 0, .14); tone(660, "sawtooth", .10, .06, .14); tone(280, "triangle", .14, .12, .14);
-    } else if (kind === "airhorn") {
-      [0, .13].forEach(d => {
-        const len = d ? .24 : .09;
-        tone(466, "sawtooth", len, d, .13); tone(587, "sawtooth", len, d, .12); tone(700, "square", len, d, .09);
-      });
-    } else if (kind === "duck") {
-      [0, .14].forEach(d => { tone(390, "sawtooth", .07, d, .15); tone(285, "square", .09, d + .03, .13); });
-    } else if (kind === "gong") {
-      tone(130, "triangle", .55, 0, .24); tone(196, "sine", .50, .02, .18); tone(262, "triangle", .42, .04, .12);
-    } else if (kind === "bell") {
-      [0, .09].forEach(d => { tone(1180, "triangle", .28, d, .18); tone(2360, "sine", .22, d, .10); });
-    } else if (kind === "warp") {
-      [260, 390, 585, 880, 1240].forEach((f, i) => tone(f, "sine", .08, i * .045, .14));
-    } else if (kind === "boing") {
-      [220, 340, 290, 480, 620].forEach((f, i) => tone(f, "triangle", .07, i * .04, .15));
-    } else {
-      SFX.buzz();
-    }
-  },
   win:     () => [523, 659, 784, 1046].forEach((f, i) => tone(f, "triangle", .16, i * .07)),
   fire:    () => [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, "triangle", .14, i * .055, .16)),
   steal:   () => { tone(440, "square", .08); tone(660, "square", .08, .08); tone(990, "triangle", .2, .16); },
@@ -1494,19 +1463,20 @@ function onHostData(conn, msg) {
       ? msg.ages.map(String).filter(id => AGE_LABEL_MAP.has(id))
       : (prev && Array.isArray(prev.ages) ? prev.ages : []);
     const validAvatar = PLAYER_AVATARS.includes(msg.avatar) ? msg.avatar : (prev && prev.avatar ? prev.avatar : "😎");
-    const validSfx = BUZZER_SOUNDS.some(s => s.id === msg.buzzSfx) ? msg.buzzSfx : (prev && prev.buzzSfx ? prev.buzzSfx : "classic");
     players.set(pid, {
       id: pid,
       name: String(msg.name || "Player").trim().slice(0, 16) || "Player",
       avatar: validAvatar,
-      buzzSfx: validSfx,
       ages: validAges,
       score: prev ? prev.score : 0,
       wrongStreak: prev ? (prev.wrongStreak || 0) : 0,
+      maxWrongStreak: prev ? (prev.maxWrongStreak || 0) : 0,
       correctStreak: prev ? (prev.correctStreak || 0) : 0,
       bestStreak: prev ? (prev.bestStreak || 0) : 0,
       correctCount: prev ? (prev.correctCount || 0) : 0,
       wrongCount: prev ? (prev.wrongCount || 0) : 0,
+      buzzCount: prev ? (prev.buzzCount || 0) : 0,
+      falseStarts: prev ? (prev.falseStarts || 0) : 0,
       steals: prev ? (prev.steals || 0) : 0,
       buzzTimes: prev && Array.isArray(prev.buzzTimes) ? prev.buzzTimes : [],
       online: true
@@ -1518,19 +1488,23 @@ function onHostData(conn, msg) {
     const pid = conn._pid;
     const p = players.get(pid);
     if (!isPlayerEligibleToBuzz(p) || buzzOrder.some(b => b.id === pid)) return;
+    p.buzzCount = (p.buzzCount || 0) + 1;
     const now = performance.now();
     if (armedAtMs > 0) p.buzzTimes.push(Math.max(40, Math.round(now - armedAtMs)));
     if (!buzzOrder.length) {
       firstTs = now; buzzOrder.push({id: pid, delta: 0}); activeIdx = 0;
-      SFX.playBuzz(p.buzzSfx);
+      SFX.buzz();
       startShotClock();
     } else {
       buzzOrder.push({id: pid, delta: (now - firstTs) / 1000});
     }
     renderReferee(); broadcastState();
+  } else if (msg.type === "falseStart" && conn._pid && players.has(conn._pid)) {
+    const p = players.get(conn._pid);
+    if (p) p.falseStarts = (p.falseStarts || 0) + 1;
   } else if (msg.type === "pickPool" && conn._pid && conn._pid === pickingPlayerId) {
     const poolId = String(msg.poolId || "");
-    const poolMeta = POOLS.find(x => x.id === poolId && x.group !== "ages" && DB[x.id] && DB[x.id].length > 0);
+    const poolMeta = POOLS.find(x => x.id === poolId && x.group !== "ages" && selPools.has(x.id) && DB[x.id] && DB[x.id].length > 0);
     if (!poolMeta) return;
     const pickerName = players.get(pickingPlayerId)?.name || "Winner";
     pickingPlayerId = null;
@@ -1539,7 +1513,7 @@ function onHostData(conn, msg) {
   }
 }
 function getPickableCategories() {
-  return POOLS.filter(p => p.group !== "ages" && DB[p.id] && DB[p.id].length > 0).map(p => {
+  return POOLS.filter(p => p.group !== "ages" && selPools.has(p.id) && DB[p.id] && DB[p.id].length > 0).map(p => {
     const c = getPoolColors(p);
     return { id: p.id, group: p.group, label: p.label, bg: c.bg, fg: c.fg };
   });
@@ -1784,11 +1758,76 @@ function buildPodiumData(isAutoWin) {
       detail: (stealLeader && stealLeader.steals > 0) ? `${stealLeader.steals} clutch steal${stealLeader.steals === 1 ? "" : "s"}` : "Snatch points after someone misses!"
     });
   }
+  const roasts = [];
+  let roastBanner = "";
+  if (allP.length) {
+    const pName = p => `${p.avatar || "😎"} ${p.name}`;
+    const refTarget = [...allP].sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0) || (b.maxWrongStreak || 0) - (a.maxWrongStreak || 0))[0];
+    if (refTarget && refTarget.wrongCount > 0) {
+      const stkTxt = (refTarget.maxWrongStreak || 0) >= 2 ? ` (${refTarget.maxWrongStreak} in a row!)` : "";
+      roasts.push({
+        icon: "🎯", title: "Ref's Favorite Target",
+        winner: pName(refTarget),
+        detail: `Got scolded ${refTarget.wrongCount} time${refTarget.wrongCount === 1 ? "" : "s"}${stkTxt}. My whistle needs an ice pack.`
+      });
+    } else {
+      roasts.push({
+        icon: "🕵️", title: "Too Quiet for Comfort",
+        winner: board[0] ? `${board[0].avatar || "😎"} ${board[0].name}` : "Everyone",
+        detail: "Zero wrong answers all match?! Suspicious... I'm checking under your chairs."
+      });
+    }
+
+    const quietP = [...allP].sort((a, b) => (a.buzzCount || 0) - (b.buzzCount || 0) || a.score - b.score)[0];
+    roasts.push({
+      icon: "🛋️", title: "Professional Spectator",
+      winner: pName(quietP),
+      detail: (quietP.buzzCount || 0) === 0
+        ? "0 buzzes all match. Did you know the giant button on your phone works?"
+        : `Only buzzed ${quietP.buzzCount} time${quietP.buzzCount === 1 ? "" : "s"} — saving thumb energy for next year?`
+    });
+
+    const mashLeader = [...allP].sort((a, b) => (b.falseStarts || 0) - (a.falseStarts || 0))[0];
+    if (mashLeader && (mashLeader.falseStarts || 0) > 0) {
+      roasts.push({
+        icon: "🚩", title: "Buzzer-Mashing Menace",
+        winner: pName(mashLeader),
+        detail: `Flagged ${mashLeader.falseStarts} time${mashLeader.falseStarts === 1 ? "" : "s"} for pounding the locked buzzer. Patience, rookie!`
+      });
+    } else {
+      let slowP = null, slowAvg = -1;
+      for (const p of allP) {
+        if (p.buzzTimes && p.buzzTimes.length) {
+          const avg = p.buzzTimes.reduce((a, b) => a + b, 0) / p.buzzTimes.length;
+          if (avg > slowAvg) { slowAvg = avg; slowP = p; }
+        }
+      }
+      roasts.push({
+        icon: "🐢", title: "Fashionably Late",
+        winner: slowP ? pName(slowP) : "Everybody",
+        detail: slowP ? `Avg ${(slowAvg / 1000).toFixed(2)}s reaction — answering by carrier pigeon?` : "Too slow to even record a buzz time yet!"
+      });
+    }
+
+    const totalWrong = allP.reduce((acc, x) => acc + (x.wrongCount || 0), 0);
+    const totalCorrect = allP.reduce((acc, x) => acc + (x.correctCount || 0), 0);
+    if (totalWrong > totalCorrect && totalWrong > 0) {
+      roastBanner = `🧓 Grumpy Ref says: "${totalWrong} wrong answers vs ${totalCorrect} right?! I threw out my shoulder throwing shoes at you lot!"`;
+    } else if (mashLeader && (mashLeader.falseStarts || 0) > 0) {
+      roastBanner = `🧓 Grumpy Ref says: "Someone stop ${mashLeader.name} from tapping the locked buzzer before I get the duct tape again!"`;
+    } else if (top3[0] && top3[0].score > 0) {
+      roastBanner = `🧓 Grumpy Ref says: "Alright, alright — ${top3[0].name} stole the show. Don't expect me to smile about it."`;
+    } else {
+      roastBanner = `🧓 Grumpy Ref says: "Waiting for somebody—anybody—to actually score a point over here!"`;
+    }
+  }
   return {
     title: isAutoWin && top3[0] ? `🏆 ${top3[0].avatar} ${top3[0].name} Hits ${targetScore} Pts!` : "🏆 Final Olympic Podium!",
     sub: isAutoWin ? `TARGET ${targetScore} REACHED` : "STANDINGS & SUPERLATIVES",
     top3,
-    awards
+    awards,
+    roastBanner,
+    roasts
   };
 }
 function renderPodiumModal(data, isHost) {
@@ -1819,6 +1858,18 @@ function renderPodiumModal(data, isHost) {
   document.getElementById("podiumAwards").innerHTML = aw.length
     ? aw.map(a => `<div class="award-card"><div style="font-size:13px">${a.icon} ${esc(a.title)}</div><div class="arc" style="font-size:15px;margin:3px 0">${esc(a.winner)}</div><div style="font-size:11.5px;opacity:.8">${esc(a.detail)}</div></div>`).join("")
     : `<div class="award-card">Connect players and play a few rounds to unlock match superlatives!</div>`;
+  const rb = document.getElementById("podiumRoastBanner");
+  if (rb) {
+    if (data.roastBanner) { rb.textContent = data.roastBanner; rb.classList.remove("hidden"); }
+    else { rb.classList.add("hidden"); }
+  }
+  const rs = data.roasts || [];
+  const rl = document.getElementById("podiumRoasts");
+  if (rl) {
+    rl.innerHTML = rs.length
+      ? rs.map(r => `<div class="roast-card"><div style="font-size:13px">${r.icon} ${esc(r.title)}</div><div class="arc" style="font-size:15px;margin:3px 0">${esc(r.winner)}</div><div style="font-size:11.5px;opacity:.88">${esc(r.detail)}</div></div>`).join("")
+      : `<div class="roast-card">Get some players in here so the Grumpy Ref has someone to roast!</div>`;
+  }
   const hb = document.getElementById("podiumHostBtns");
   if (hb) hb.classList.toggle("hidden", !isHost);
   mod.classList.remove("hidden");
@@ -2004,6 +2055,7 @@ function judge(correct) {
     eliminated.add(cur.id);
     if (p) {
       p.wrongStreak = (p.wrongStreak || 0) + 1;
+      p.maxWrongStreak = Math.max(p.maxWrongStreak || 0, p.wrongStreak);
       p.wrongCount = (p.wrongCount || 0) + 1;
       p.correctStreak = 0;
     }
@@ -2154,8 +2206,8 @@ function removeOfflinePlayer(id) {
 }
 function resetScores() {
   for (const p of players.values()) {
-    p.score = 0; p.wrongStreak = 0; p.correctStreak = 0; p.bestStreak = 0;
-    p.correctCount = 0; p.wrongCount = 0; p.steals = 0; p.buzzTimes = [];
+    p.score = 0; p.wrongStreak = 0; p.maxWrongStreak = 0; p.correctStreak = 0; p.bestStreak = 0;
+    p.correctCount = 0; p.wrongCount = 0; p.buzzCount = 0; p.falseStarts = 0; p.steals = 0; p.buzzTimes = [];
   }
   pickingPlayerId = null; activePodiumData = null;
   renderScores(); broadcastState(); toast("All scores & stats reset to 0!");
@@ -2229,49 +2281,27 @@ renderJoinAgePills();
 
 let myAvatar = sessionStorage.getItem("watg_avatar") || PLAYER_AVATARS[0];
 if (!PLAYER_AVATARS.includes(myAvatar)) myAvatar = PLAYER_AVATARS[0];
-let myBuzzSfx = sessionStorage.getItem("watg_buzzsfx") || "classic";
-if (!BUZZER_SOUNDS.some(s => s.id === myBuzzSfx)) myBuzzSfx = "classic";
 
 function pickAvatar(av) {
   if (!PLAYER_AVATARS.includes(av)) return;
   myAvatar = av;
   sessionStorage.setItem("watg_avatar", av);
-  renderJoinAvatarAndSfx();
+  renderJoinAvatars();
 }
-function pickBuzzSfx(id) {
-  if (!BUZZER_SOUNDS.some(s => s.id === id)) return;
-  myBuzzSfx = id;
-  sessionStorage.setItem("watg_buzzsfx", id);
-  SFX.playBuzz(id);
-  renderJoinAvatarAndSfx();
-}
-function renderJoinAvatarAndSfx() {
+function renderJoinAvatars() {
   const ag = document.getElementById("pAvatarGrid");
-  if (ag) {
-    ag.innerHTML = "";
-    for (const av of PLAYER_AVATARS) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "av-btn" + (av === myAvatar ? " sel" : "");
-      b.textContent = av;
-      b.onclick = () => pickAvatar(av);
-      ag.appendChild(b);
-    }
-  }
-  const sg = document.getElementById("pSfxGrid");
-  if (sg) {
-    sg.innerHTML = "";
-    for (const s of BUZZER_SOUNDS) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "sfx-btn" + (s.id === myBuzzSfx ? " sel" : "");
-      b.textContent = s.label;
-      b.onclick = () => pickBuzzSfx(s.id);
-      sg.appendChild(b);
-    }
+  if (!ag) return;
+  ag.innerHTML = "";
+  for (const av of PLAYER_AVATARS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "av-btn" + (av === myAvatar ? " sel" : "");
+    b.textContent = av;
+    b.onclick = () => pickAvatar(av);
+    ag.appendChild(b);
   }
 }
-renderJoinAvatarAndSfx();
+renderJoinAvatars();
 
 /* === 9 STANDARD CELEBRATIONS + EXCLUSIVE 2× AGE-GROUP 1960s ROCKET DOG === */
 let celebDeck = [];
@@ -3751,7 +3781,8 @@ const DOUBLE_WRONG_ACTIONS = [
   "anvil_drop",
   "fire_extinguisher",
   "leaf_blower",
-  "grandpa_nap"
+  "grandpa_nap",
+  "tech_difficulties"
 ];
 const _memDecks = {};
 function drawFromPersistentDeck(storageKey, masterList, lastKey) {
@@ -3794,11 +3825,13 @@ function playWrongScold(ov, mode) {
   const ctx = cvs.getContext("2d");
 
   const actMode = mode || "quip";
+  const refEra = document.documentElement.getAttribute("data-era") || "80s90s";
   const BIG_UI_MODES = new Set([
     "mallet_smash", "steal_buzzer", "trash_can", "trash_everything",
     "hook_cane", "duct_tape", "chain_padlock", "paper_shredder", "police_tape",
     "rubber_stamp", "score_eraser", "vacuum_suck", "boxing_glove", "bullhorn_scold",
-    "dunce_hat", "stop_sign", "buzzer_jail", "anvil_drop", "fire_extinguisher", "leaf_blower"
+    "dunce_hat", "stop_sign", "buzzer_jail", "anvil_drop", "fire_extinguisher", "leaf_blower",
+    "tech_difficulties", "false_start"
   ]);
   const isBigBuzzerMode = BIG_UI_MODES.has(actMode);
   const pBuzzEl = document.getElementById("pBuzzer");
@@ -3862,7 +3895,8 @@ function playWrongScold(ov, mode) {
     paper_shredder: 4.85, police_tape: 4.80, rubber_stamp: 4.75, score_eraser: 4.75,
     vacuum_suck: 4.85, boxing_glove: 4.75, bullhorn_scold: 4.65, dunce_hat: 4.65,
     stop_sign: 4.70, buzzer_jail: 4.85, eye_chart: 4.75, anvil_drop: 4.85,
-    fire_extinguisher: 4.80, leaf_blower: 4.80, grandpa_nap: 4.95
+    fire_extinguisher: 4.80, leaf_blower: 4.80, grandpa_nap: 4.95,
+    tech_difficulties: 4.95, false_start: 3.95, reluctant_trophy: 4.80
   };
   const durMax = durMap[actMode] || 4.35;
   const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
@@ -4048,6 +4082,17 @@ function playWrongScold(ov, mode) {
   } else if (actMode === "grandpa_nap") {
     [1350, 2150].forEach(ms => cue(ms, () => { sweepTone("triangle", 190, 125, 0.42, 0.08); sweepTone("sine", 130, 210, 0.25, 0.06); }));
     cue(3050, () => { tone(520, "square", 0.07, 0, 0.10); sweepTone("sine", 380, 680, 0.14, 0.09); });
+  } else if (actMode === "tech_difficulties") {
+    cue(950, () => tone(1000, "sine", 0.45, 0, 0.08));
+    [1850, 2550].forEach(ms => cue(ms, () => { tone(95, "sawtooth", 0.12, 0, 0.18); tone(62, "triangle", 0.18, 0.01, 0.19); }));
+    cue(2850, () => tone(784, "triangle", 0.14, 0, 0.10));
+  } else if (actMode === "false_start") {
+    cue(520, () => { tone(1620, "sine", 0.14, 0, 0.11); tone(1540, "sine", 0.18, 0.16, 0.11); });
+    cue(920, () => { tone(110, "sawtooth", 0.12, 0, 0.14); tone(1660, "sine", 0.26, 0.05, 0.10); });
+  } else if (actMode === "reluctant_trophy") {
+    [1150, 1520, 1890].forEach(ms => cue(ms, () => tone(310, "square", 0.04, 0, 0.06)));
+    cue(2350, () => sweepTone("triangle", 220, 145, 0.35, 0.08));
+    cue(2850, () => { tone(587, "triangle", 0.10, 0, 0.09); tone(880, "triangle", 0.18, 0.09, 0.09); });
   }
 
   const dust = [];
@@ -4189,6 +4234,18 @@ function playWrongScold(ov, mode) {
     ctx.save();
     ctx.rotate(capAngle);
     ctx.scale(1 + (1 - capSquish) * 0.45, capSquish);
+    if (refEra === "50s") {
+      // Classic 1950s Diner soda-jerk pleated paper cap with red trim!
+      ctx.fillStyle = "#FFFDF7"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-22, -9); ctx.lineTo(-17, -29); ctx.lineTo(17, -29); ctx.lineTo(22, -9);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FF1744"; ctx.fillRect(-20.5, -16, 41, 4.5);
+      ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, -29); ctx.lineTo(0, -17); ctx.stroke();
+      ctx.restore();
+      return;
+    }
     const cg = ctx.createLinearGradient(-23, -32, 23, -6);
     cg.addColorStop(0, "#475569");
     cg.addColorStop(0.42, "#1E293B");
@@ -4198,7 +4255,7 @@ function playWrongScold(ov, mode) {
     ctx.fill(); ctx.stroke();
 
     // Crisp white center piping + stitched 6-panel seams + embroidered vent eyelets
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = refEra === "00+" ? "#00F0FF" : "#FFFFFF";
     ctx.fillRect(-3.6, -32, 7.2, 21.5);
     ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(-11.5, -29); ctx.quadraticCurveTo(-15, -18, -14.5, -9); ctx.stroke();
@@ -4207,7 +4264,7 @@ function playWrongScold(ov, mode) {
     [-9.5, 9.5].forEach(vx => { ctx.beginPath(); ctx.arc(vx, -22, 1.3, 0, Math.PI * 2); ctx.fill(); });
 
     // Top button with highlight
-    ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
+    ctx.fillStyle = refEra === "00+" ? "#00FF66" : "#FFFFFF"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.arc(0, -33, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     // Underside visor shadow + 3D brim + stitched arc
@@ -4216,7 +4273,7 @@ function playWrongScold(ov, mode) {
     const bg = ctx.createLinearGradient(0, -14, 0, -4);
     bg.addColorStop(0, "#334155");
     bg.addColorStop(1, "#090D16");
-    ctx.fillStyle = bg; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.8;
+    ctx.fillStyle = bg; ctx.strokeStyle = refEra === "00+" ? "#00F0FF" : "#141414"; ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.ellipse(8.5 * facingSign, -9, 19, 5.8, 0.1 * facingSign, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
@@ -4693,6 +4750,20 @@ function playWrongScold(ov, mode) {
       ctx.fillStyle = "rgba(255,255,255,0.72)";
       ctx.beginPath(); ctx.arc(-1.6, -26.2, 1.3, 0, Math.PI * 2); ctx.fill();
     }
+    if (refEra === "50s") {
+      // 1950s Red Polka-Dot Diner Bowtie
+      ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(-10, -45); ctx.lineTo(-10, -35); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(10, -45); ctx.lineTo(10, -35); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -40, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFF"; ctx.beginPath(); ctx.arc(-6, -40, 1.1, 0, Math.PI * 2); ctx.arc(6, -40, 1.1, 0, Math.PI * 2); ctx.fill();
+    } else if (refEra === "70s") {
+      // 1970s Gold Disco Chain & Medallion
+      ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-10, -44); ctx.quadraticCurveTo(0, -29, 10, -44); ctx.stroke();
+      ctx.fillStyle = "#FFD600"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, -32, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
 
     // Left arm
     ctx.save();
@@ -4886,27 +4957,62 @@ function playWrongScold(ov, mode) {
     ctx.moveTo(1.4 + ex * 0.3, -9.5); ctx.lineTo(1.8 + ex * 0.3, -4.5);
     ctx.stroke();
 
-    // Brass/Gold Wire-Rimmed Half-Moon Reading Glasses (temple arms + bridge + specular lens gleam)
+    // Half-Moon Reading Glasses (50s/80s90s), Hippie Shades (60s), Aviators (70s), Cyber Visor (00+) & Headband
     const glShift = ex * 0.35;
-    ctx.strokeStyle = "#92400E"; ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-14.5 + glShift, -0.4); ctx.lineTo(-22, -2.5);
-    ctx.moveTo(14.5 + glShift, -0.4); ctx.lineTo(22, -2.5);
-    ctx.stroke();
-    [-7.6 + glShift, 7.6 + glShift].forEach(gx => {
-      ctx.fillStyle = "rgba(224,242,254,0.32)";
-      ctx.strokeStyle = "#B45309"; ctx.lineWidth = 2.0;
+    if (refEra === "60s") {
+      // 1960s Flower-Child Tie-Dye Peace Headband
+      const hb = ctx.createLinearGradient(-22, -13, 22, -13);
+      hb.addColorStop(0, "#FF6D00"); hb.addColorStop(0.35, "#FFD600"); hb.addColorStop(0.7, "#00F59B"); hb.addColorStop(1, "#EC4899");
+      ctx.fillStyle = hb; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
+      rRectPath(ctx, -22, -15.5, 44, 5.5, 2.5); ctx.fill(); ctx.stroke();
+    } else if (refEra === "80s90s") {
+      // 1980s/90s Neon Magenta-Cyan Terrycloth Sweatband
+      const sb = ctx.createLinearGradient(-22, -15, 22, -10);
+      sb.addColorStop(0, "#FF2A85"); sb.addColorStop(0.5, "#FFD600"); sb.addColorStop(1, "#00E5FF");
+      ctx.fillStyle = sb; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
+      rRectPath(ctx, -22, -15.5, 44, 5.5, 2.5); ctx.fill(); ctx.stroke();
+    }
+    if (refEra === "00+") {
+      // 2000s+ Cyberpunk Glowing Cyan/Neon-Green Visor
+      const vg = ctx.createLinearGradient(-16 + glShift, -5, 16 + glShift, 5);
+      vg.addColorStop(0, "rgba(0,240,255,0.85)"); vg.addColorStop(1, "rgba(0,255,102,0.85)");
+      ctx.fillStyle = vg; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.1;
+      rRectPath(ctx, -16 + glShift, -5.5, 32, 9.5, 3.5); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(-12 + glShift, -2.5); ctx.lineTo(8 + glShift, -2.5); ctx.stroke();
+    } else if (refEra === "70s") {
+      // 1970s Amber Disco Aviator Shades
+      [-7.6 + glShift, 7.6 + glShift].forEach(gx => {
+        ctx.fillStyle = "rgba(245,158,11,0.52)"; ctx.strokeStyle = "#B45309"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.ellipse(gx, 0.2, 7.2, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.strokeStyle = "#B45309"; ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.moveTo(-2.5 + glShift, -4); ctx.lineTo(2.5 + glShift, -4); ctx.moveTo(-1.2 + glShift, -1); ctx.lineTo(1.2 + glShift, -1); ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#92400E"; ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(gx - 6.9, -0.4);
-      ctx.lineTo(gx + 6.9, -0.4);
-      ctx.arc(gx, -0.4, 6.9, 0, Math.PI, false);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.moveTo(gx - 3.6, 1.5); ctx.lineTo(gx - 0.8, 4.4); ctx.stroke();
-    });
-    ctx.strokeStyle = "#B45309"; ctx.lineWidth = 1.9;
-    ctx.beginPath(); ctx.moveTo(-1.1 + glShift, -0.1); ctx.quadraticCurveTo(glShift, -2.4, 1.1 + glShift, -0.1); ctx.stroke();
+      ctx.moveTo(-14.5 + glShift, -0.4); ctx.lineTo(-22, -2.5);
+      ctx.moveTo(14.5 + glShift, -0.4); ctx.lineTo(22, -2.5);
+      ctx.stroke();
+      [-7.6 + glShift, 7.6 + glShift].forEach(gx => {
+        ctx.fillStyle = refEra === "60s" ? "rgba(244,114,182,0.44)" : "rgba(224,242,254,0.32)";
+        ctx.strokeStyle = "#B45309"; ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        if (refEra === "60s") {
+          ctx.arc(gx, -0.4, 6.8, 0, Math.PI * 2);
+        } else {
+          ctx.moveTo(gx - 6.9, -0.4);
+          ctx.lineTo(gx + 6.9, -0.4);
+          ctx.arc(gx, -0.4, 6.9, 0, Math.PI, false);
+          ctx.closePath();
+        }
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(gx - 3.6, 1.5); ctx.lineTo(gx - 0.8, 4.4); ctx.stroke();
+      });
+      ctx.strokeStyle = "#B45309"; ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.moveTo(-1.1 + glShift, -0.1); ctx.quadraticCurveTo(glShift, -2.4, 1.1 + glShift, -0.1); ctx.stroke();
+    }
 
     // Thick Wild Bushy White/Silver-Gray Furrowed Eyebrows
     const browDip = (wagT > 0 || silentMode || redness > 0.2) ? 5.4 : 3.6;
@@ -5260,6 +5366,7 @@ function playWrongScold(ov, mode) {
       malletScale: 0.92, carryDomBuzzer: isBigBuzzerMode
     };
     let bubbleT = 0;
+    let scoldQuote = "";
     let drawBeforeRef = null;
     let drawAfterRef = null;
 
@@ -6843,6 +6950,102 @@ function playWrongScold(ov, mode) {
           opts.bodyBounceY = t < 3.28 ? -Math.sin((t - 3.05) / 0.23 * Math.PI) * 18 : 0;
           drawAfterRef = () => drawComicTag(midX, groundY - 125 * s, "HUH?! STILL WRONG!!", "#FF1744");
         } else walkAway(midX, 3.95, 1.00);
+      } else if (actMode === "tech_difficulties") {
+        // Old CRT TV SMPTE color-bar test pattern + ref whacks it twice to reboot player's brain!
+        if (t < 0.85) walkTo(standNext, 0.85);
+        else if (t < 4.00) {
+          const whack1 = t >= 1.80 && t < 2.02 ? Math.sin((t - 1.80) / 0.22 * Math.PI) : 0;
+          const whack2 = t >= 2.50 && t < 2.72 ? Math.sin((t - 2.50) / 0.22 * Math.PI) : 0;
+          const whack = Math.max(whack1, whack2);
+          opts.charX = standNext; opts.facingSign = side * 0.42; opts.redness = 0.55;
+          opts.leftArm = "hip";
+          opts.rightArm = (whack > 0.1) ? "slam_lid" : "wide";
+          opts.armParam = whack;
+          if (hasDomBuzzer) applyDomBuzzerTransform({ tx: whack * side * 10, opacity: t >= 0.90 && t < 3.55 ? 0.28 : 1 });
+          drawAfterRef = () => {
+            const fade = t > 3.60 ? clamp01(1 - (t - 3.60) / 0.40) : 1;
+            const crtW = Math.min(270 * s, W * 0.72), crtH = 152 * s;
+            const cx = targetRect.cx + whack * side * 12, cy = Math.max(92 * s, targetRect.cy - 20 * s);
+            ctx.save(); ctx.globalAlpha = fade; ctx.translate(cx, cy);
+            // Retro woodgrain TV cabinet + rabbit-ear antennas
+            ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2 * s;
+            ctx.beginPath(); ctx.moveTo(-18 * s, -crtH / 2); ctx.lineTo(-42 * s, -crtH / 2 - 28 * s);
+            ctx.moveTo(18 * s, -crtH / 2); ctx.lineTo(42 * s, -crtH / 2 - 28 * s); ctx.stroke();
+            ctx.fillStyle = "#78350F";
+            rRectPath(ctx, -crtW / 2 - 12, -crtH / 2 - 8, crtW + 24, crtH + 16, 14); ctx.fill(); ctx.stroke();
+            // SMPTE 7 color bars inside CRT screen
+            const scrW = crtW - 14, scrH = crtH - 14, barW = scrW / 7;
+            const bars = ["#F8FAFC", "#FACC15", "#00E5FF", "#00E676", "#FF2A85", "#EF4444", "#2563EB"];
+            ctx.save();
+            rRectPath(ctx, -scrW / 2, -scrH / 2, scrW, scrH, 8); ctx.clip();
+            bars.forEach((col, bi) => {
+              ctx.fillStyle = col;
+              ctx.fillRect(-scrW / 2 + bi * barW, -scrH / 2, barW + 1, scrH);
+            });
+            // Static snow flicker on whacks
+            if (whack1 > 0 || whack2 > 0 || t < 1.85) {
+              ctx.fillStyle = "rgba(20,20,20,0.28)";
+              for (let k = 0; k < 12; k++) {
+                ctx.fillRect(-scrW / 2 + ((k * 43 + t * 210) % scrW), -scrH / 2 + ((k * 29 + t * 140) % scrH), 28, 3);
+              }
+            }
+            ctx.fillStyle = "rgba(15,23,42,0.88)";
+            rRectPath(ctx, -scrW * 0.45, -24 * s, scrW * 0.90, 48 * s, 8); ctx.fill();
+            ctx.fillStyle = "#FACC15"; ctx.font = `900 ${Math.round(13 * s)}px 'Fredoka',sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("📺 PLEASE STAND BY", 0, -8 * s);
+            ctx.fillStyle = "#FFFFFF"; ctx.font = `800 ${Math.round(11 * s)}px 'Nunito',sans-serif`;
+            ctx.fillText(t >= 2.75 ? "SIGNAL STILL QUESTIONABLE..." : "BRAIN REBOOTING...", 0, 10 * s);
+            ctx.restore();
+            ctx.strokeStyle = "#141414"; ctx.lineWidth = 3; rRectPath(ctx, -scrW / 2, -scrH / 2, scrW, scrH, 8); ctx.stroke();
+            ctx.restore();
+          };
+        } else {
+          if (hasDomBuzzer) applyDomBuzzerTransform({});
+          walkAway(standNext, 4.00, 0.95);
+        }
+      } else if (actMode === "false_start") {
+        const shake = t >= 0.55 && t < 2.95 ? Math.sin(t * 72) * 7 : 0;
+        if (hasDomBuzzer) applyDomBuzzerTransform({ tx: shake, rot: Math.sin(t * 48) * 3.5 });
+        if (t < 0.52) walkTo(standNext, 0.52);
+        else if (t < 3.05) {
+          opts.charX = standNext; opts.facingSign = side * 0.25; opts.redness = 0.85; opts.cheekPuff = 0.7;
+          opts.whistleInMouth = t < 1.85; opts.leftArm = "hip"; opts.rightArm = "wag"; opts.wagT = t - 0.52;
+          drawAfterRef = () => {
+            if (!hasDomBuzzer) drawBigRectBuzzer(targetRect.cx + shake, targetRect.bottom, targetRect.width, targetRect.height);
+            drawComicTag(targetRect.cx, targetRect.top - 30 * s, "🚩 FALSE START!", "#FF1744", 1.15);
+            drawComicTag(targetRect.cx, targetRect.top - 8 * s, "HANDS OFF! 2s PENALTY!", "#FFD600", 0.82);
+          };
+        } else {
+          if (hasDomBuzzer) applyDomBuzzerTransform({});
+          walkAway(standNext, 3.05, 0.90);
+        }
+      } else if (actMode === "reluctant_trophy") {
+        scoldQuote = "ALRIGHT, FINE... DON'T LET IT GO TO YOUR HEAD.";
+        if (t < 0.85) walkTo(midX, 0.85);
+        else if (t < 3.90) {
+          const dt = t - 0.85;
+          opts.charX = midX; opts.facingSign = 0.08; opts.slump = 0.28; opts.talkT = dt;
+          opts.leftArm = "hip"; opts.rightArm = dt < 1.25 ? "hoist_buzzer" : "crossed";
+          bubbleT = clamp01((dt - 0.40) / 0.24);
+          drawAfterRef = () => {
+            const tx = midX + 38 * s, ty = groundY - (dt < 1.0 ? 82 * s : 24 * s);
+            ctx.save(); ctx.translate(tx, ty); ctx.scale(s * 1.15, s * 1.15);
+            // Shining gold trophy cup reluctantly dropped at player's feet
+            ctx.fillStyle = "#92400E"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+            rRectPath(ctx, -14, -8, 28, 8, 2); ctx.fill(); ctx.stroke();
+            const tg = ctx.createLinearGradient(-14, -40, 14, -10);
+            tg.addColorStop(0, "#FEF08A"); tg.addColorStop(0.5, "#FFD600"); tg.addColorStop(1, "#CA8A04");
+            ctx.fillStyle = tg;
+            ctx.fillRect(-4, -16, 8, 9); ctx.strokeRect(-4, -16, 8, 9);
+            ctx.beginPath(); ctx.moveTo(-15, -38); ctx.lineTo(15, -38); ctx.quadraticCurveTo(13, -16, 0, -16); ctx.quadraticCurveTo(-13, -16, -15, -38); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(-15, -30, 5, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+            ctx.beginPath(); ctx.arc(15, -30, 5, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+            drawComicTag(0, -52, "🔥 5+ STREAK!", "#FFD600", 0.72);
+            ctx.restore();
+          };
+        } else walkAway(midX, 3.90, 0.90);
       }
     }
 
@@ -6871,8 +7074,8 @@ function playWrongScold(ov, mode) {
     if (drawBeforeRef) drawBeforeRef();
     drawRef(opts.charX, refGroundY, s, opts);
     if (drawAfterRef) drawAfterRef();
-    if (actMode === "quip") {
-      drawSpeechBubble(Math.max(125, Math.min(W - 125, opts.charX)), Math.max(82, refGroundY - 146 * s), s, bubbleT, quip, t);
+    if (actMode === "quip" || actMode === "reluctant_trophy") {
+      drawSpeechBubble(Math.max(125, Math.min(W - 125, opts.charX)), Math.max(82, refGroundY - 146 * s), s, bubbleT, scoldQuote || quip, t);
     }
     if (actMode === "mallet_smash" && t >= 2.06 && t < 2.68) {
       ctx.restore();
@@ -7015,7 +7218,7 @@ function joinRoom(isReconn) {
       document.getElementById("pLiveRoom").textContent = code;
       document.getElementById("pLiveName").textContent = `${myAvatar} ${name}`;
       document.getElementById("pLiveAges").textContent = "🎂 Ages: " + agesArr.map(id => AGE_LABEL_MAP.get(id) || id).join(" • ");
-      pConn.send({type: "join", pid: myPid, name, avatar: myAvatar, buzzSfx: myBuzzSfx, ages: agesArr});
+      pConn.send({type: "join", pid: myPid, name, avatar: myAvatar, ages: agesArr});
       clearInterval(playerPingInterval);
       playerPingInterval = setInterval(() => {
         if (pConn && pConn.open) try { pConn.send({type: "ping"}); } catch (e) {}
@@ -7158,6 +7361,11 @@ function renderCatPickModal(list, qUid) {
   }
   mod.classList.remove("hidden");
 }
+let lockedTapCount = 0, falseStartArmed = false, falseStartUntil = 0, falseStartTimer = 0, wasArmedBefore = false;
+function clearFalseStartPenalty() {
+  if (falseStartTimer) { clearInterval(falseStartTimer); falseStartTimer = 0; }
+  falseStartUntil = 0;
+}
 function triggerPop(el) {
   el.classList.remove("pop");
   void el.offsetWidth;
@@ -7289,6 +7497,26 @@ function renderPlayerState(s) {
     lastPodiumShown = false;
   }
 
+  if (s.armed && !wasArmedBefore) {
+    lockedTapCount = 0;
+    if (falseStartArmed) {
+      falseStartArmed = false;
+      clearFalseStartPenalty();
+      falseStartUntil = performance.now() + 2000;
+      falseStartTimer = setInterval(() => {
+        if (curPState && !curPState.winnerId && !curPState.activeId && curPState.armed && performance.now() < falseStartUntil) {
+          renderPlayerState(curPState);
+        } else {
+          clearFalseStartPenalty();
+          if (curPState) renderPlayerState(curPState);
+        }
+      }, 100);
+    }
+  } else if (!s.armed) {
+    clearFalseStartPenalty();
+  }
+  wasArmedBefore = !!s.armed;
+
   const ptsWon = s.awardedPts || s.ptStep || 10;
   const lockedByAge = !!(s.isAgeQ && s.ageLockActive && !s.ageEligible);
 
@@ -7298,7 +7526,8 @@ function renderPlayerState(s) {
         SFX.win();
         if (onFire) setTimeout(() => SFX.fire(), 240);
         vib([90, 45, 140]);
-        triggerCelebration(!!s.wasDouble);
+        if ((s.correctStreak || 0) >= 5 && !s.wasDouble) triggerWrongScold("reluctant_trophy");
+        else triggerCelebration(!!s.wasDouble);
       }
       setPad(
         "var(--mint)",
@@ -7315,7 +7544,8 @@ function renderPlayerState(s) {
     if (!lastEliminated) {
       SFX.wrong();
       vib([110, 50, 140]);
-      triggerWrongScold();
+      if ((s.wrongStreak || 0) >= 3 && s.wrongStreak % 3 === 0) triggerWrongScold("tech_difficulties");
+      else triggerWrongScold();
     }
     setPad("var(--red)", "#fff", "❌", "INCORRECT (0 PTS)", s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question");
   } else if (s.activeId === myPid) {
@@ -7330,11 +7560,16 @@ function renderPlayerState(s) {
     const sub = s.qRank > 1 ? `📋 Runner-Up Queue: #${s.qRank} (+${s.delta.toFixed(2)}s)` : (s.armed ? "Tap to claim a Runner-Up Queue spot!" : "Buzzers locked");
     setPad("var(--red)", "#fff", "🛑", `${s.activeName} BUZZED FIRST!`, sub);
   } else if (s.armed) {
-    const bonusMain = (s.isAgeQ && s.ageEligible) ? `TAP TO BUZZ! (2× PTS!)` : "TAP TO BUZZ!";
-    const bonusSub = (s.isAgeQ && s.ageEligible) ? `🎯 ${s.qCat} Double Points (+${(s.ptStep || 10) * 2} pts)!` : "First tap locks the floor!";
-    setPad("var(--yel)", "#141414", "⚡", bonusMain, bonusSub);
+    const penRem = falseStartUntil - performance.now();
+    if (penRem > 0) {
+      setPad("var(--orange)", "#fff", "🚩", "FALSE START PENALTY!", `Hold on ${(penRem / 1000).toFixed(1)}s before buzzing!`);
+    } else {
+      const bonusMain = (s.isAgeQ && s.ageEligible) ? `TAP TO BUZZ! (2× PTS!)` : "TAP TO BUZZ!";
+      const bonusSub = (s.isAgeQ && s.ageEligible) ? `🎯 ${s.qCat} Double Points (+${(s.ptStep || 10) * 2} pts)!` : "First tap locks the floor!";
+      setPad("var(--yel)", "#141414", "⚡", bonusMain, bonusSub);
+    }
   } else {
-    setPad("var(--pur)", "#fff", "🔒", "WAIT FOR HOST...", "Stand by for next question");
+    setPad("var(--pur)", "#fff", "🔒", "WAIT FOR HOST...", falseStartArmed ? "🚩 False Start flagged — 2s penalty next unlock!" : "Stand by for next question");
   }
   lastActiveId = s.activeId;
   lastWinnerId = s.winnerId;
@@ -7347,8 +7582,27 @@ document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
     SFX.locked();
     return toast(`🚫 Locked for ${curPState.qCat} right now!`);
   }
+  if (!curPState.armed && !curPState.winnerId && !curPState.eliminated && !curPState.activeId) {
+    lockedTapCount++;
+    SFX.locked();
+    vib(25);
+    if (lockedTapCount >= 4 && !falseStartArmed) {
+      falseStartArmed = true;
+      lockedTapCount = 0;
+      vib([100, 40, 120]);
+      try { pConn.send({type: "falseStart"}); } catch (err) {}
+      triggerWrongScold("false_start");
+      toast("🚩 FALSE START! 2s penalty when buzzers unlock!");
+    }
+    return;
+  }
+  if (performance.now() < falseStartUntil) {
+    SFX.locked();
+    vib(25);
+    return toast(`🚩 False start penalty! Wait ${((falseStartUntil - performance.now()) / 1000).toFixed(1)}s`);
+  }
   if (!curPState.armed || curPState.winnerId || curPState.eliminated || curPState.qRank > 0) return;
-  pConn.send({type: "buzz"}); SFX.playBuzz(myBuzzSfx); vib(40);
+  pConn.send({type: "buzz"}); SFX.buzz(); vib(40);
 });
 function leavePlayer() {
   playerActive = false;
@@ -7356,6 +7610,8 @@ function leavePlayer() {
   clearTimeout(playerReconnTimer);
   clearInterval(playerPingInterval);
   syncPlayerClock(0, 0);
+  clearFalseStartPenalty();
+  lockedTapCount = 0; falseStartArmed = false; wasArmedBefore = false;
   if (pPeer) try { pPeer.destroy(); } catch (e) {}
   stopCelebration();
   curPState = null; lastQUid = null; lastFactShown = false; lastActiveId = null; lastWinnerId = null; lastEliminated = false; pLastCatKey = ""; lastPodiumShown = false;
@@ -7368,7 +7624,7 @@ function leavePlayer() {
   document.getElementById("pBuzzer").classList.remove("on-fire");
   document.getElementById("pJoinCard").classList.remove("hidden");
   renderJoinAgePills();
-  renderJoinAvatarAndSfx();
+  renderJoinAvatars();
 }
 
 eraUiReady = true;
