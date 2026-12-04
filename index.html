@@ -3808,6 +3808,9 @@ function drawFromPersistentDeck(storageKey, masterList, lastKey) {
       [deck[deck.length - 1], deck[swapIdx]] = [deck[swapIdx], deck[deck.length - 1]];
     }
   }
+  if (deck.length > 1 && lastItem && deck[deck.length - 1] === lastItem) {
+    [deck[deck.length - 1], deck[0]] = [deck[0], deck[deck.length - 1]];
+  }
   const picked = deck.pop();
   try {
     localStorage.setItem(storageKey, JSON.stringify(deck));
@@ -7091,14 +7094,14 @@ function playWrongScold(ov, mode) {
   ov._raf = requestAnimationFrame(frame);
 }
 
-const ALL_WRONG_MODES = [...DOUBLE_WRONG_ACTIONS, "quip_0", "quip_1", "quip_2", "quip_3", "quip_4", "quip_5"];
+const ALL_WRONG_MODES = [...DOUBLE_WRONG_ACTIONS, "quip"];
 function triggerWrongScold(forcedMode) {
   const ov = document.getElementById("celebOverlay");
   if (!ov) return;
   stopCelebration(ov);
   let mode = forcedMode;
   if (!mode) {
-    const picked = drawFromPersistentDeck("watg_all_wrong_deck", ALL_WRONG_MODES, "watg_all_wrong_last");
+    const picked = drawFromPersistentDeck("watg_all_wrong_deck_v3", ALL_WRONG_MODES, "watg_all_wrong_last_v3");
     mode = picked.startsWith("quip") ? "quip" : picked;
   }
   playWrongScold(ov, mode);
@@ -7544,8 +7547,7 @@ function renderPlayerState(s) {
     if (!lastEliminated) {
       SFX.wrong();
       vib([110, 50, 140]);
-      if ((s.wrongStreak || 0) >= 3 && s.wrongStreak % 3 === 0) triggerWrongScold("tech_difficulties");
-      else triggerWrongScold();
+      triggerWrongScold();
     }
     setPad("var(--red)", "#fff", "❌", "INCORRECT (0 PTS)", s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question");
   } else if (s.activeId === myPid) {
