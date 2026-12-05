@@ -128,6 +128,44 @@ html[data-era="00+"] .rt-word{font-family:'Space Grotesk',sans-serif;font-weight
 html[data-era="00+"] .rt-wicked{color:#00FF66;text-shadow:0 0 12px rgba(0,255,102,.78),0 0 2px #00FF66}
 html[data-era="00+"] .rt-awesome{color:#00F0FF;text-shadow:0 0 12px rgba(0,240,255,.78),0 0 2px #00F0FF}
 html[data-era="00+"] .rt-trivia{color:#FF0099;text-shadow:0 0 12px rgba(255,0,153,.75),0 0 2px #FF0099}
+
+/* === JUNKYARD SCRAPYARD GARAGE (METAL & TAPED CARDBOARD) === */
+html[data-era="junkyard"]{--cyan:#38BDF8;--mag:#C2410C;--yel:#F59E0B;--pur:#475569;--mint:#84CC16;--cream:#DFC9A6;--card:#E6D2B2;--ink:#23180F;--sub-fg:#45301E;--green:#65A30D;--red:#DC2626;--rad:6px;--shadow:inset 0 0 0 3px rgba(120,53,15,.28),5px 5px 0 #1A120B;--btn-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.22),3px 3px 0 #1A120B;--topbar-bg:repeating-linear-gradient(-45deg,#F59E0B 0 18px,#1E293B 18px 36px);--orange:#EA580C;--btn-host-bg:#F59E0B;--btn-host-fg:#1E130A;--btn-join-bg:#94A3B8;--btn-join-fg:#0F172A;--btn-audit-bg:#CBD5E1;--btn-audit-fg:#1E293B;--btn-launch-bg:#C2410C;--btn-launch-fg:#fff;--btn-open-bg:#65A30D;--btn-open-fg:#fff;--btn-qr-bg:#334155;--btn-qr-fg:#fff;--btn-next-bg:#F59E0B;--btn-next-fg:#1E130A;--btn-go-bg:#84CC16;--btn-go-fg:#142404;--btn-alt-bg:#94A3B8;--btn-alt-fg:#0F172A;--btn-fold-bg:#D97706;--btn-fold-fg:#fff;--btn-correct-fg:#fff;--land-host-bg:#D6BC94;--land-host-fg:#23180F;--land-player-bg:#CBD5E1;--land-player-fg:#1E293B;--qframe-bg:repeating-linear-gradient(90deg,#64748B 0 10px,#475569 10px 20px);--fact-bg:#EFE2CC;--fact-accent:#9A3412;--fact-border:#78350F;--fact-ink:#29180B}
+html[data-era="junkyard"] body{background-color:#261E18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg opacity='0.34' fill='none' stroke='%23B45309' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(54 54)'%3E%3Ccircle cx='0' cy='0' r='16' stroke='%2394A3B8' stroke-width='3'/%3E%3Ccircle cx='0' cy='0' r='6' stroke='%2394A3B8'/%3E%3Cpath d='M0,-22 v6 M0,16 v6 M-22,0 h6 M16,0 h6 M-15,-15 l4,4 M11,11 l4,4 M15,-15 l-4,4 M-11,11 l-4,4' stroke='%23D97706' stroke-width='3.2'/%3E%3C/g%3E%3Cg transform='translate(174 62) rotate(-35)'%3E%3Cpath d='M-24,-4 h44 a8,8 0 1,1 0,8 h-44 a8,8 0 1,1 0,-8 Z' stroke='%23CBD5E1' fill='%23475569' fill-opacity='0.35'/%3E%3C/g%3E%3Cg transform='translate(68 176)'%3E%3Cpolygon points='0,-16 14,-8 14,8 0,16 -14,8 -14,-8' stroke='%23D97706' fill='%2378350F' fill-opacity='0.35'/%3E%3Ccircle cx='0' cy='0' r='5' stroke='%23E2E8F0'/%3E%3C/g%3E%3Cpath d='M145,150 L195,200 M155,140 L205,190' stroke='%2364748B' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E"),repeating-linear-gradient(135deg,rgba(245,158,11,.05) 0 14px,rgba(0,0,0,.18) 14px 28px);background-size:240px 240px,100% 100%}
+html[data-era="junkyard"] h1,html[data-era="junkyard"] h2,html[data-era="junkyard"] h3,html[data-era="junkyard"] .arc,html[data-era="junkyard"] .btn,html[data-era="junkyard"] .badge{font-family:'Oswald',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+html[data-era="junkyard"] .box:not(.toast){position:relative;background-image:repeating-linear-gradient(90deg,rgba(92,58,28,.08) 0 4px,rgba(255,248,232,.14) 4px 8px),linear-gradient(180deg,#E8D3B0,#CFAF82);border:3px solid #23180F;border-radius:4px 11px 5px 9px}
+html[data-era="junkyard"] .box:not(.toast):not(.buzzer-pad):not(.modal-card)::before,html[data-era="junkyard"] .box:not(.toast):not(.buzzer-pad):not(.modal-card)::after{content:"";position:absolute;width:44px;height:13px;background:linear-gradient(135deg,#E2E8F0,#94A3B8,#CBD5E1);border:1.5px solid #334155;pointer-events:none;z-index:2;opacity:.88;box-shadow:1px 1px 0 rgba(0,0,0,.35)}
+html[data-era="junkyard"] .box:not(.toast):not(.buzzer-pad):not(.modal-card)::before{top:-6px;left:12px;transform:rotate(-18deg)}
+html[data-era="junkyard"] .box:not(.toast):not(.buzzer-pad):not(.modal-card)::after{bottom:-6px;right:14px;transform:rotate(-15deg)}
+html[data-era="junkyard"] .topbar-in,html[data-era="junkyard"] .pool-sec,html[data-era="junkyard"] .q-row{background-image:repeating-linear-gradient(180deg,#E2E8F0 0 3px,#CBD5E1 3px 6px)!important;border:3px solid #1E293B!important;box-shadow:inset 0 0 12px rgba(180,83,9,.32),4px 4px 0 #1A120B!important}
+html[data-era="junkyard"] .btn{border-radius:6px;background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.22) 0 3px,rgba(0,0,0,.05) 3px 6px)}
+html[data-era="junkyard"] .rt-the{font-family:'Oswald',sans-serif;background:#F59E0B;color:#1A120B;border-radius:3px}
+html[data-era="junkyard"] .rt-word{font-family:'Oswald',sans-serif;-webkit-text-stroke:3px #1A120B}
+html[data-era="junkyard"] .rt-wicked{color:#F59E0B;text-shadow:3px 3px 0 #78350F,5px 5px 0 #1A120B}
+html[data-era="junkyard"] .rt-awesome{color:#E2E8F0;text-shadow:3px 3px 0 #C2410C,5px 5px 0 #1A120B}
+html[data-era="junkyard"] .rt-trivia{color:#84CC16;text-shadow:3px 3px 0 #334155,5px 5px 0 #1A120B}
+
+/* === STEAMPUNK VICTORIAN BRASS, COPPER & PARCHMENT === */
+html[data-era="steampunk"]{--cyan:#14B8A6;--mag:#B45309;--yel:#F59E0B;--pur:#7C2D12;--mint:#2DD4BF;--cream:#EFE0C2;--card:#F7EBD2;--ink:#291509;--sub-fg:#5C3317;--green:#15803D;--red:#991B1B;--rad:10px;--shadow:inset 0 0 0 4px #D97706,inset 0 0 0 6px #451A03,6px 6px 0 #120904;--btn-shadow:inset 0 2px 0 #FDE68A,inset 0 -2px 0 #78350F,3px 3px 0 #120904;--topbar-bg:linear-gradient(90deg,#451A03 0%,#B45309 28%,#F59E0B 50%,#B45309 72%,#451A03 100%);--orange:#C2410C;--btn-host-bg:#D97706;--btn-host-fg:#FFFBEB;--btn-join-bg:#0F766E;--btn-join-fg:#F0FDFA;--btn-audit-bg:#92400E;--btn-audit-fg:#FEF3C7;--btn-launch-bg:#9A3412;--btn-launch-fg:#FFF7ED;--btn-open-bg:#0F766E;--btn-open-fg:#F0FDFA;--btn-qr-bg:#78350F;--btn-qr-fg:#FEF3C7;--btn-next-bg:#D97706;--btn-next-fg:#1C0D04;--btn-go-bg:#0D9488;--btn-go-fg:#fff;--btn-alt-bg:#B45309;--btn-alt-fg:#fff;--btn-fold-bg:#F59E0B;--btn-fold-fg:#291509;--btn-correct-fg:#fff;--land-host-bg:#F3E1BF;--land-host-fg:#291509;--land-player-bg:#E6D0A8;--land-player-fg:#291509;--qframe-bg:linear-gradient(135deg,#78350F,#D97706,#451A03);--fact-bg:#EDE0C4;--fact-accent:#7C2D12;--fact-border:#B45309;--fact-ink:#291509}
+html[data-era="steampunk"] body{background-color:#1A0E07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg opacity='0.34' fill='none' stroke='%23D97706' stroke-width='2.2'%3E%3Cg transform='translate(58 58)'%3E%3Ccircle cx='0' cy='0' r='26'/%3E%3Ccircle cx='0' cy='0' r='17' stroke='%23F59E0B'/%3E%3Ccircle cx='0' cy='0' r='6' fill='%2392400E'/%3E%3Cline x1='-26' y1='0' x2='26' y2='0'/%3E%3Cline x1='0' y1='-26' x2='0' y2='26'/%3E%3C/g%3E%3Cg transform='translate(106 98)'%3E%3Ccircle cx='0' cy='0' r='16' stroke='%23B45309'/%3E%3Ccircle cx='0' cy='0' r='5' fill='%23F59E0B'/%3E%3C/g%3E%3Cg transform='translate(182 170)'%3E%3Ccircle cx='0' cy='0' r='30' stroke='%23B45309'/%3E%3Ccircle cx='0' cy='0' r='9'/%3E%3Cpath d='M0,-35 v6 M0,29 v6 M-35,0 h6 M29,0 h6 M-24,-24 l4,4 M20,20 l4,4 M24,-24 l-4,4 M-20,20 l-4,4' stroke='%23F59E0B' stroke-width='3.5'/%3E%3C/g%3E%3Cpath d='M140,36 h80 v28' stroke='%2378350F' stroke-width='5'/%3E%3Ccircle cx='185' cy='36' r='11' fill='%23FEF3C7' fill-opacity='0.22' stroke='%23F59E0B'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(circle at 25% 18%,rgba(245,158,11,.16),transparent 46%),radial-gradient(circle at 80% 82%,rgba(180,83,9,.20),transparent 48%);background-size:240px 240px,100% 100%,100% 100%}
+html[data-era="steampunk"] h1,html[data-era="steampunk"] h2,html[data-era="steampunk"] h3,html[data-era="steampunk"] .arc,html[data-era="steampunk"] .badge{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:.03em}
+html[data-era="steampunk"] .box,html[data-era="steampunk"] .topbar-in{border:3.5px solid #291509;background-image:radial-gradient(circle at 12px 12px,#FDE047 2px,#92400E 3.5px,#291509 4.5px,transparent 5.5px),radial-gradient(circle at calc(100% - 12px) 12px,#FDE047 2px,#92400E 3.5px,#291509 4.5px,transparent 5.5px),radial-gradient(circle at 12px calc(100% - 12px),#FDE047 2px,#92400E 3.5px,#291509 4.5px,transparent 5.5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#FDE047 2px,#92400E 3.5px,#291509 4.5px,transparent 5.5px),linear-gradient(180deg,#FAF0DC,#EED8B2)}
+html[data-era="steampunk"] .btn{font-family:Georgia,'Times New Roman',serif;border-radius:8px;background-image:linear-gradient(180deg,rgba(253,230,138,.45) 0%,rgba(217,119,6,.15) 55%,rgba(69,26,3,.22) 100%)}
+html[data-era="steampunk"] .rt-the{font-family:Georgia,serif;background:#9A3412;color:#FEF3C7;border-radius:6px}
+html[data-era="steampunk"] .rt-word{font-family:Georgia,serif;-webkit-text-stroke:3px #291509}
+html[data-era="steampunk"] .rt-wicked{color:#F59E0B;text-shadow:3px 3px 0 #7C2D12,5px 5px 0 #120904}
+html[data-era="steampunk"] .rt-awesome{color:#14B8A6;text-shadow:3px 3px 0 #451A03,5px 5px 0 #120904}
+html[data-era="steampunk"] .rt-trivia{color:#FDE68A;text-shadow:3px 3px 0 #B45309,5px 5px 0 #120904}
+
+/* === RUGRATS 90s PLAYPEN CHAOS & CYNTHIA === */
+html[data-era="rugrats"]{--cyan:#00BBF9;--mag:#FF4D8D;--yel:#FFD60A;--pur:#9B5DE5;--mint:#70E000;--cream:#FFF9DB;--card:#FFFFFF;--ink:#240046;--sub-fg:#5A189A;--green:#38B000;--red:#FF2A55;--rad:24px;--shadow:5px 5px 0 #70E000,9px 9px 0 #240046;--btn-shadow:3px 3px 0 #FFD60A,6px 6px 0 #240046;--topbar-bg:repeating-linear-gradient(125deg,#70E000 0 24px,#00BBF9 24px 48px,#FFD60A 48px 72px,#FF4D8D 72px 96px,#9B5DE5 96px 120px);--orange:#FF6B00;--btn-host-bg:#FFD60A;--btn-host-fg:#240046;--btn-join-bg:#00BBF9;--btn-join-fg:#240046;--btn-audit-bg:#70E000;--btn-audit-fg:#240046;--btn-launch-bg:#FF4D8D;--btn-launch-fg:#fff;--btn-open-bg:#70E000;--btn-open-fg:#240046;--btn-qr-bg:#9B5DE5;--btn-qr-fg:#fff;--btn-next-bg:#FF6B00;--btn-next-fg:#fff;--btn-go-bg:#70E000;--btn-go-fg:#240046;--btn-alt-bg:#00BBF9;--btn-alt-fg:#240046;--btn-fold-bg:#FFD60A;--btn-fold-fg:#240046;--btn-correct-fg:#240046;--land-host-bg:#FFF0F6;--land-host-fg:#240046;--land-player-bg:#E2FCEF;--land-player-fg:#240046;--qframe-bg:linear-gradient(135deg,#70E000,#FFD60A,#FF4D8D,#00BBF9);--fact-bg:#F3E8FF;--fact-accent:#7B2CBF;--fact-border:#FF4D8D;--fact-ink:#240046}
+html[data-era="rugrats"] body{background-color:#D8F8FF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg opacity='0.52'%3E%3Cpath d='M22,42 Q34,20 48,42 T74,42' fill='none' stroke='%23FF4D8D' stroke-width='5' stroke-linecap='round'/%3E%3Cpolygon points='150,24 176,60 128,62' fill='%23FFD60A' stroke='%23240046' stroke-width='2.6' stroke-linejoin='round'/%3E%3Ccircle cx='54' cy='158' r='14' fill='%2370E000' stroke='%23240046' stroke-width='2.5'/%3E%3Ccircle cx='44' cy='140' r='5' fill='%2370E000' stroke='%23240046' stroke-width='2'/%3E%3Ccircle cx='55' cy='136' r='5' fill='%2370E000' stroke='%23240046' stroke-width='2'/%3E%3Ccircle cx='66' cy='142' r='5' fill='%2370E000' stroke='%23240046' stroke-width='2'/%3E%3Cpath d='M140,144 Q158,120 176,144 T202,144' fill='none' stroke='%2300BBF9' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='96' y='88' width='26' height='26' rx='6' transform='rotate(14 109 101)' fill='%239B5DE5' stroke='%23240046' stroke-width='2.4'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(circle at 18% 18%,rgba(112,224,0,.22),transparent 44%),radial-gradient(circle at 82% 84%,rgba(255,77,141,.20),transparent 46%);background-size:220px 220px,100% 100%,100% 100%}
+html[data-era="rugrats"] .box:not(.toast),html[data-era="rugrats"] .topbar-in{border:3.5px solid #240046;border-radius:28px 13px 25px 15px / 15px 26px 14px 27px}
+html[data-era="rugrats"] .btn,html[data-era="rugrats"] .age-pill,html[data-era="rugrats"] .badge{border-radius:18px 9px 18px 11px;border-width:3px}
+html[data-era="rugrats"] .rt-the{background:#70E000;color:#240046;transform:rotate(-11deg)}
+html[data-era="rugrats"] .rt-wicked{color:#FF6B00;text-shadow:3px 3px 0 #FFD60A,6px 6px 0 #240046;transform:rotate(-3deg)}
+html[data-era="rugrats"] .rt-awesome{color:#70E000;text-shadow:3px 3px 0 #00BBF9,6px 6px 0 #240046;transform:rotate(2.4deg)}
+html[data-era="rugrats"] .rt-trivia{color:#FF4D8D;text-shadow:3px 3px 0 #9B5DE5,6px 6px 0 #240046;transform:rotate(-2deg)}
 h1,h2,h3,.arc{font-family:'Fredoka',sans-serif;letter-spacing:.02em;margin:0}
 .box{background:var(--card);border:3px solid var(--ink);border-radius:var(--rad);box-shadow:inset 0 2px 0 rgba(255,255,255,.72),var(--shadow);padding:16px}
 .btn{font-family:'Fredoka',sans-serif;font-weight:700;border:3px solid var(--ink);border-radius:var(--rad);box-shadow:inset 0 2px 0 rgba(255,255,255,.65),var(--btn-shadow);padding:10px 16px;cursor:pointer;background:var(--card);color:var(--ink);font-size:15px;transition:transform .09s ease,box-shadow .09s ease,filter .12s ease;user-select:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -213,6 +251,13 @@ html[data-era="00+"] .av-btn.sel{background:#FACC15;color:#031218}
 html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
 .win-streak-pill{display:inline-block;padding:2px 8px;border:2px solid var(--ink);border-radius:999px;background:#FF2A85;color:#fff;font-size:11px;font-weight:900;margin-top:4px;box-shadow:2px 2px 0 var(--ink)}
 .crown-chip{display:inline-block;padding:1px 6px;border:2px solid var(--ink);border-radius:999px;background:#FFD600;color:#141414;font-size:11px;font-weight:900;margin-left:4px}
+.swing-lamp-wrap{display:none;position:fixed;top:-6px;right:clamp(14px,7vw,96px);z-index:125;pointer-events:none;width:110px;height:180px}
+html[data-era="junkyard"] .swing-lamp-wrap,html[data-era="steampunk"] .swing-lamp-wrap,html[data-era="rugrats"] .swing-lamp-wrap{display:block}
+.swing-lamp-arm{transform-origin:55px 0;will-change:transform;position:relative;width:110px}
+.swing-lamp-cone{position:absolute;top:92px;left:50%;transform:translateX(-50%);width:320px;height:380px;background:radial-gradient(ellipse at 50% 0%,rgba(255,214,64,.28) 0%,rgba(255,183,3,.10) 45%,transparent 74%);clip-path:polygon(42% 0%,58% 0%,100% 100%,0% 100%);pointer-events:none}
+.idle-warn-banner{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:165;width:min(94vw,640px);background:#FF1744;color:#fff;border:3.5px solid #141414;border-radius:18px;padding:10px 16px;box-shadow:5px 5px 0 #141414;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800}
+.pause-banner{border:3px solid var(--ink);border-radius:16px;background:#FEF08A;color:#141414;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;box-shadow:4px 4px 0 var(--ink)}
+.reclaim-bar{margin:2px 0 12px;padding:10px 12px;border:2.5px dashed var(--ink);border-radius:14px;background:var(--fact-bg);color:var(--fact-ink);font-size:12.5px;font-weight:800}
 /* === FULLSCREEN HD PLAYER CELEBRATION OVERLAY (Canvas 2D HiDPI Engine) === */
 #celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:170;overflow:hidden}
 #qrBox svg{display:block;width:140px;height:140px}
@@ -221,6 +266,16 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
 <body>
 <div id="toast" class="box toast"></div>
 <div id="celebOverlay"></div>
+<div id="swingLampWrap" class="swing-lamp-wrap" aria-hidden="true">
+  <div id="swingLampArm" class="swing-lamp-arm">
+    <svg id="swingLampSvg" width="110" height="115" viewBox="0 0 110 115"></svg>
+    <div class="swing-lamp-cone"></div>
+  </div>
+</div>
+<div id="roomIdleWarnBanner" class="idle-warn-banner hidden">
+  <span>⏰ No activity detected — Room auto-closing in <strong id="idleWarnSecLbl">60</strong>s!</span>
+  <button class="btn" style="padding:5px 12px;font-size:12.5px;background:#FFD600;color:#141414" onclick="keepRoomAlive()">⚡ Keep Room Open</button>
+</div>
 
 <div class="wrap">
   <!-- TOP UTILITY BAR -->
@@ -253,7 +308,7 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
         <button class="btn" style="background:var(--btn-host-bg);color:var(--btn-host-fg);padding:7px 12px;font-size:13px" onclick="goRole('host')">👑 Host</button>
         <button class="btn" style="background:var(--btn-join-bg);color:var(--btn-join-fg);padding:7px 12px;font-size:13px" onclick="goRole('player')">📱 Join as Player</button>
-        <button id="themeBtn" class="btn" title="Switch Era Aesthetic (50s / 60s / 70s / 80s-90s / 00+)" style="background:var(--pur);color:#fff;padding:7px 12px;font-size:13px" onclick="cycleEra()">🎨 80s/90s</button>
+        <button id="themeBtn" class="btn" title="Switch Theme (50s / 60s / 70s / 80s-90s / 00+ / Junkyard / Steampunk / Rugrats)" style="background:var(--pur);color:#fff;padding:7px 12px;font-size:13px" onclick="cycleEra()">🎨 80s/90s</button>
         <button id="muteBtn" class="btn" title="Toggle Sound On/Off" style="padding:7px 12px;font-size:13px" onclick="toggleMute()">🔊</button>
         <button id="vibBtn" class="btn" title="Toggle Vibration On/Off" aria-label="Toggle Vibration On/Off" style="padding:7px 11px;font-size:13px" onclick="toggleVib()"></button>
         <button class="btn" title="Force-fetch latest update from GitHub" style="padding:7px 11px;font-size:13px" onclick="forceUpdateApp()">🔄</button>
@@ -291,6 +346,7 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
 
   <!-- VIEW 0: LANDING ROLE PICKER -->
   <section id="viewLanding" class="grid-gm" style="margin-top:18px">
+    <div id="hostResumeBanner" class="box hidden" style="grid-column:1 / -1;background:var(--yel);color:#141414;text-align:center;padding:16px"></div>
     <div class="box" style="background:var(--land-host-bg);color:var(--land-host-fg);text-align:center;padding:28px">
       <div style="font-size:46px">👑</div>
       <h2 style="font-size:26px;margin:8px 0">HOST A GAME (Game Master)</h2>
@@ -307,6 +363,10 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
 
   <!-- VIEW 1: GAME MASTER HOST SCREEN -->
   <section id="viewHost" class="hidden">
+    <div id="hostPauseBanner" class="pause-banner hidden">
+      <span>⏸️ <strong>GAME PAUSED</strong> — Buzzers &amp; Next Question are frozen (Room stays open up to 2 hours while paused). You can still edit categories, settings &amp; scores!</span>
+      <button class="btn" style="padding:5px 12px;font-size:12.5px;background:var(--btn-go-bg);color:var(--btn-go-fg)" onclick="togglePauseGame(false)">▶️ Resume Game</button>
+    </div>
     <!-- Room & QR Bar -->
     <div class="box" style="background:var(--card);margin-bottom:14px">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
@@ -318,6 +378,7 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button class="btn" style="background:var(--btn-qr-bg);color:var(--btn-qr-fg);font-size:13px" onclick="toggleQR()">📲 Show/Hide QR Invite</button>
           <button class="btn" style="background:var(--btn-go-bg);color:var(--btn-go-fg);font-size:13px" onclick="copyInvite()">📋 Copy Invite Link</button>
+          <button id="pauseGameBtn" class="btn" style="background:var(--yel);color:#141414;font-size:13px" onclick="togglePauseGame()">⏸️ Pause Game</button>
           <button class="btn" style="font-size:13px" onclick="initHost(true)">🔄 New Room</button>
         </div>
       </div>
@@ -489,7 +550,7 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
                 💡 <span class="ans-key-fact-lbl">FACT:</span> <span id="fText">Single-line fun facts appear right here with every answer.</span>
               </div>
             </div>
-            <button class="btn" style="width:100%;margin-top:12px;background:var(--btn-next-bg);color:var(--btn-next-fg);font-size:19px;padding:14px" onclick="nextQuestion()">🎲 NEXT QUESTION</button>
+            <button id="nextQBtn" class="btn" style="width:100%;margin-top:12px;background:var(--btn-next-bg);color:var(--btn-next-fg);font-size:19px;padding:14px" onclick="nextQuestion()">🎲 NEXT QUESTION</button>
           </div>
         </div>
       </div>
@@ -511,7 +572,7 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
             <button id="armToggleBtn" class="btn" style="background:var(--btn-go-bg);color:var(--btn-go-fg)" onclick="toggleArm()">🔓 UNLOCK BUZZERS</button>
-            <button class="btn" style="background:var(--btn-alt-bg);color:var(--btn-alt-fg)" onclick="resetBuzzers(true)">🔄 RESET BUZZERS</button>
+            <button id="resetBuzzBtn" class="btn" style="background:var(--btn-alt-bg);color:var(--btn-alt-fg)" onclick="resetBuzzers(true)">🔄 RESET BUZZERS</button>
           </div>
           <button id="unlockAllAgesBtn" class="btn hidden" style="width:100%;margin-bottom:12px;background:var(--orange);color:#fff;font-size:14px" onclick="unlockAllAges()">🌍 UNLOCK ALL BUZZERS (OPEN TO ALL AGES)</button>
 
@@ -563,10 +624,12 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
   <!-- VIEW 2: MOBILE PLAYER BUZZER + LIVE RANKED SCOREBOARD -->
   <section id="viewPlayer" class="hidden" style="max-width:520px;margin:0 auto">
     <div id="pJoinCard" class="box" style="padding:22px">
+      <div id="pQuickRejoinBanner" class="hidden" style="margin-bottom:12px"></div>
       <span class="badge" style="background:var(--btn-alt-bg);color:var(--btn-alt-fg);margin-bottom:8px">MOBILE BUZZER</span>
       <h2 style="font-size:24px;margin-bottom:12px">Join Wicked Awesome Trivia</h2>
       <label style="font-size:12px;font-weight:800">4-LETTER ROOM CODE</label>
-      <input id="pRoomInp" class="inp arc" maxlength="4" placeholder="QUIZ" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;margin:4px 0 12px">
+      <input id="pRoomInp" class="inp arc" maxlength="4" placeholder="QUIZ" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;margin:4px 0 10px" oninput="probeOfflineSeatsForRoom(this.value)">
+      <div id="pReclaimBox" class="reclaim-bar hidden"></div>
       <label style="font-size:12px;font-weight:800">YOUR NAME / TEAM</label>
       <input id="pNameInp" class="inp" maxlength="16" placeholder="Zack Attack" autocomplete="nickname" autocorrect="off" spellcheck="false" style="margin:4px 0 12px">
       <label style="font-size:12px;font-weight:800">🎭 PICK YOUR AVATAR</label>
@@ -1010,6 +1073,21 @@ const ERAS = [
     id:"70s", label:"70s", name:"1970s Disco Funk Studio", themeColor:"#7B2CBF", bg:"#FFB703", fg:"#2B1422",
     titleIcon:`<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(2px 2px 0 #2B1422)"><circle cx="14" cy="14" r="10.5" fill="#E0F7FA" stroke="#2B1422" stroke-width="2.2"/><ellipse cx="14" cy="14" rx="5.5" ry="10.5" fill="none" stroke="#2B1422" stroke-width="1.4"/><line x1="3.5" y1="14" x2="24.5" y2="14" stroke="#2B1422" stroke-width="1.4"/><line x1="5" y1="9" x2="23" y2="9" stroke="#2B1422" stroke-width="1.2"/><line x1="5" y1="19" x2="23" y2="19" stroke="#2B1422" stroke-width="1.2"/><rect x="11" y="9" width="3.5" height="4.5" fill="#FFB703"/><rect x="14.5" y="14.5" width="3.5" height="4.5" fill="#E040FB"/><circle cx="10" cy="7.5" r="1.6" fill="#fff"/></svg>`,
     subDecor:`<svg width="62" height="14" viewBox="0 0 62 14" aria-hidden="true" style="flex-shrink:0"><rect x="1" y="2" width="42" height="3" rx="1.5" fill="#FFD166"/><rect x="1" y="6" width="38" height="3" rx="1.5" fill="#FB8500"/><rect x="1" y="10" width="34" height="3" rx="1.5" fill="#D62828"/><circle cx="53" cy="7" r="5.5" fill="#2B1422" stroke="#FFD166" stroke-width="1.5"/><circle cx="53" cy="7" r="1.8" fill="#E040FB"/></svg>`
+  },
+  {
+    id:"junkyard", label:"Junkyard", name:"Scrapyard Garage & Cardboard", themeColor:"#C2410C", bg:"#F59E0B", fg:"#1E130A",
+    titleIcon:`<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(2px 2px 0 #1A120B)"><circle cx="14" cy="14" r="9.5" fill="#94A3B8" stroke="#1A120B" stroke-width="2.2"/><circle cx="14" cy="14" r="4" fill="#F59E0B" stroke="#1A120B" stroke-width="1.8"/><path d="M14,2 v3 M14,23 v3 M2,14 h3 M23,14 h3 M5.5,5.5 l2.2,2.2 M20.3,20.3 l2.2,2.2 M22.5,5.5 l-2.2,2.2 M7.7,20.3 l-2.2,2.2" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+    subDecor:`<svg width="64" height="14" viewBox="0 0 64 14" aria-hidden="true" style="flex-shrink:0"><path d="M4,7 h42" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/><circle cx="6" cy="7" r="4" fill="#CBD5E1" stroke="#1A120B" stroke-width="1.8"/><circle cx="46" cy="7" r="4" fill="#CBD5E1" stroke="#1A120B" stroke-width="1.8"/><polygon points="56,2 62,7 56,12 50,7" fill="#F59E0B" stroke="#1A120B" stroke-width="1.6"/></svg>`
+  },
+  {
+    id:"steampunk", label:"Steampunk", name:"Victorian Brass & Steam", themeColor:"#B45309", bg:"#78350F", fg:"#FEF3C7",
+    titleIcon:`<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(2px 2px 0 #120904)"><circle cx="14" cy="14" r="10.5" fill="#FDE68A" stroke="#291509" stroke-width="2.2"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#B45309" stroke-width="1.5"/><line x1="14" y1="14" x2="20" y2="9" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="14" r="2.2" fill="#291509"/></svg>`,
+    subDecor:`<svg width="64" height="14" viewBox="0 0 64 14" aria-hidden="true" style="flex-shrink:0"><rect x="2" y="5" width="44" height="4" rx="2" fill="#D97706" stroke="#291509" stroke-width="1.4"/><circle cx="12" cy="7" r="5" fill="#F59E0B" stroke="#291509" stroke-width="1.6"/><circle cx="53" cy="7" r="5.5" fill="#14B8A6" stroke="#291509" stroke-width="1.6"/></svg>`
+  },
+  {
+    id:"rugrats", label:"Rugrats", name:"90s Playpen Chaos & Cynthia", themeColor:"#FF4D8D", bg:"#70E000", fg:"#240046",
+    titleIcon:`<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(2px 2px 0 #240046)"><polygon points="14,2 17,9 25,6 19,12 26,17 18,18 20,25 13,20 7,26 9,18 2,16 9,12 5,5 12,9" fill="#FFE600" stroke="#240046" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14" cy="15" r="5" fill="#FDBA8C" stroke="#240046" stroke-width="1.6"/></svg>`,
+    subDecor:`<svg width="64" height="14" viewBox="0 0 64 14" aria-hidden="true" style="flex-shrink:0"><path d="M2,9 Q9,2 16,9 T30,9 T44,9" fill="none" stroke="#FF4D8D" stroke-width="3.6" stroke-linecap="round"/><polygon points="54,2 62,12 46,12" fill="#FFD60A" stroke="#240046" stroke-width="1.8" stroke-linejoin="round"/></svg>`
   }
 ];
 const ERA_POOL_PALETTES = {
@@ -1036,6 +1114,24 @@ const ERA_POOL_PALETTES = {
     {bg:"#7C3AED", fg:"#fff"},    {bg:"#2563EB", fg:"#fff"},    {bg:"#A3E635", fg:"#031218"},
     {bg:"#FACC15", fg:"#031218"}, {bg:"#0891B2", fg:"#fff"},    {bg:"#E11D48", fg:"#fff"},
     {bg:"#0D9488", fg:"#fff"}
+  ],
+  "junkyard": [
+    {bg:"#F59E0B", fg:"#1E130A"}, {bg:"#94A3B8", fg:"#0F172A"}, {bg:"#C2410C", fg:"#fff"},
+    {bg:"#65A30D", fg:"#fff"},    {bg:"#475569", fg:"#fff"},    {bg:"#D97706", fg:"#fff"},
+    {bg:"#CBD5E1", fg:"#1E293B"}, {bg:"#B45309", fg:"#fff"},    {bg:"#84CC16", fg:"#142404"},
+    {bg:"#334155", fg:"#fff"}
+  ],
+  "steampunk": [
+    {bg:"#D97706", fg:"#FFFBEB"}, {bg:"#0F766E", fg:"#F0FDFA"}, {bg:"#9A3412", fg:"#FFF7ED"},
+    {bg:"#78350F", fg:"#FEF3C7"}, {bg:"#B45309", fg:"#FFFBEB"}, {bg:"#15803D", fg:"#fff"},
+    {bg:"#F59E0B", fg:"#291509"}, {bg:"#92400E", fg:"#FEF3C7"}, {bg:"#115E59", fg:"#F0FDFA"},
+    {bg:"#991B1B", fg:"#fff"}
+  ],
+  "rugrats": [
+    {bg:"#70E000", fg:"#240046"}, {bg:"#FF4D8D", fg:"#fff"},    {bg:"#00BBF9", fg:"#240046"},
+    {bg:"#FFD60A", fg:"#240046"}, {bg:"#9B5DE5", fg:"#fff"},    {bg:"#FF6B00", fg:"#fff"},
+    {bg:"#38B000", fg:"#fff"},    {bg:"#F15BB5", fg:"#fff"},    {bg:"#00F5D4", fg:"#240046"},
+    {bg:"#FEE440", fg:"#240046"}
   ]
 };
 const GROUP_COLOR_OFFSET = {ages:0, topics:2, sports:4, states:1, tvmovies:3, music:5, potables:6, unpotent:1};
@@ -1067,9 +1163,92 @@ try {
   const idx = ERAS.findIndex(e => e.id === savedEra);
   if (idx >= 0) curEraIdx = idx;
 } catch (e) {}
+let lampAngle = 0, lampVel = 0, lampTargetTilt = 0, lampRaf = 0, lampMotionAsked = false, lampLastMotionTs = 0;
+function requestLampMotionPermission() {
+  if (lampMotionAsked) return;
+  lampMotionAsked = true;
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().catch(() => {});
+    }
+  } catch (e) {}
+  try {
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      DeviceMotionEvent.requestPermission().catch(() => {});
+    }
+  } catch (e) {}
+}
+window.addEventListener("deviceorientation", e => {
+  if (e && typeof e.gamma === "number" && !Number.isNaN(e.gamma)) {
+    lampTargetTilt = Math.max(-26, Math.min(26, e.gamma * 0.42));
+  }
+}, { passive: true });
+window.addEventListener("devicemotion", e => {
+  if (!e || !lampRaf) return;
+  const now = performance.now();
+  if (now - lampLastMotionTs < 35) return;
+  lampLastMotionTs = now;
+  const ag = e.accelerationIncludingGravity;
+  const rr = e.rotationRate;
+  let impulse = 0;
+  if (rr && typeof rr.gamma === "number") impulse += Math.max(-2.6, Math.min(2.6, rr.gamma * 0.015));
+  if (ag && typeof ag.x === "number") impulse += Math.max(-1.4, Math.min(1.4, ag.x * 0.08));
+  lampVel += impulse;
+}, { passive: true });
+window.addEventListener("pointerdown", () => {
+  requestLampMotionPermission();
+  if (lampRaf) lampVel += (Math.random() < 0.5 ? -1 : 1) * 1.1;
+}, { passive: true });
+let _lastPtrX = 0;
+window.addEventListener("pointermove", e => {
+  if (!lampRaf) return;
+  const dx = e.clientX - (_lastPtrX || e.clientX);
+  _lastPtrX = e.clientX;
+  lampVel += Math.max(-0.55, Math.min(0.55, dx * 0.016));
+}, { passive: true });
+function startSwingLampLoop() {
+  if (lampRaf) return;
+  const step = ts => {
+    const arm = document.getElementById("swingLampArm");
+    const eraId = (ERAS[curEraIdx] && ERAS[curEraIdx].id) || "80s90s";
+    if (!arm || !["junkyard", "steampunk", "rugrats"].includes(eraId)) {
+      lampRaf = 0;
+      return;
+    }
+    const breeze = Math.sin(ts * 0.0017) * 0.055;
+    const diff = lampAngle - lampTargetTilt;
+    lampVel += (-0.044 * Math.sin((diff * Math.PI) / 180) * 57.3 + breeze);
+    lampVel *= 0.976;
+    lampAngle = Math.max(-34, Math.min(34, lampAngle + lampVel * 0.35));
+    arm.style.transform = `rotate(${lampAngle.toFixed(2)}deg)`;
+    lampRaf = requestAnimationFrame(step);
+  };
+  lampRaf = requestAnimationFrame(step);
+}
+function stopSwingLampLoop() {
+  if (lampRaf) { cancelAnimationFrame(lampRaf); lampRaf = 0; }
+}
+function renderSwingLampForEra(eraId) {
+  const svg = document.getElementById("swingLampSvg");
+  if (!svg) return;
+  if (eraId === "junkyard") {
+    svg.innerHTML = `<line x1="55" y1="0" x2="55" y2="50" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/><rect x="46" y="47" width="18" height="10" rx="2" fill="#475569" stroke="#141414" stroke-width="2"/><path d="M26,78 L42,56 H68 L84,78 Z" fill="#94A3B8" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/><circle cx="55" cy="85" r="11" fill="#FEF08A" stroke="#141414" stroke-width="2.2"/><path d="M44,78 L48,98 M55,78 L55,99 M66,78 L62,98 M47,93 h16" stroke="#334155" stroke-width="1.8" fill="none"/>`;
+    startSwingLampLoop();
+  } else if (eraId === "steampunk") {
+    svg.innerHTML = `<g stroke="#92400E" stroke-width="2.4" fill="none"><ellipse cx="55" cy="10" rx="4" ry="7"/><ellipse cx="55" cy="22" rx="4" ry="7"/><ellipse cx="55" cy="34" rx="4" ry="7"/><ellipse cx="55" cy="46" rx="4" ry="7"/></g><circle cx="55" cy="54" r="9" fill="#F59E0B" stroke="#291509" stroke-width="2.2"/><path d="M28,82 Q55,58 82,82 Z" fill="#B45309" stroke="#291509" stroke-width="2.6"/><circle cx="55" cy="89" r="11" fill="#FDE68A" stroke="#291509" stroke-width="2.2"/><path d="M51,84 Q55,93 59,84" stroke="#EA580C" stroke-width="2" fill="none"/>`;
+    startSwingLampLoop();
+  } else if (eraId === "rugrats") {
+    svg.innerHTML = `<line x1="55" y1="0" x2="55" y2="52" stroke="#9B5DE5" stroke-width="5" stroke-dasharray="6 4"/><polygon points="36,36 44,22 52,36" fill="#FF6B00" stroke="#240046" stroke-width="2"/><path d="M26,80 Q55,50 84,80 Z" fill="#70E000" stroke="#240046" stroke-width="2.6"/><circle cx="55" cy="87" r="11" fill="#FFF066" stroke="#240046" stroke-width="2.2"/><polygon points="69,58 73,66 81,67 75,72 76,80 69,76 62,80 63,72 57,67 65,66" fill="#FF4D8D" stroke="#240046" stroke-width="1.6"/>`;
+    startSwingLampLoop();
+  } else {
+    svg.innerHTML = "";
+    stopSwingLampLoop();
+  }
+}
 function applyEra(announce) {
   const e = ERAS[curEraIdx] || ERAS[0];
   document.documentElement.setAttribute("data-era", e.id);
+  renderSwingLampForEra(e.id);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", e.themeColor);
   const iconEl = document.getElementById("eraTitleIcon");
@@ -1103,6 +1282,10 @@ function cycleEra() {
   curEraIdx = (curEraIdx + 1) % ERAS.length;
   try { localStorage.setItem("watg_era", ERAS[curEraIdx].id); } catch (e) {}
   applyEra(false);
+  if (typeof hostActive !== "undefined" && hostActive) {
+    if (typeof saveHostSnapshot === "function") saveHostSnapshot();
+    if (typeof broadcastState === "function") broadcastState();
+  }
 }
 applyEra(false);
 function toggleMute() {
@@ -1177,13 +1360,44 @@ function randCode() {
   const ch = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   return Array.from({length: 4}, () => ch[Math.floor(Math.random() * ch.length)]).join("");
 }
+const _memLocal = Object.create(null);
+function safeLocalGet(k) {
+  try { return localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(_memLocal, k) ? _memLocal[k] : null; }
+}
+function safeLocalSet(k, v) {
+  _memLocal[k] = String(v);
+  try { localStorage.setItem(k, String(v)); } catch (e) {}
+}
+function safeLocalDel(k) {
+  delete _memLocal[k];
+  try { localStorage.removeItem(k); } catch (e) {}
+}
+const HOST_SNAP_KEY = "watg_host_snapshot_v1";
+const PLAYER_TICKET_KEY = "watg_player_ticket_v1";
+const UNPAUSED_IDLE_MS = 15 * 60 * 1000;
+const PAUSED_IDLE_MS = 2 * 60 * 60 * 1000;
+const IDLE_WARN_MS = 60 * 1000;
+
 function goRole(r) {
+  safeSessSet("watg_active_role", r);
   document.getElementById("viewLanding").classList.add("hidden");
   document.getElementById("viewHost").classList.toggle("hidden", r !== "host");
   document.getElementById("viewPlayer").classList.toggle("hidden", r !== "player");
-  if (r === "player") document.getElementById("auditDrawer").classList.add("hidden");
-  if (r === "host" && !hostPeer) initHost(false);
-  if (r === "player") renderJoinAgePills();
+  if (r === "player") {
+    document.getElementById("auditDrawer").classList.add("hidden");
+    renderJoinAgePills();
+    if (typeof renderQuickRejoinBanner === "function") renderQuickRejoinBanner();
+    if (typeof probeOfflineSeatsForRoom === "function") probeOfflineSeatsForRoom(document.getElementById("pRoomInp").value);
+  }
+  if (r === "host" && !hostPeer && !hostRelayBus) {
+    const snap = (typeof loadValidHostSnapshot === "function") ? loadValidHostSnapshot() : null;
+    if (snap && !window._skipAutoSnap) {
+      restoreHostFromSnapshot(snap);
+      initHost(false, true);
+    } else {
+      initHost(false);
+    }
+  }
 }
 /* === BUILT-IN ZERO-DEPENDENCY SVG QR CODE GENERATOR (Fixes Desktop Canvas/CDN Blocks) === */
 const QR_CAP_L = [0,17,32,53,78,106,134,154,192,230,271];
@@ -1840,13 +2054,255 @@ function connectHostBroker(isRecovery) {
     });
   });
 }
-function initHost(forceNew) {
+let gamePaused = false, pausedClockRemMs = 0, hostLastActivityTs = Date.now(), hostIdleTimer = 0, lastIdleWarnSec = -1, _lastSnapSaveTs = 0;
+
+function findQuestionByUid(uid) {
+  if (!uid) return null;
+  for (const id of Object.keys(DB)) {
+    const arr = DB[id];
+    if (!Array.isArray(arr)) continue;
+    const f = arr.find(q => q.uid === uid);
+    if (f) return f;
+  }
+  return null;
+}
+function saveHostSnapshot() {
+  if (!hostActive || !roomCode) return;
+  _lastSnapSaveTs = Date.now();
+  try {
+    const snap = {
+      v: 1,
+      roomCode,
+      savedAt: _lastSnapSaveTs,
+      lastActivityAt: hostLastActivityTs,
+      paused: !!gamePaused,
+      pausedClockRemMs,
+      ptStep,
+      targetScore,
+      shotClockSec,
+      autoArm: !!document.getElementById("autoArmChk")?.checked,
+      winnerPicks: !!document.getElementById("winnerPicksChk")?.checked,
+      showAns: !!showAns,
+      eraId: (ERAS[curEraIdx] && ERAS[curEraIdx].id) || "80s90s",
+      selPools: [...selPools],
+      askedUids: [...askedSet],
+      curQUid: curQ ? curQ.uid : "",
+      armed: !!armed,
+      ageLockActive: !!ageLockActive,
+      hintLevel,
+      roundScored: !!roundScored,
+      roundWinnerId,
+      roundAwardedPts,
+      roundWasDouble: !!roundWasDouble,
+      pickingPlayerId,
+      buzzOrder: buzzOrder.map(b => ({ id: b.id, delta: b.delta })),
+      activeIdx,
+      eliminated: [...eliminated],
+      lastMatchChampionId,
+      matchWinStreak,
+      matchChampionRecorded: !!matchChampionRecorded,
+      players: [...players.entries()].map(([id, pl]) => [id, { ...pl, online: false }])
+    };
+    safeLocalSet(HOST_SNAP_KEY, JSON.stringify(snap));
+  } catch (e) {}
+}
+function loadValidHostSnapshot() {
+  try {
+    const raw = safeLocalGet(HOST_SNAP_KEY);
+    if (!raw) return null;
+    const snap = JSON.parse(raw);
+    if (!snap || !snap.roomCode) { safeLocalDel(HOST_SNAP_KEY); return null; }
+    const limit = snap.paused ? PAUSED_IDLE_MS : UNPAUSED_IDLE_MS;
+    const refTs = Number(snap.lastActivityAt || snap.savedAt || 0);
+    if (!refTs || (Date.now() - refTs) >= limit) {
+      safeLocalDel(HOST_SNAP_KEY);
+      return null;
+    }
+    return snap;
+  } catch (e) {
+    return null;
+  }
+}
+function syncHostPauseUi() {
+  const btn = document.getElementById("pauseGameBtn");
+  const ban = document.getElementById("hostPauseBanner");
+  if (btn) {
+    btn.textContent = gamePaused ? "▶️ Resume Game" : "⏸️ Pause Game";
+    btn.style.background = gamePaused ? "var(--btn-go-bg)" : "var(--yel)";
+    btn.style.color = gamePaused ? "var(--btn-go-fg)" : "#141414";
+  }
+  if (ban) ban.classList.toggle("hidden", !gamePaused);
+}
+function restoreHostFromSnapshot(snap) {
+  if (!snap || !snap.roomCode) return;
+  roomCode = String(snap.roomCode).toUpperCase().slice(0, 4);
+  hostLastActivityTs = Number(snap.lastActivityAt || snap.savedAt || Date.now());
+  gamePaused = !!snap.paused;
+  pausedClockRemMs = Number(snap.pausedClockRemMs || 0);
+  ptStep = [1, 10, 100].includes(Number(snap.ptStep)) ? Number(snap.ptStep) : 10;
+  const ptSel = document.getElementById("ptStepSel");
+  if (ptSel) ptSel.value = String(ptStep);
+  targetScore = Math.max(0, Number(snap.targetScore) || 0);
+  syncTargetScoreOptions(false);
+  shotClockSec = Math.max(0, Number(snap.shotClockSec) || 0);
+  const scSel = document.getElementById("shotClockSel");
+  if (scSel) scSel.value = String(shotClockSec);
+  const aa = document.getElementById("autoArmChk");
+  if (aa && typeof snap.autoArm === "boolean") aa.checked = snap.autoArm;
+  const wp = document.getElementById("winnerPicksChk");
+  if (wp && typeof snap.winnerPicks === "boolean") wp.checked = snap.winnerPicks;
+  showAns = (typeof snap.showAns === "boolean") ? snap.showAns : true;
+  if (snap.eraId) {
+    const ei = ERAS.findIndex(x => x.id === snap.eraId);
+    if (ei >= 0) { curEraIdx = ei; try { localStorage.setItem("watg_era", snap.eraId); } catch (e) {} applyEra(false); }
+  }
+  selPools.clear();
+  if (Array.isArray(snap.selPools)) snap.selPools.forEach(id => { if (DB[id]) selPools.add(id); });
+  askedSet.clear();
+  if (Array.isArray(snap.askedUids)) snap.askedUids.forEach(u => askedSet.add(u));
+  curQ = findQuestionByUid(snap.curQUid);
+  armed = !!snap.armed;
+  ageLockActive = !!snap.ageLockActive;
+  hintLevel = Number(snap.hintLevel || 0);
+  roundScored = !!snap.roundScored;
+  roundWinnerId = snap.roundWinnerId || null;
+  roundAwardedPts = Number(snap.roundAwardedPts || 0);
+  roundWasDouble = !!snap.roundWasDouble;
+  pickingPlayerId = snap.pickingPlayerId || null;
+  buzzOrder = Array.isArray(snap.buzzOrder) ? snap.buzzOrder : [];
+  activeIdx = typeof snap.activeIdx === "number" ? snap.activeIdx : -1;
+  eliminated.clear();
+  if (Array.isArray(snap.eliminated)) snap.eliminated.forEach(id => eliminated.add(id));
+  lastMatchChampionId = snap.lastMatchChampionId || null;
+  matchWinStreak = Number(snap.matchWinStreak || 0);
+  matchChampionRecorded = !!snap.matchChampionRecorded;
+  players.clear();
+  const nowTs = Date.now();
+  if (Array.isArray(snap.players)) {
+    snap.players.forEach(([id, pl]) => {
+      if (id && pl) players.set(id, { ...pl, id, online: false, lastSeen: nowTs });
+    });
+  }
+  syncHostPauseUi();
+  toast(`👑 Restored Room ${roomCode}! Players can rejoin seamlessly.`);
+}
+function touchHostActivity(saveNow = false) {
+  if (!hostActive) return;
+  hostLastActivityTs = Date.now();
+  lastIdleWarnSec = -1;
+  const wb = document.getElementById("roomIdleWarnBanner");
+  if (wb) wb.classList.add("hidden");
+  if (saveNow || (Date.now() - _lastSnapSaveTs > 4000)) {
+    saveHostSnapshot();
+  }
+}
+function keepRoomAlive() {
+  touchHostActivity(true);
+  toast("⚡ Room inactivity timer reset!");
+}
+function expireHostRoom() {
+  if (!hostActive) return;
+  const closedRoom = roomCode;
+  for (const conn of conns.values()) {
+    if (conn && conn.open) { try { conn.send({ type: "roomClosed", room: closedRoom }); } catch (e) {} }
+  }
+  if (hostRelayBus) {
+    try { hostRelayBus.send("*", { type: "roomClosed", room: closedRoom }); } catch (e) {}
+    try { hostRelayBus.destroy(); } catch (e) {}
+    hostRelayBus = null;
+  }
+  if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} hostPeer = null; }
+  clearInterval(hostIdleTimer); hostIdleTimer = 0;
+  clearInterval(hostWatchdog); hostWatchdog = 0;
+  clearTimeout(hostRetryTimer); clearTimeout(hostRetryFallback);
+  stopShotClock();
+  hostActive = false; roomCode = ""; gamePaused = false; pausedClockRemMs = 0;
+  players.clear(); conns.clear();
+  curQ = null; buzzOrder = []; activeIdx = -1; eliminated.clear();
+  roundScored = false; roundWinnerId = null; pickingPlayerId = null; activePodiumData = null;
+  safeLocalDel(HOST_SNAP_KEY);
+  safeSessSet("watg_active_role", "");
+  document.getElementById("roomIdleWarnBanner")?.classList.add("hidden");
+  document.getElementById("podiumModal")?.classList.add("hidden");
+  document.getElementById("viewHost")?.classList.add("hidden");
+  document.getElementById("viewLanding")?.classList.remove("hidden");
+  syncHostPauseUi();
+  if (typeof renderHostResumeBanner === "function") renderHostResumeBanner();
+  toast(`⏰ Room ${closedRoom} closed after inactivity.`);
+}
+function startHostIdleMonitor() {
+  if (hostIdleTimer) return;
+  hostIdleTimer = setInterval(() => {
+    if (!hostActive || !roomCode) return;
+    const limitMs = gamePaused ? PAUSED_IDLE_MS : UNPAUSED_IDLE_MS;
+    const remMs = limitMs - (Date.now() - hostLastActivityTs);
+    const wb = document.getElementById("roomIdleWarnBanner");
+    const secLbl = document.getElementById("idleWarnSecLbl");
+    if (remMs <= 0) {
+      expireHostRoom();
+      return;
+    }
+    if (remMs <= IDLE_WARN_MS) {
+      const sec = Math.ceil(remMs / 1000);
+      if (wb) wb.classList.remove("hidden");
+      if (secLbl) secLbl.textContent = String(sec);
+      if (sec !== lastIdleWarnSec && (sec === 60 || sec === 30 || sec <= 10)) {
+        lastIdleWarnSec = sec;
+        SFX.tick();
+      }
+    } else {
+      if (wb) wb.classList.add("hidden");
+      lastIdleWarnSec = -1;
+    }
+  }, 1000);
+}
+["pointerdown", "keydown"].forEach(ev => {
+  window.addEventListener(ev, () => {
+    if (hostActive && roomCode) touchHostActivity(false);
+  }, { passive: true });
+});
+function togglePauseGame(forceVal) {
+  if (!hostActive) return;
+  const nextState = (typeof forceVal === "boolean") ? forceVal : !gamePaused;
+  if (nextState === gamePaused) return;
+  gamePaused = nextState;
+  touchHostActivity(true);
+  if (gamePaused) {
+    if (shotClockSec > 0 && clockDeadline > 0 && activeIdx >= 0 && !roundScored) {
+      pausedClockRemMs = Math.max(250, clockDeadline - performance.now());
+      stopShotClock();
+    }
+    toast("⏸️ Game Paused! Room stays open up to 2 hours.");
+  } else {
+    if (pausedClockRemMs > 0 && shotClockSec > 0 && activeIdx >= 0 && !roundScored) {
+      const rem = pausedClockRemMs;
+      pausedClockRemMs = 0;
+      startShotClock(rem);
+    } else {
+      pausedClockRemMs = 0;
+    }
+    toast("▶️ Game Resumed!");
+  }
+  syncHostPauseUi();
+  renderQA(); renderReferee(); saveHostSnapshot(); broadcastState();
+}
+
+function initHost(forceNew, fromSnapshot = false) {
   hostActive = true;
-  if (hostPeer && !forceNew && roomCode && hostRelayBus) return;
+  if (hostPeer && !forceNew && !fromSnapshot && roomCode && hostRelayBus) return;
   clearTimeout(hostRetryTimer);
   clearTimeout(hostRetryFallback);
   if (forceNew) {
+    safeLocalDel(HOST_SNAP_KEY);
     conns.clear();
+    players.clear();
+    askedSet.clear();
+    curQ = null;
+    buzzOrder = []; activeIdx = -1; eliminated.clear();
+    roundScored = false; roundWinnerId = null; roundAwardedPts = 0; roundWasDouble = false;
+    pickingPlayerId = null; activePodiumData = null; hintLevel = 0; armed = false;
+    gamePaused = false; pausedClockRemMs = 0;
+    stopShotClock();
     hostHasOpened = false;
     hostStateSeq = 0;
     hostSeenClientMids.clear();
@@ -1854,6 +2310,11 @@ function initHost(forceNew) {
     lastMatchChampionId = null;
     matchWinStreak = 0;
     matchChampionRecorded = false;
+    document.getElementById("qText").textContent = 'Tap "🎲 NEXT QUESTION" to kick off The Wicked Awesome Trivia Game!';
+    document.getElementById("aText").textContent = "—";
+    document.getElementById("fText").textContent = "Single-line fun facts appear right here with every answer.";
+    document.getElementById("qTargetBadge").textContent = "TARGET: READY";
+    syncHostPauseUi();
   }
   syncTargetScoreOptions(false);
   if (!roomCode || forceNew) {
@@ -1863,6 +2324,7 @@ function initHost(forceNew) {
     hostSeenClientMids.clear();
     hostSessionId = "h_" + Math.random().toString(36).slice(2, 8);
   }
+  if (!fromSnapshot) touchHostActivity(false);
   hostRetryAttempt = 0;
   document.getElementById("hostCodeLbl").textContent = roomCode;
   document.getElementById("qrRoomTxt").textContent = roomCode;
@@ -1873,6 +2335,8 @@ function initHost(forceNew) {
   document.getElementById("inviteUrlInp").value = url;
   renderHostQR();
   keepAwake();
+  syncHostPauseUi();
+  startHostIdleMonitor();
 
   if (forceNew || !hostRelayBus) {
     if (hostRelayBus) { try { hostRelayBus.destroy(); } catch (e) {} }
@@ -1898,7 +2362,7 @@ function initHost(forceNew) {
         }
       }
       if (droppedAny) {
-        updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
+        updateConnCount(); renderQA(); renderReferee(); renderScores(); saveHostSnapshot(); broadcastState();
       }
       refreshHostOnlinePill();
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
@@ -1913,13 +2377,29 @@ function initHost(forceNew) {
   }
 
   connectHostBroker(false);
+  updateConnCount();
   renderPools(); renderQA(); renderReferee(); renderScores();
+  saveHostSnapshot();
+  if (fromSnapshot) broadcastState();
 }
 function updateConnCount() {
   document.getElementById("connCount").textContent = [...players.values()].filter(p => p.online).length;
 }
 function onHostData(conn, msg) {
   if (!msg || !msg.type) return;
+  if (msg.type === "whoOffline") {
+    try {
+      conn.send({
+        type: "offlineList",
+        room: roomCode,
+        paused: gamePaused,
+        list: [...players.values()].filter(pl => !pl.online).map(pl => ({
+          id: pl.id, name: pl.name, avatar: pl.avatar || "😎", ages: pl.ages || [], score: pl.score || 0
+        }))
+      });
+    } catch (e) {}
+    return;
+  }
   if (!conn._isRelay && !conn._pid && msg.pid && players.has(msg.pid)) {
     conn._pid = msg.pid;
     conns.set(msg.pid, conn);
@@ -1951,22 +2431,35 @@ function onHostData(conn, msg) {
   if (msg.type === "leave" && conn._pid && players.has(conn._pid)) {
     players.get(conn._pid).online = false;
     conns.delete(conn._pid);
-    updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
+    updateConnCount(); renderQA(); renderReferee(); renderScores(); saveHostSnapshot(); broadcastState();
     return;
   }
   if (msg.type === "join") {
-    const pid = msg.pid || ("p_" + Math.random().toString(36).slice(2, 8));
+    touchHostActivity(false);
+    const cleanName = String(msg.name || "Player").trim().slice(0, 16) || "Player";
+    const nameLower = cleanName.toLowerCase();
+    const hasOnlineSameName = [...players.values()].some(pl => pl.online && pl.name.trim().toLowerCase() === nameLower);
+    let pid = msg.pid || ("p_" + Math.random().toString(36).slice(2, 8));
+    if (msg.reclaimPid && players.has(msg.reclaimPid) && !players.get(msg.reclaimPid).online) {
+      pid = msg.reclaimPid;
+    } else if (players.has(pid)) {
+      // keep existing pid
+    } else if (!hasOnlineSameName) {
+      const offMatch = [...players.values()].find(pl => !pl.online && pl.name.trim().toLowerCase() === nameLower);
+      if (offMatch) pid = offMatch.id;
+    }
     conn._pid = pid;
     if (!conn._isRelay) conns.set(pid, conn);
     const prev = players.get(pid);
     const wasOnline = !!(prev && prev.online);
-    const validAges = Array.isArray(msg.ages)
+    const validAges = Array.isArray(msg.ages) && msg.ages.length
       ? msg.ages.map(String).filter(id => AGE_LABEL_MAP.has(id))
       : (prev && Array.isArray(prev.ages) ? prev.ages : []);
     const validAvatar = PLAYER_AVATARS.includes(msg.avatar) ? msg.avatar : (prev && prev.avatar ? prev.avatar : "😎");
+    const finalName = (prev && prev.name && (msg.reclaimPid === pid || !msg.name)) ? prev.name : cleanName;
     players.set(pid, {
       id: pid,
-      name: String(msg.name || "Player").trim().slice(0, 16) || "Player",
+      name: finalName,
       avatar: validAvatar,
       ages: validAges,
       score: prev ? prev.score : 0,
@@ -1987,17 +2480,19 @@ function onHostData(conn, msg) {
       online: true
     });
     if (conn.open) {
-      try { conn.send({type: "joinAck", pid, hsid: hostSessionId}); } catch (e) {}
+      try { conn.send({type: "joinAck", pid, adoptedPid: pid, name: finalName, avatar: validAvatar, ages: validAges, hsid: hostSessionId}); } catch (e) {}
     }
-    updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
+    updateConnCount(); renderQA(); renderReferee(); renderScores(); saveHostSnapshot(); broadcastState();
     if (!wasOnline) {
       const ageTxt = validAges.map(id => AGE_LABEL_MAP.get(id) || id).join(", ");
-      toast(`${validAvatar} ${players.get(pid).name}${ageTxt ? ` (${ageTxt})` : ""} joined!`);
+      toast(`${validAvatar} ${players.get(pid).name}${ageTxt ? ` (${ageTxt})` : ""} ${prev ? "rejoined" : "joined"}!`);
     }
   } else if (msg.type === "buzz" && conn._pid && players.has(conn._pid)) {
+    if (gamePaused) return;
     const pid = conn._pid;
     const p = players.get(pid);
     if (!isPlayerEligibleToBuzz(p) || buzzOrder.some(b => b.id === pid)) return;
+    touchHostActivity(false);
     p.buzzCount = (p.buzzCount || 0) + 1;
     const now = performance.now();
     if (armedAtMs > 0) p.buzzTimes.push(Math.max(40, Math.round(now - armedAtMs)));
@@ -2008,14 +2503,19 @@ function onHostData(conn, msg) {
     } else {
       buzzOrder.push({id: pid, delta: (now - firstTs) / 1000});
     }
-    renderReferee(); broadcastState();
+    renderReferee(); saveHostSnapshot(); broadcastState();
   } else if (msg.type === "falseStart" && conn._pid && players.has(conn._pid)) {
+    if (gamePaused) return;
+    touchHostActivity(false);
     const p = players.get(conn._pid);
     if (p) p.falseStarts = (p.falseStarts || 0) + 1;
+    saveHostSnapshot();
   } else if (msg.type === "pickPool" && conn._pid && conn._pid === pickingPlayerId) {
+    if (gamePaused) return;
     const poolId = String(msg.poolId || "");
     const poolMeta = POOLS.find(x => x.id === poolId && x.group !== "ages" && selPools.has(x.id) && DB[x.id] && DB[x.id].length > 0);
     if (!poolMeta) return;
+    touchHostActivity(false);
     const pickerName = players.get(pickingPlayerId)?.name || "Winner";
     pickingPlayerId = null;
     toast(`👑 ${pickerName} chose ${poolMeta.label}!`);
@@ -2053,14 +2553,18 @@ function broadcastState() {
   const winnerP = roundWinnerId ? players.get(roundWinnerId) : null;
   const winnerName = winnerP ? `${winnerP.avatar || "😎"} ${winnerP.name}` : "";
   const isAgeQ = isAgeQuestion(curQ);
-  const clockRemMs = (shotClockSec > 0 && clockDeadline > 0 && activeIdx >= 0 && !roundScored)
-    ? Math.max(0, clockDeadline - performance.now())
-    : 0;
+  const clockRemMs = gamePaused
+    ? pausedClockRemMs
+    : ((shotClockSec > 0 && clockDeadline > 0 && activeIdx >= 0 && !roundScored)
+      ? Math.max(0, clockDeadline - performance.now())
+      : 0);
   const hintText = (hintLevel > 0 && curQ && !roundScored) ? buildHintText(curQ.a, hintLevel) : "";
   const pickerList = pickingPlayerId ? getPickableCategories() : null;
   const basePayload = {
     seq,
     hsid: hostSessionId,
+    paused: !!gamePaused,
+    era: (ERAS[curEraIdx] && ERAS[curEraIdx].id) || "80s90s",
     armed,
     ptStep,
     targetScore,
@@ -2175,7 +2679,7 @@ function renderPools() {
       const c = getPoolColors(p);
       d.style.background = c.bg; d.style.color = c.fg;
       d.innerHTML = `<div style="font-size:14px">${on ? "✅ " : ""}${esc(p.label)}</div><div style="font-size:11px;opacity:.92">${rem}/${loaded} left</div>`;
-      d.onclick = () => { on ? selPools.delete(p.id) : selPools.add(p.id); renderPools(); };
+      d.onclick = () => { on ? selPools.delete(p.id) : selPools.add(p.id); renderPools(); saveHostSnapshot(); };
     }
     const targetBox = containers[p.group] || containers.topics;
     if (targetBox) targetBox.appendChild(d);
@@ -2190,6 +2694,7 @@ function setPoolGroup(group, on) {
     }
   }
   renderPools();
+  saveHostSnapshot();
 }
 function stopShotClock() {
   if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
@@ -2201,11 +2706,11 @@ function stopShotClock() {
     document.getElementById("hostClockTxt").classList.remove("clock-urgent");
   }
 }
-function startShotClock() {
+function startShotClock(overrideMs = 0) {
   stopShotClock();
   if (shotClockSec <= 0 || roundScored || activeIdx < 0) return;
   const totalMs = shotClockSec * 1000;
-  clockDeadline = performance.now() + totalMs;
+  clockDeadline = performance.now() + (overrideMs > 0 ? overrideMs : totalMs);
   const wrap = document.getElementById("hostClockWrap");
   const txt = document.getElementById("hostClockTxt");
   const fill = document.getElementById("hostClockFill");
@@ -2240,13 +2745,16 @@ function setShotClock(sec) {
   if (shotClockSec > 0 && activeIdx >= 0 && !roundScored) startShotClock();
   else stopShotClock();
   toast(shotClockSec > 0 ? `⏱️ Shot clock set to ${shotClockSec}s!` : "⏱️ Shot clock turned Off.");
+  saveHostSnapshot();
   broadcastState();
 }
 function revealHint() {
+  if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   if (!curQ || roundScored) return toast("Draw an active question before sending a hint!");
   hintLevel = Math.min(2, hintLevel + 1);
   SFX.hint();
   renderQA();
+  saveHostSnapshot();
   broadcastState();
   toast(hintLevel === 1 ? "🕵️ Level 1 Hint revealed to all players!" : "🕵️ Level 2 Hint revealed to all players!");
 }
@@ -2273,11 +2781,12 @@ function setPointStep(val) {
   if (targetScore > 0) {
     toast(`⚖️ Points set to ${ptStep} • Target Score scaled to ${targetScore} pts!`);
   }
-  renderQA(); renderReferee(); renderScores(); broadcastState();
+  renderQA(); renderReferee(); renderScores(); saveHostSnapshot(); broadcastState();
 }
 function setTargetScore(val) {
   targetScore = Math.max(0, Number(val) || 0);
   toast(targetScore > 0 ? `🎯 Target Score set: First to ${targetScore} pts!` : "🎯 Target Score set to Endless.");
+  saveHostSnapshot();
   broadcastState();
 }
 const SINGLE_WIN_QUIPS = [
@@ -2563,6 +3072,7 @@ function startNewMatchFromPodium() {
   broadcastState();
 }
 function nextQuestion(forcedPoolId) {
+  if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   let activeIds = (forcedPoolId && DB[forcedPoolId] && DB[forcedPoolId].length > 0)
     ? [forcedPoolId]
     : [...selPools].filter(id => DB[id] && DB[id].length > 0);
@@ -2592,9 +3102,11 @@ function renderQA() {
   const warnBar = document.getElementById("hostAgeWarnBar");
   const hintBox = document.getElementById("hostHintPreview");
   const hintBtn = document.getElementById("hintBtn");
+  const nextQBtn = document.getElementById("nextQBtn");
+  if (nextQBtn) nextQBtn.disabled = !!gamePaused;
   if (hintBtn) {
     hintBtn.textContent = hintLevel === 0 ? "🕵️ Hint" : hintLevel === 1 ? "🕵️ More Hint" : "🕵️ Max Hint";
-    hintBtn.disabled = !curQ || roundScored || hintLevel >= 2;
+    hintBtn.disabled = gamePaused || !curQ || roundScored || hintLevel >= 2;
   }
   if (hintBox) {
     if (hintLevel > 0 && curQ && !roundScored) {
@@ -2645,22 +3157,25 @@ function renderQA() {
   }
 }
 function toggleArm() {
+  if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   if (roundScored) return toast("Points already awarded! Tap Reset Buzzers or Next Question.");
   armed = !armed;
   if (armed) { armedAtMs = performance.now(); SFX.unlock(); }
   else { armedAtMs = 0; }
-  renderReferee(); broadcastState();
+  renderReferee(); saveHostSnapshot(); broadcastState();
 }
 function unlockAllAges() {
+  if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   if (!isAgeQuestion(curQ) || roundScored) return;
   ageLockActive = false;
   armed = true;
   armedAtMs = performance.now();
   SFX.unlock();
   toast("🌍 All buzzers unlocked! Every remaining player can buzz in now!");
-  renderQA(); renderReferee(); broadcastState();
+  renderQA(); renderReferee(); saveHostSnapshot(); broadcastState();
 }
 function resetBuzzers(armNow, silentUnlock) {
+  if (gamePaused && !silentUnlock) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   buzzOrder = []; activeIdx = -1; eliminated.clear();
   roundScored = false; roundWinnerId = null; roundAwardedPts = 0; roundWasDouble = false;
   hintLevel = 0; pickingPlayerId = null;
@@ -2669,9 +3184,10 @@ function resetBuzzers(armNow, silentUnlock) {
   armed = !!armNow;
   armedAtMs = armed ? performance.now() : 0;
   if (armed && !silentUnlock) SFX.unlock();
-  renderQA(); renderReferee(); broadcastState();
+  renderQA(); renderReferee(); saveHostSnapshot(); broadcastState();
 }
 function judge(correct) {
+  if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   // Hard single-award guard: prevents accidental double clicks from ever awarding points twice
   if (roundScored) return;
   const cur = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
@@ -2717,8 +3233,8 @@ function judge(correct) {
     if (streakBonus > 0) tags.push(`🔥 ${p.correctStreak} STREAK +${streakBonus}`);
     toast(`✅ +${pts} pts awarded to ${p ? (p.avatar || "😎") + " " + p.name : "Player"}${tags.length ? " (" + tags.join(" • ") + ")" : ""}!`);
     renderScores(); renderReferee(); renderQA();
-    if (hitTarget) showPodium(true, true);
-    else broadcastState();
+    if (hitTarget) { saveHostSnapshot(); showPodium(true, true); }
+    else { saveHostSnapshot(); broadcastState(); }
   } else {
     // Wrong answer: 0 points deducted, update streaks & pass to next in runner-up queue
     eliminated.add(cur.id);
@@ -2757,7 +3273,7 @@ function judge(correct) {
         toast(anyEligible ? "Queue empty — buzzers re-opened for remaining players!" : "All players guessed! Tap Next Question or Reset Buzzers.");
       }
     }
-    renderQA(); renderReferee(); renderScores(); broadcastState();
+    renderQA(); renderReferee(); renderScores(); saveHostSnapshot(); broadcastState();
   }
 }
 function renderReferee() {
@@ -2820,18 +3336,18 @@ function renderReferee() {
     jr.classList.add("hidden");
     note.classList.remove("hidden");
   } else {
-    btn.disabled = false;
-    const lockTag = (armed && isAgeQuestion(curQ) && ageLockActive) ? `🔓 ${curQ.label.toUpperCase()} ONLY` : (armed ? "🔓 ARMED" : "🔒 LOCKED");
+    btn.disabled = !!gamePaused;
+    const lockTag = gamePaused ? "⏸️ PAUSED" : ((armed && isAgeQuestion(curQ) && ageLockActive) ? `🔓 ${curQ.label.toUpperCase()} ONLY` : (armed ? "🔓 ARMED" : "🔒 LOCKED"));
     ab.textContent = lockTag;
-    ab.style.background = armed ? "var(--green)" : "var(--pur)";
-    ab.style.color = armed ? "#141414" : "#fff";
+    ab.style.background = gamePaused ? "var(--yel)" : (armed ? "var(--green)" : "var(--pur)");
+    ab.style.color = gamePaused ? "#141414" : (armed ? "#141414" : "#fff");
     btn.textContent = armed ? "🔒 LOCK BUZZERS" : "🔓 UNLOCK BUZZERS";
     btn.style.background = armed ? "var(--btn-next-bg)" : "var(--btn-go-bg)";
     btn.style.color = armed ? "var(--btn-next-fg)" : "var(--btn-go-fg)";
     note.classList.add("hidden");
 
     if (cur && curP) {
-      cBtn.disabled = false; wBtn.disabled = false;
+      cBtn.disabled = !!gamePaused; wBtn.disabled = !!gamePaused;
       spot.style.background = "var(--green)";
       document.getElementById("spotTitle").textContent = (activeIdx > 0 ? `🔥 STEAL ATTEMPT (#${activeIdx + 1})` : "🎉 FIRST ON BUZZER (#1)") + (previewDouble ? " • 🎯 2× ELIGIBLE" : "");
       document.getElementById("spotName").textContent = `${curP.avatar || "😎"} ${curP.name}` + ((curP.correctStreak || 0) >= 3 ? ` • 🔥${curP.correctStreak}` : "");
@@ -2850,6 +3366,9 @@ function renderReferee() {
       jr.classList.add("hidden");
     }
   }
+  const rBuzzBtn = document.getElementById("resetBuzzBtn");
+  if (rBuzzBtn) rBuzzBtn.disabled = !!gamePaused;
+  if (gamePaused && uBtn) uBtn.disabled = true;
 
   const ql = document.getElementById("queueList");
   if (!buzzOrder.length) {
@@ -2866,12 +3385,12 @@ function renderReferee() {
 }
 function adjScore(id, d) {
   const p = players.get(id); if (!p) return;
-  p.score += d; renderScores(); broadcastState();
+  p.score += d; renderScores(); saveHostSnapshot(); broadcastState();
 }
 function removeOfflinePlayer(id) {
   if (!players.has(id) || players.get(id).online) return;
   players.delete(id); conns.delete(id);
-  renderQA(); renderReferee(); renderScores(); broadcastState();
+  renderQA(); renderReferee(); renderScores(); saveHostSnapshot(); broadcastState();
 }
 function resetScores() {
   for (const p of players.values()) {
@@ -2879,7 +3398,7 @@ function resetScores() {
     p.correctCount = 0; p.wrongCount = 0; p.buzzCount = 0; p.falseStarts = 0; p.steals = 0; p.buzzTimes = [];
   }
   pickingPlayerId = null; activePodiumData = null; matchChampionRecorded = false;
-  renderScores(); broadcastState(); toast("All scores & stats reset to 0!");
+  renderScores(); saveHostSnapshot(); broadcastState(); toast("All scores & stats reset to 0!");
 }
 function renderScores() {
   const sl = document.getElementById("scoreList");
@@ -2924,7 +3443,7 @@ function safeSessSet(k, v) {
   try { sessionStorage.setItem(k, String(v)); } catch (e) {}
 }
 let pPeer = null, pConn = null, wakeLock = null, lastActiveId = null, lastWinnerId = null, lastEliminated = false, lastQUid = null, lastFactShown = false, curPState = null;
-const myPid = safeSessGet("watg_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
+let myPid = safeSessGet("watg_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
 safeSessSet("watg_pid", myPid);
 
 let myAges = new Set();
@@ -2932,6 +3451,60 @@ try {
   const savedAges = JSON.parse(safeSessGet("watg_ages") || "[]");
   if (Array.isArray(savedAges)) savedAges.filter(id => AGE_LABEL_MAP.has(id)).forEach(id => myAges.add(id));
 } catch (e) {}
+
+let myAvatar = safeSessGet("watg_avatar") || PLAYER_AVATARS[0];
+if (!PLAYER_AVATARS.includes(myAvatar)) myAvatar = PLAYER_AVATARS[0];
+
+function loadValidPlayerTicket() {
+  try {
+    const raw = safeLocalGet(PLAYER_TICKET_KEY);
+    if (!raw) return null;
+    const t = JSON.parse(raw);
+    if (!t || !t.pid || !t.roomCode) { safeLocalDel(PLAYER_TICKET_KEY); return null; }
+    if (!t.updatedAt || (Date.now() - Number(t.updatedAt)) >= PAUSED_IDLE_MS) {
+      safeLocalDel(PLAYER_TICKET_KEY);
+      return null;
+    }
+    return t;
+  } catch (e) {
+    return null;
+  }
+}
+function savePlayerTicket(patch = {}) {
+  const prev = loadValidPlayerTicket() || {};
+  const next = {
+    pid: patch.pid !== undefined ? patch.pid : (myPid || prev.pid),
+    name: patch.name !== undefined ? patch.name : (document.getElementById("pNameInp")?.value.trim() || prev.name || ""),
+    avatar: patch.avatar !== undefined ? patch.avatar : (myAvatar || prev.avatar || PLAYER_AVATARS[0]),
+    ages: patch.ages !== undefined ? patch.ages : ([...myAges].length ? [...myAges] : (prev.ages || [])),
+    roomCode: patch.roomCode !== undefined ? patch.roomCode : (document.getElementById("pRoomInp")?.value.trim().toUpperCase() || prev.roomCode || ""),
+    leftManually: patch.leftManually !== undefined ? !!patch.leftManually : !!prev.leftManually,
+    updatedAt: Date.now()
+  };
+  if (next.pid) safeSessSet("watg_pid", next.pid);
+  if (Array.isArray(next.ages)) safeSessSet("watg_ages", JSON.stringify(next.ages));
+  if (next.avatar) safeSessSet("watg_avatar", next.avatar);
+  safeLocalSet(PLAYER_TICKET_KEY, JSON.stringify(next));
+  return next;
+}
+(function hydrateSavedPlayerTicket() {
+  const t = loadValidPlayerTicket();
+  if (!t) return;
+  if (t.pid) { myPid = t.pid; safeSessSet("watg_pid", myPid); }
+  if (Array.isArray(t.ages) && t.ages.length) {
+    myAges.clear();
+    t.ages.filter(id => AGE_LABEL_MAP.has(id)).forEach(id => myAges.add(id));
+    safeSessSet("watg_ages", JSON.stringify([...myAges]));
+  }
+  if (t.avatar && PLAYER_AVATARS.includes(t.avatar)) {
+    myAvatar = t.avatar;
+    safeSessSet("watg_avatar", myAvatar);
+  }
+  const nInp = document.getElementById("pNameInp");
+  if (nInp && t.name && !nInp.value) nInp.value = t.name;
+  const rInp = document.getElementById("pRoomInp");
+  if (rInp && t.roomCode && !rInp.value) rInp.value = t.roomCode;
+})();
 
 function renderJoinAgePills() {
   const g = document.getElementById("pJoinAgesGrid");
@@ -2955,9 +3528,6 @@ function renderJoinAgePills() {
   }
 }
 renderJoinAgePills();
-
-let myAvatar = safeSessGet("watg_avatar") || PLAYER_AVATARS[0];
-if (!PLAYER_AVATARS.includes(myAvatar)) myAvatar = PLAYER_AVATARS[0];
 
 function pickAvatar(av) {
   if (!PLAYER_AVATARS.includes(av)) return;
@@ -4928,6 +5498,7 @@ function playWrongScold(ov, mode, extra) {
   }
 
   function drawRefCap(facingSign, capAngle = 0, capSquish = 1) {
+    if (refEra === "rugrats") return;
     ctx.save();
     ctx.rotate(capAngle);
     ctx.scale(1 + (1 - capSquish) * 0.45, capSquish);
@@ -4940,6 +5511,50 @@ function playWrongScold(ov, mode, extra) {
       ctx.fillStyle = "#FF1744"; ctx.fillRect(-20.5, -16, 41, 4.5);
       ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(0, -29); ctx.lineTo(0, -17); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (refEra === "junkyard") {
+      // Mechanic's grease-stained navy shop cap + safety goggles on crown
+      ctx.fillStyle = "#1E3A5F"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.9;
+      ctx.beginPath(); ctx.arc(0, -8, 24.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0F172A";
+      ctx.beginPath(); ctx.ellipse(8.5 * facingSign, -8.5, 19, 5.6, 0.1 * facingSign, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#F59E0B"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, -17, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      [-8.5, 8.5].forEach(gx => {
+        ctx.fillStyle = "rgba(56,189,248,0.68)"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 2.2;
+        rRectPath(ctx, gx - 6.5, -28, 13, 8.5, 3); ctx.fill(); ctx.stroke();
+      });
+      ctx.restore();
+      return;
+    }
+    if (refEra === "steampunk") {
+      // Towering Victorian Brass & Mahogany Stove-Pipe Top Hat with Goggles, Gauge & Exhaust Pipe!
+      ctx.fillStyle = "#9A3412"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+      rRectPath(ctx, 11, -56, 7, 16, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#D97706"; rRectPath(ctx, 9.5, -58, 10, 4, 1.5); ctx.fill(); ctx.stroke();
+      const thG = ctx.createLinearGradient(-18, -54, 18, -10);
+      thG.addColorStop(0, "#7C2D12"); thG.addColorStop(0.5, "#451A03"); thG.addColorStop(1, "#291509");
+      ctx.fillStyle = thG; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+      rRectPath(ctx, -19, -52, 38, 42, 4); ctx.fill(); ctx.stroke();
+      // Wide brim & brass band
+      ctx.fillStyle = "#451A03";
+      ctx.beginPath(); ctx.ellipse(0, -10, 29, 6.2, 0.05 * facingSign, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#F59E0B"; ctx.fillRect(-19, -22, 38, 9); ctx.strokeRect(-19, -22, 38, 9);
+      // Giant emerald-lensed aviator goggles strapped onto top hat
+      [-9, 9].forEach(gx => {
+        ctx.fillStyle = "#14B8A6"; ctx.strokeStyle = "#B45309"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(gx, -22, 7.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.arc(gx - 2.2, -24.2, 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+      // Mini brass cog & pressure gauge dial on crown
+      ctx.fillStyle = "#FEF3C7"; ctx.strokeStyle = "#92400E"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-10, -40, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(-6.5, -43.5); ctx.stroke();
+      ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(8, -39, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
       return;
     }
@@ -4987,7 +5602,23 @@ function playWrongScold(ov, mode, extra) {
     const slx = p0[0] + (p1[0] - p0[0]) * 0.44;
     const sly = p0[1] + (p1[1] - p0[1]) * 0.44;
 
-    // 1. Warm shaded veteran forearm (full arm base under sleeve)
+    if (refEra === "rugrats") {
+      // Shiny peach-plastic bare Cynthia doll arm + circular shoulder ball-joint
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "#240046"; ctx.lineWidth = 10.6;
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+      ctx.strokeStyle = "#FDBA8C"; ctx.lineWidth = 6.2;
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+      ctx.fillStyle = "#FDBA8C"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p0[0], p0[1], 5.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      return;
+    }
+
+    // 1. Warm shaded forearm (full arm base under sleeve)
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     ctx.strokeStyle = "#141414"; ctx.lineWidth = 10.6;
     ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
@@ -5002,17 +5633,20 @@ function playWrongScold(ov, mode, extra) {
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
     ctx.stroke();
 
-    // 2. Tailored striped short-sleeve upper segment + cuff ring
+    // 2. Era sleeve (mechanic coverall, burgundy Victorian coat, or classic striped ref sleeve)
     ctx.strokeStyle = "#141414"; ctx.lineWidth = 13.4;
     ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(slx, sly); ctx.stroke();
-    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 8.8;
+    ctx.strokeStyle = refEra === "junkyard" ? "#1E3A5F" : (refEra === "steampunk" ? "#5C1D24" : "#FFFFFF");
+    ctx.lineWidth = 8.8;
     ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(slx, sly); ctx.stroke();
-    ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(slx, sly); ctx.stroke();
-    // Sleeve hem cuff
+    if (refEra !== "junkyard" && refEra !== "steampunk") {
+      ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(slx, sly); ctx.stroke();
+    }
     const ang = Math.atan2(sly - p0[1], slx - p0[0]);
     const nx = -Math.sin(ang) * 5.2, ny = Math.cos(ang) * 5.2;
-    ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+    ctx.strokeStyle = refEra === "steampunk" ? "#F59E0B" : (refEra === "junkyard" ? "#60A5FA" : "#141414");
+    ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(slx - nx, sly - ny); ctx.lineTo(slx + nx, sly + ny); ctx.stroke();
   }
 
@@ -5020,9 +5654,13 @@ function playWrongScold(ov, mode, extra) {
     ctx.save();
     ctx.translate(gx, gy);
     const gg = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 1, 0, 0, r * 1.15);
-    gg.addColorStop(0, "#FFFFFF");
-    gg.addColorStop(0.68, "#F1F5F9");
-    gg.addColorStop(1, "#CBD5E1");
+    if (refEra === "rugrats") {
+      gg.addColorStop(0, "#FFE4CC"); gg.addColorStop(0.68, "#FDBA8C"); gg.addColorStop(1, "#D68A5C");
+    } else {
+      gg.addColorStop(0, "#FFFFFF");
+      gg.addColorStop(0.68, "#F1F5F9");
+      gg.addColorStop(1, "#CBD5E1");
+    }
     ctx.strokeStyle = "#141414";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -5310,30 +5948,64 @@ function playWrongScold(ov, mode, extra) {
     const walkDir = facingSign >= 0 ? 1 : -1;
     const hipSpread = 11.5 - absFace * 4.5;
 
-    // Anatomically tapered veteran legs helper (turns naturally with ref!)
+    // Anatomically tapered legs helper (adapts to Mechanic coveralls, Steampunk trousers, Cynthia doll legs!)
     const drawLeg = (hipX, rotA, showBareSock, footSide, isTapFoot) => {
       ctx.save();
       ctx.translate(hipX, -28 - bob * 0.4);
       ctx.rotate(rotA);
-      // Tapered muscular calf/knee contour
       const legG = ctx.createLinearGradient(-5, 0, 5, 16);
-      legG.addColorStop(0, "#D99364");
-      legG.addColorStop(0.5, "#F4A261");
-      legG.addColorStop(1, "#C97E50");
+      if (refEra === "junkyard") {
+        legG.addColorStop(0, "#1E3A5F"); legG.addColorStop(1, "#0F172A");
+      } else if (refEra === "steampunk") {
+        legG.addColorStop(0, "#5C3317"); legG.addColorStop(1, "#291509");
+      } else if (refEra === "rugrats") {
+        legG.addColorStop(0, "#FFE4CC"); legG.addColorStop(0.55, "#FDBA8C"); legG.addColorStop(1, "#D68A5C");
+      } else {
+        legG.addColorStop(0, "#D99364");
+        legG.addColorStop(0.5, "#F4A261");
+        legG.addColorStop(1, "#C97E50");
+      }
       ctx.fillStyle = legG; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(-4.8, -1);
-      ctx.quadraticCurveTo(-5.8, 7, -3.4, 14);
-      ctx.lineTo(3.4, 14);
+      ctx.quadraticCurveTo(-5.8, 7, -3.4, refEra === "junkyard" || refEra === "steampunk" ? 20 : 14);
+      ctx.lineTo(3.4, refEra === "junkyard" || refEra === "steampunk" ? 20 : 14);
       ctx.quadraticCurveTo(5.8, 7, 4.8, -1);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
-      // Subtle knee crease
-      ctx.strokeStyle = "rgba(124,45,18,0.35)"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(-2.5, 4); ctx.quadraticCurveTo(0, 5.4, 2.5, 4); ctx.stroke();
+      if (refEra === "rugrats") {
+        // Stiff doll knee ball-joint circle
+        ctx.fillStyle = "#FDBA8C"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 7, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (refEra !== "junkyard" && refEra !== "steampunk") {
+        ctx.strokeStyle = "rgba(124,45,18,0.35)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-2.5, 4); ctx.quadraticCurveTo(0, 5.4, 2.5, 4); ctx.stroke();
+      }
 
       if (showBareSock) {
-        drawStripedSock(frontAmt, walkDir);
+        if (refEra === "rugrats") {
+          ctx.fillStyle = "#FDBA8C"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 2.1;
+          ctx.beginPath(); ctx.ellipse(2, 22, 6.2, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          drawStripedSock(frontAmt, walkDir);
+        }
+      } else if (refEra === "rugrats") {
+        // Bare lower plastic shin + ONE missing hot-pink doll heel!
+        ctx.fillStyle = "#FDBA8C"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 2.1;
+        rRectPath(ctx, -3.5, 13, 7, 9, 2); ctx.fill(); ctx.stroke();
+        if (footSide > 0) {
+          ctx.fillStyle = "#FF2A85"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.ellipse(2, 23, 7.5, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.ellipse(-1, 23, 6.2, 4.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      } else if (refEra === "junkyard" || refEra === "steampunk") {
+        ctx.fillStyle = refEra === "junkyard" ? "#78350F" : "#451A03";
+        ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(walkDir * 2, 23, 8.2, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (refEra === "steampunk") {
+          ctx.fillStyle = "#F59E0B"; ctx.fillRect(-1, 19, 4, 4); ctx.strokeRect(-1, 19, 4, 4);
+        }
       } else {
         const skG = ctx.createLinearGradient(-4, 10, 4, 20);
         skG.addColorStop(0, "#FFFFFF"); skG.addColorStop(1, "#CBD5E1");
@@ -5368,75 +6040,133 @@ function playWrongScold(ov, mode, extra) {
     ctx.translate(0, -34 - bob + slump * 6);
     ctx.rotate(bodyTilt + slump * 0.14);
 
-    // 3D Shaded Pleated Shorts with cuffs & pocket stitch
-    const shrtG = ctx.createLinearGradient(-25, -4, 25, 13);
-    shrtG.addColorStop(0, "#334155");
-    shrtG.addColorStop(0.55, "#1E293B");
-    shrtG.addColorStop(1, "#0F172A");
-    ctx.fillStyle = shrtG; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2;
-    rRectPath(ctx, -25, -4, 50, 18, 6.5); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-22, 10.5); ctx.lineTo(22, 10.5); ctx.stroke();
+    // Lower garment (Cynthia purple mini-skirt, coverall lower, Steampunk breeches, or veteran shorts)
+    if (refEra === "rugrats") {
+      ctx.fillStyle = "#9B5DE5"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-22, -6); ctx.lineTo(22, -6); ctx.lineTo(27, 15); ctx.lineTo(-27, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#5A189A"; ctx.lineWidth = 1.8;
+      [-10, 0, 10].forEach(px => { ctx.beginPath(); ctx.moveTo(px, -4); ctx.lineTo(px * 1.15, 14); ctx.stroke(); });
+    } else {
+      const shrtG = ctx.createLinearGradient(-25, -4, 25, 13);
+      shrtG.addColorStop(0, refEra === "junkyard" ? "#1E3A5F" : (refEra === "steampunk" ? "#5C3317" : "#334155"));
+      shrtG.addColorStop(0.55, refEra === "junkyard" ? "#172554" : (refEra === "steampunk" ? "#451A03" : "#1E293B"));
+      shrtG.addColorStop(1, "#0F172A");
+      ctx.fillStyle = shrtG; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2;
+      rRectPath(ctx, -25, -4, 50, 18, 6.5); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-22, 10.5); ctx.lineTo(22, 10.5); ctx.stroke();
+    }
 
-    // Curved Veteran Torso Silhouette (broad shoulders + gentle veteran paunch)
+    // Torso Silhouette (Cynthia crop top, Mechanic coveralls, Steampunk waistcoat, or striped Ref shirt)
     const torsoPath = () => {
       ctx.beginPath();
-      ctx.moveTo(-24, -45);
-      ctx.quadraticCurveTo(0, -47, 24, -45);
-      ctx.bezierCurveTo(28.5, -34, 29.5, -14, 25, 0);
-      ctx.quadraticCurveTo(0, 2.5, -25, 0);
-      ctx.bezierCurveTo(-29.5, -14, -28.5, -34, -24, -45);
-      ctx.closePath();
+      if (refEra === "rugrats") {
+        ctx.moveTo(-20, -45); ctx.quadraticCurveTo(0, -46, 20, -45);
+        ctx.lineTo(18, -5); ctx.lineTo(-18, -5); ctx.closePath();
+      } else {
+        ctx.moveTo(-24, -45);
+        ctx.quadraticCurveTo(0, -47, 24, -45);
+        ctx.bezierCurveTo(28.5, -34, 29.5, -14, 25, 0);
+        ctx.quadraticCurveTo(0, 2.5, -25, 0);
+        ctx.bezierCurveTo(-29.5, -14, -28.5, -34, -24, -45);
+        ctx.closePath();
+      }
     };
     ctx.save();
     torsoPath(); ctx.clip();
-    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-32, -49, 64, 54);
-    ctx.fillStyle = "#141414";
-    for (let sx = -23; sx <= 23; sx += 10.8) ctx.fillRect(sx, -49, 5.2, 54);
-    // Cylindrical lighting + belly fabric folds + underarm ambient occlusion
+    if (refEra === "junkyard") {
+      ctx.fillStyle = "#1E3A5F"; ctx.fillRect(-32, -49, 64, 54);
+      // Grease smudges & center zip seam
+      ctx.fillStyle = "rgba(15,23,42,0.52)";
+      ctx.beginPath(); ctx.ellipse(-12, -16, 7, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(14, -28, 5, 4, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(0, 0); ctx.stroke();
+    } else if (refEra === "steampunk") {
+      ctx.fillStyle = "#5C1D24"; ctx.fillRect(-32, -49, 64, 54);
+      ctx.fillStyle = "#9A3412";
+      ctx.beginPath(); ctx.moveTo(-14, -47); ctx.lineTo(0, -24); ctx.lineTo(14, -47); ctx.closePath(); ctx.fill();
+    } else if (refEra === "rugrats") {
+      // Exposed doll plastic midriff on lower quarter + bright coral-orange 90s geometric crop top
+      ctx.fillStyle = "#FDBA8C"; ctx.fillRect(-24, -18, 48, 16);
+      ctx.fillStyle = "#FF5938"; ctx.fillRect(-24, -47, 48, 32);
+      ctx.fillStyle = "#00BBF9";
+      ctx.beginPath(); ctx.moveTo(-16, -34); ctx.lineTo(-4, -34); ctx.lineTo(-10, -22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#FFD60A";
+      ctx.beginPath(); ctx.moveTo(5, -26); ctx.lineTo(17, -26); ctx.lineTo(11, -38); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-32, -49, 64, 54);
+      ctx.fillStyle = "#141414";
+      for (let sx = -23; sx <= 23; sx += 10.8) ctx.fillRect(sx, -49, 5.2, 54);
+    }
     const cylG = ctx.createLinearGradient(-29, 0, 29, 0);
     cylG.addColorStop(0, "rgba(255,255,255,0.34)");
     cylG.addColorStop(0.45, "rgba(255,255,255,0.03)");
     cylG.addColorStop(1, "rgba(15,23,42,0.38)");
     ctx.fillStyle = cylG; ctx.fillRect(-30, -49, 60, 54);
-    ctx.strokeStyle = "rgba(15,23,42,0.28)"; ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-18, -12); ctx.quadraticCurveTo(0, -7, 18, -12);
-    ctx.moveTo(-14, -17); ctx.quadraticCurveTo(0, -14, 14, -17);
-    ctx.stroke();
     ctx.restore();
     torsoPath();
     ctx.strokeStyle = "#141414"; ctx.lineWidth = 3.2; ctx.stroke();
 
-    // Chest pocket with embroidered gold badge crest + peeking red & yellow penalty cards
-    ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.6;
-    rRectPath(ctx, 10, -37.5, 7.5, 8.5, 1.5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#FACC15";
-    rRectPath(ctx, 13.5, -36, 6.5, 7.5, 1.5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
-    rRectPath(ctx, 7.5, -32, 13, 11.5, 2.2); ctx.fill(); ctx.stroke();
-    // Tiny embroidered gold whistle/shield pocket badge on left chest
-    ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(-14, -27, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (refEra === "junkyard") {
+      // Stitched white oval "EARL" name patch + wrench poking out of pocket + hanging red shop rag
+      ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(-12, -31, 9.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#141414"; ctx.font = "900 6.5px 'Oswald',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("EARL", -12, -30.5);
+      // Chrome wrench poking from right breast pocket
+      ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(13, -30); ctx.lineTo(18, -42); ctx.stroke();
+      ctx.fillStyle = "#1E3A5F"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
+      rRectPath(ctx, 8, -32, 12, 11, 2); ctx.fill(); ctx.stroke();
+      // Red shop rag hanging at left hip
+      ctx.fillStyle = "#DC2626"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-21, -5); ctx.lineTo(-14, -5); ctx.lineTo(-17, 13); ctx.lineTo(-24, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (refEra === "steampunk") {
+      // Brass waistcoat buttons + draped pocket-watch chain + ruffled white Victorian cravat
+      [-14, -22].forEach(by => {
+        ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(-4.5, by, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(4.5, by, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.strokeStyle = "#FDE047"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -14); ctx.quadraticCurveTo(10, -4, 19, -12); ctx.stroke();
+      ctx.fillStyle = "#FFFBEB"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-9, -44); ctx.lineTo(9, -44); ctx.lineTo(4, -26); ctx.lineTo(-4, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (refEra !== "rugrats") {
+      // Chest pocket with embroidered gold badge crest + peeking red & yellow penalty cards
+      ctx.fillStyle = "#FF1744"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.6;
+      rRectPath(ctx, 10, -37.5, 7.5, 8.5, 1.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FACC15";
+      rRectPath(ctx, 13.5, -36, 6.5, 7.5, 1.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
+      rRectPath(ctx, 7.5, -32, 13, 11.5, 2.2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(-14, -27, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
 
-    // Stitched leather belt with belt loops + shiny 3D brass buckle
-    ctx.fillStyle = "#0F172A"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
-    ctx.fillRect(-26, -6.2, 52, 6.2); ctx.strokeRect(-26, -6.2, 52, 6.2);
-    [-16, 14].forEach(lx => { ctx.fillStyle = "#1E293B"; ctx.fillRect(lx, -7, 3.2, 7.8); ctx.strokeRect(lx, -7, 3.2, 7.8); });
-    const bklG = ctx.createLinearGradient(-6, -7, 6, 1);
-    bklG.addColorStop(0, "#FEF08A"); bklG.addColorStop(0.5, "#FACC15"); bklG.addColorStop(1, "#CA8A04");
-    ctx.fillStyle = bklG; ctx.fillRect(-6, -6.8, 12, 7.4); ctx.strokeRect(-6, -6.8, 12, 7.4);
-    ctx.fillStyle = "#141414"; ctx.fillRect(-1.2, -4.5, 2.4, 2.8);
+    if (refEra !== "rugrats") {
+      // Stitched leather belt with belt loops + shiny 3D brass buckle
+      ctx.fillStyle = "#0F172A"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+      ctx.fillRect(-26, -6.2, 52, 6.2); ctx.strokeRect(-26, -6.2, 52, 6.2);
+      [-16, 14].forEach(lx => { ctx.fillStyle = "#1E293B"; ctx.fillRect(lx, -7, 3.2, 7.8); ctx.strokeRect(lx, -7, 3.2, 7.8); });
+      const bklG = ctx.createLinearGradient(-6, -7, 6, 1);
+      bklG.addColorStop(0, "#FEF08A"); bklG.addColorStop(0.5, "#FACC15"); bklG.addColorStop(1, "#CA8A04");
+      ctx.fillStyle = bklG; ctx.fillRect(-6, -6.8, 12, 7.4); ctx.strokeRect(-6, -6.8, 12, 7.4);
+      ctx.fillStyle = "#141414"; ctx.fillRect(-1.2, -4.5, 2.4, 2.8);
 
-    // Folded white polo V-collar + 2-button placket + 3D metallic pea whistle on braided lanyard
-    ctx.fillStyle = "#F8FAFC"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
-    rRectPath(ctx, -3, -38, 6, 11, 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#CBD5E1";
-    ctx.beginPath(); ctx.arc(0, -34, 1.3, 0, Math.PI * 2); ctx.arc(0, -30, 1.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(-13.5, -45); ctx.lineTo(0, -37); ctx.lineTo(-4.5, -47.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(13.5, -45); ctx.lineTo(0, -37); ctx.lineTo(4.5, -47.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#E11D48"; ctx.lineWidth = 2.7;
+      // Folded white polo V-collar + 2-button placket (hidden behind Steampunk cravat)
+      if (refEra !== "steampunk") {
+        ctx.fillStyle = "#F8FAFC"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
+        rRectPath(ctx, -3, -38, 6, 11, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#CBD5E1";
+        ctx.beginPath(); ctx.arc(0, -34, 1.3, 0, Math.PI * 2); ctx.arc(0, -30, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-13.5, -45); ctx.lineTo(0, -37); ctx.lineTo(-4.5, -47.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(13.5, -45); ctx.lineTo(0, -37); ctx.lineTo(4.5, -47.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = refEra === "rugrats" ? "#9B5DE5" : "#E11D48"; ctx.lineWidth = 2.7;
     ctx.beginPath(); ctx.moveTo(-8.5, -42); ctx.quadraticCurveTo(0, whistleInMouth ? -52 : -23, 8.5, -42); ctx.stroke();
     if (!whistleInMouth) {
       const wg = ctx.createRadialGradient(-1.5, -26.5, 1, 0, -25, 6);
@@ -5514,6 +6244,74 @@ function playWrongScold(ov, mode, extra) {
     ctx.translate(0, -69 + slump * 7);
     ctx.rotate(shakeAngle);
 
+    if (refEra === "rugrats") {
+      // OUTRAGEOUS CYNTHIA DOLL HEAD (spiky yellow tufts, shiny bald scalp plugs, wonky bug-eyes, red lipstick!)
+      const exC = 4 * facingSign;
+      // 4 wild spiky yellow blonde hair tufts sticking out asymmetrically!
+      [[-18, -19, -1.28, 1.05], [-7, -24, -0.38, 1.15], [7, -24, 0.35, 1.10], [19, -18, 1.25, 1.0]].forEach(([hx, hy, rot, sc]) => {
+        ctx.save(); ctx.translate(hx, hy); ctx.rotate(rot); ctx.scale(sc, sc);
+        ctx.fillStyle = "#FFE600"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.moveTo(-4, 4); ctx.lineTo(-7, -15); ctx.lineTo(-1, -10); ctx.lineTo(2, -21); ctx.lineTo(5, -10); ctx.lineTo(8, -14); ctx.lineTo(4, 4); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#CA8A04"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-2, -1); ctx.lineTo(-4, -11); ctx.moveTo(1.5, -1); ctx.lineTo(2, -14); ctx.stroke();
+        ctx.restore();
+      });
+      // Doll ears
+      [-23, 23].forEach(exPos => {
+        ctx.fillStyle = "#FDBA8C"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(exPos, 2, 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      // Round glossy plastic doll head
+      const dG = ctx.createRadialGradient(-7, -9, 3, 0, 0, 27);
+      dG.addColorStop(0, "#FFE4CC"); dG.addColorStop(0.65, "#FDBA8C"); dG.addColorStop(1, "#D68A5C");
+      ctx.fillStyle = dG; ctx.strokeStyle = "#240046"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 24.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (redness > 0) {
+        ctx.fillStyle = `rgba(239,68,68,${(redness * 0.55).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.fill();
+      }
+      // Bald doll scalp hair-plug dots + plastic glare
+      ctx.fillStyle = "rgba(36,0,70,0.45)";
+      [[-11, -18], [-3, -20], [5, -19], [12, -17], [0, -14]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(dx, dy, 1.3, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath(); ctx.ellipse(-9, -11, 5.5, 2.5, -0.5, 0, Math.PI * 2); ctx.fill();
+      // Mismatched bug-eyed doll eyes + spiky lashes
+      [[-8.5 + exC * 0.35, 7.2, 1], [8.5 + exC * 0.35, 5.4, -1]].forEach(([exPos, er, dirSign], ei) => {
+        ctx.strokeStyle = "#240046"; ctx.lineWidth = 1.6;
+        [-0.6, 0, 0.6].forEach(la => {
+          ctx.beginPath(); ctx.moveTo(exPos + Math.sin(la) * er, -3 - Math.cos(la) * er);
+          ctx.lineTo(exPos + Math.sin(la) * (er + 4.5), -3 - Math.cos(la) * (er + 4.5)); ctx.stroke();
+        });
+        ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(exPos, -3, er, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const px = exPos + exC * 0.25 + (ei === 0 ? -1.4 : 1.7);
+        const py = -3 + (ei === 0 ? -0.9 : 1.2);
+        ctx.fillStyle = "#00BBF9"; ctx.beginPath(); ctx.arc(px, py, er * 0.44, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#240046"; ctx.beginPath(); ctx.arc(px, py, er * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(px - 1, py - 1, 1.2, 0, Math.PI * 2); ctx.fill();
+      });
+      // Rosy pink doll blush & pointy nose
+      ctx.fillStyle = "rgba(255,77,141,0.55)";
+      ctx.beginPath(); ctx.arc(-14.5, 6.5, 4.4, 0, Math.PI * 2); ctx.arc(14.5, 6.5, 4.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#F4A261"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(exC * 0.4, 1); ctx.lineTo(exC * 0.4 + 3.5, 5.5); ctx.lineTo(exC * 0.4 - 2.5, 5.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Wide bright-red lipstick grin (or whistle in mouth!)
+      if (whistleInMouth) {
+        ctx.fillStyle = "#FFD60A"; ctx.strokeStyle = "#240046"; ctx.lineWidth = 2.4;
+        rRectPath(ctx, -2, 10, 16, 7, 3); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-3, 14, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        const talkOpen = talkT > 0 ? (0.3 + 0.7 * Math.abs(Math.sin(talkT * 18))) : 0;
+        ctx.strokeStyle = "#FF1744"; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(exC * 0.3, 10, 10.5, 0.25, Math.PI - 0.25); ctx.stroke();
+        if (talkOpen > 0.1) {
+          ctx.fillStyle = "#7F1D1D"; ctx.strokeStyle = "#FF1744"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(exC * 0.3, 14.5, 7.5, 2.5 + talkOpen * 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      }
+      ctx.restore(); // head (Cynthia!)
+    } else {
     // Sculpted Left & Right Old-Man Ears (outer helix + antihelix fold + silver ear hair)
     [-24.5, 24.5].forEach((exPos, idx) => {
       const side = idx ? 1 : -1;
@@ -5658,9 +6456,14 @@ function playWrongScold(ov, mode, extra) {
     ctx.moveTo(1.4 + ex * 0.3, -9.5); ctx.lineTo(1.8 + ex * 0.3, -4.5);
     ctx.stroke();
 
-    // Half-Moon Reading Glasses (50s/80s90s), Hippie Shades (60s), Aviators (70s), Cyber Visor (00+) & Headband
+    // Half-Moon Reading Glasses (50s/80s90s), Hippie Shades (60s), Aviators (70s), Cyber Visor (00+), Monocle (steampunk), Grease (junkyard)
     const glShift = ex * 0.35;
-    if (refEra === "60s") {
+    if (refEra === "junkyard") {
+      // Dark motor-oil grease smudges on cheek & nose bridge
+      ctx.fillStyle = "rgba(15,23,42,0.58)";
+      ctx.beginPath(); ctx.ellipse(-13.5, 8.5, 5.5, 2.2, 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(12, 4, 4.2, 1.8, -0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (refEra === "60s") {
       // 1960s Flower-Child Tie-Dye Peace Headband
       const hb = ctx.createLinearGradient(-22, -13, 22, -13);
       hb.addColorStop(0, "#FF6D00"); hb.addColorStop(0.35, "#FFD600"); hb.addColorStop(0.7, "#00F59B"); hb.addColorStop(1, "#EC4899");
@@ -5673,7 +6476,16 @@ function playWrongScold(ov, mode, extra) {
       ctx.fillStyle = sb; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8;
       rRectPath(ctx, -22, -15.5, 44, 5.5, 2.5); ctx.fill(); ctx.stroke();
     }
-    if (refEra === "00+") {
+    if (refEra === "junkyard") {
+      // Goggles stay perched up on mechanic cap
+    } else if (refEra === "steampunk") {
+      // Glowing cyan/emerald Victorian brass monocle + dangling gold chain over right eye
+      const mx = 7.6 + glShift;
+      ctx.fillStyle = "rgba(20,184,166,0.42)"; ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(mx, -0.4, 7.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(mx + 7.6, 1); ctx.quadraticCurveTo(mx + 13, 12, mx + 9, 25); ctx.stroke();
+    } else if (refEra === "00+") {
       // 2000s+ Cyberpunk Glowing Cyan/Neon-Green Visor
       const vg = ctx.createLinearGradient(-16 + glShift, -5, 16 + glShift, 5);
       vg.addColorStop(0, "rgba(0,240,255,0.85)"); vg.addColorStop(1, "rgba(0,255,102,0.85)");
@@ -5768,21 +6580,34 @@ function playWrongScold(ov, mode, extra) {
       }
     }
 
-    // Lush Layered White/Silver-Gray Walrus Mustache (twitches when talking/fuming!)
+    // Lush Layered Walrus Mustache (or extra-wide curled Steampunk Victorian Handlebar!)
     const stacheBounce = (talkT > 0 ? Math.sin(talkT * 24) * 1.4 : 0) + (redness > 0.4 ? Math.sin(redness * 40) * 0.8 : 0);
     const msG = ctx.createLinearGradient(0, 6, 0, 18);
     msG.addColorStop(0, "#FFFFFF");
     msG.addColorStop(0.62, "#E2E8F0");
     msG.addColorStop(1, "#94A3B8");
     ctx.fillStyle = msG; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(ex * 0.4, 7.4 + stacheBounce);
-    ctx.bezierCurveTo(ex * 0.4 + 9.5, 5.4 + stacheBounce, 16.5 + ex * 0.3, 10 + stacheBounce, 16.2 + ex * 0.3, 16 + stacheBounce);
-    ctx.quadraticCurveTo(8 + ex * 0.3, 17.5 + stacheBounce, ex * 0.4, 12.4 + stacheBounce);
-    ctx.quadraticCurveTo(-8 + ex * 0.3, 17.5 + stacheBounce, -16.2 + ex * 0.3, 16 + stacheBounce);
-    ctx.bezierCurveTo(-16.5 + ex * 0.3, 10 + stacheBounce, ex * 0.4 - 9.5, 5.4 + stacheBounce, ex * 0.4, 7.4 + stacheBounce);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
+    if (refEra === "steampunk") {
+      ctx.beginPath();
+      ctx.moveTo(ex * 0.4, 7.5 + stacheBounce);
+      ctx.bezierCurveTo(12, 5 + stacheBounce, 24, 15 + stacheBounce, 28, 7 + stacheBounce);
+      ctx.bezierCurveTo(30, 2 + stacheBounce, 23, 2 + stacheBounce, 23, 6.5 + stacheBounce);
+      ctx.quadraticCurveTo(12, 13 + stacheBounce, ex * 0.4, 11.5 + stacheBounce);
+      ctx.quadraticCurveTo(-12, 13 + stacheBounce, -23, 6.5 + stacheBounce);
+      ctx.bezierCurveTo(-23, 2 + stacheBounce, -30, 2 + stacheBounce, -28, 7 + stacheBounce);
+      ctx.bezierCurveTo(-24, 15 + stacheBounce, -12, 5 + stacheBounce, ex * 0.4, 7.5 + stacheBounce);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(ex * 0.4, 7.4 + stacheBounce);
+      ctx.bezierCurveTo(ex * 0.4 + 9.5, 5.4 + stacheBounce, 16.5 + ex * 0.3, 10 + stacheBounce, 16.2 + ex * 0.3, 16 + stacheBounce);
+      ctx.quadraticCurveTo(8 + ex * 0.3, 17.5 + stacheBounce, ex * 0.4, 12.4 + stacheBounce);
+      ctx.quadraticCurveTo(-8 + ex * 0.3, 17.5 + stacheBounce, -16.2 + ex * 0.3, 16 + stacheBounce);
+      ctx.bezierCurveTo(-16.5 + ex * 0.3, 10 + stacheBounce, ex * 0.4 - 9.5, 5.4 + stacheBounce, ex * 0.4, 7.4 + stacheBounce);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
     ctx.strokeStyle = "rgba(100,116,139,0.58)"; ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(-4.5 + ex * 0.3, 9.8 + stacheBounce); ctx.lineTo(-9.5 + ex * 0.3, 14.2 + stacheBounce);
@@ -5808,6 +6633,7 @@ function playWrongScold(ov, mode, extra) {
     }
 
     ctx.restore(); // head
+    } // end non-rugrats head
 
     // Right arm + held props
     ctx.save();
@@ -8066,14 +8892,132 @@ function expandRoomStateForMe(rs) {
     pickCategories: (rs.pickingPlayerId === myPid) ? (rs.pickCategories || null) : null
   };
 }
+let lastSyncedHostEra = "", joinProbeBus = null, _probeCode = "";
+const _offlineSeatMap = new Map();
+
+function destroyJoinProbeBus() {
+  if (joinProbeBus) { try { joinProbeBus.destroy(); } catch (e) {} joinProbeBus = null; }
+  _probeCode = "";
+}
+function renderQuickRejoinBanner() {
+  const box = document.getElementById("pQuickRejoinBanner");
+  if (!box) return;
+  const t = loadValidPlayerTicket();
+  if (!t || !t.roomCode || !t.name) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  box.classList.remove("hidden");
+  box.innerHTML = `<button class="btn" style="width:100%;background:var(--yel);color:#141414;font-size:14.5px;padding:10px 12px" onclick="quickRejoinTicket()">⚡ Back in 1 Tap: Rejoin Room <strong>${esc(t.roomCode)}</strong> as ${esc(t.avatar || "😎")} <strong>${esc(t.name)}</strong></button>`;
+}
+function quickRejoinTicket() {
+  const t = loadValidPlayerTicket();
+  if (!t || !t.roomCode) return;
+  myPid = t.pid;
+  document.getElementById("pRoomInp").value = t.roomCode;
+  document.getElementById("pNameInp").value = t.name || "Player";
+  if (t.avatar && PLAYER_AVATARS.includes(t.avatar)) { myAvatar = t.avatar; renderJoinAvatars(); }
+  if (Array.isArray(t.ages) && t.ages.length) {
+    myAges.clear();
+    t.ages.filter(id => AGE_LABEL_MAP.has(id)).forEach(id => myAges.add(id));
+    renderJoinAgePills();
+  }
+  joinRoom(false, false, t.pid);
+}
+function renderOfflineSeatsBar(list, code) {
+  const box = document.getElementById("pReclaimBox");
+  if (!box) return;
+  _offlineSeatMap.clear();
+  if (!Array.isArray(list) || !list.length) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  list.forEach(item => _offlineSeatMap.set(item.id, item));
+  box.classList.remove("hidden");
+  box.innerHTML = `<div style="margin-bottom:6px">🪑 Disconnected players in Room <strong>${esc(code)}</strong> — tap your name to jump back in with your score:</div>` +
+    `<div style="display:flex;flex-wrap:wrap;gap:6px">` +
+    list.map(item => `<button type="button" class="btn" style="padding:5px 10px;font-size:12.5px;background:var(--yel);color:#141414" onclick="reclaimSeat('${esc(item.id)}')">${esc(item.avatar || "😎")} ${esc(item.name)} (${item.score || 0} pts)</button>`).join("") +
+    `</div>`;
+}
+function reclaimSeat(seatId) {
+  const item = _offlineSeatMap.get(seatId);
+  if (!item) return;
+  myPid = item.id;
+  document.getElementById("pNameInp").value = item.name || "Player";
+  if (item.avatar && PLAYER_AVATARS.includes(item.avatar)) { myAvatar = item.avatar; renderJoinAvatars(); }
+  if (Array.isArray(item.ages) && item.ages.length) {
+    myAges.clear();
+    item.ages.filter(id => AGE_LABEL_MAP.has(id)).forEach(id => myAges.add(id));
+    renderJoinAgePills();
+  }
+  joinRoom(false, false, item.id);
+}
+function probeOfflineSeatsForRoom(rawCode) {
+  const code = String(rawCode || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 4);
+  if (code.length < 4) {
+    destroyJoinProbeBus();
+    const box = document.getElementById("pReclaimBox");
+    if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+    return;
+  }
+  if (joinProbeBus && _probeCode === code) {
+    joinProbeBus.send("*", { type: "whoOffline", pid: myPid });
+    return;
+  }
+  destroyJoinProbeBus();
+  _probeCode = code;
+  const selfProbeId = "prb_" + myPid.replace(/[^a-zA-Z0-9]/g, "").slice(-6) + "_" + Math.random().toString(36).slice(2, 5);
+  joinProbeBus = createWssRoomBus(code, "player", selfProbeId, env => {
+    if (!env || !env.payload || playerActive) return;
+    const pl = env.payload;
+    if (pl.type === "offlineList" && pl.room === code) {
+      renderOfflineSeatsBar(pl.list || [], code);
+    } else if (pl.type === "roomState" && Array.isArray(pl.board)) {
+      const off = pl.board.filter(b => !b.online).map(b => ({ id: b.id, name: b.name, avatar: b.avatar, ages: b.ages || [], score: b.score || 0 }));
+      renderOfflineSeatsBar(off, code);
+    }
+  }, isOpen => {
+    if (isOpen && joinProbeBus && _probeCode === code && !playerActive) {
+      joinProbeBus.send("*", { type: "whoOffline", pid: myPid });
+    }
+  });
+}
+
 function handleIncomingHostState(raw) {
   if (!raw || !raw.type) return;
+  if (raw.type === "roomClosed") {
+    toast(`⏰ Room ${raw.room || ""} closed after inactivity.`);
+    savePlayerTicket({ leftManually: true });
+    leavePlayer(true);
+    return;
+  }
   if (raw.type === "joinAck" || raw.type === "state" || raw.type === "roomState") {
     if (raw.hsid && raw.hsid !== lastHostSid) {
       lastHostSid = raw.hsid;
       lastRxStateSeq = 0;
     }
     if (raw.type === "joinAck") {
+      if (raw.pid && raw.pid !== myPid) {
+        myPid = raw.pid;
+        safeSessSet("watg_pid", myPid);
+      }
+      if (raw.name) document.getElementById("pLiveName").textContent = `${raw.avatar || myAvatar} ${raw.name}`;
+      if (raw.avatar && PLAYER_AVATARS.includes(raw.avatar)) myAvatar = raw.avatar;
+      if (Array.isArray(raw.ages) && raw.ages.length) {
+        myAges.clear();
+        raw.ages.filter(id => AGE_LABEL_MAP.has(id)).forEach(id => myAges.add(id));
+        document.getElementById("pLiveAges").textContent = "🎂 Ages: " + [...myAges].map(id => AGE_LABEL_MAP.get(id) || id).join(" • ");
+      }
+      savePlayerTicket({
+        pid: myPid,
+        name: raw.name || document.getElementById("pNameInp").value.trim() || "Player",
+        avatar: myAvatar,
+        ages: [...myAges],
+        roomCode: document.getElementById("pRoomInp").value.trim().toUpperCase(),
+        leftManually: false
+      });
       renderPlayerState(raw);
       return;
     }
@@ -8161,15 +9105,26 @@ if (typeof navigator !== "undefined" && navigator.connection && typeof navigator
   });
 }
 
-function joinRoom(isReconn, forceRelay = false) {
+function joinRoom(isReconn, forceRelay = false, explicitReclaimPid = "") {
+  destroyJoinProbeBus();
   const rawCode = document.getElementById("pRoomInp").value;
   const code = String(rawCode || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 4);
   document.getElementById("pRoomInp").value = code;
   const name = document.getElementById("pNameInp").value.trim() || "Player";
   if (code.length < 4) return toast("Enter the 4-letter Room Code!");
   if (!myAges.size) return toast("Select at least one Age Range above to join!");
+  if (explicitReclaimPid) {
+    myPid = explicitReclaimPid;
+  } else if (!isReconn) {
+    const t = loadValidPlayerTicket();
+    if (t && t.name && t.name.trim().toLowerCase() !== name.trim().toLowerCase()) {
+      myPid = "p_" + Math.random().toString(36).slice(2, 9);
+    }
+  }
+  safeSessSet("watg_pid", myPid);
+  safeSessSet("watg_active_role", "player");
   const agesArr = [...myAges];
-  safeSessSet("watg_ages", JSON.stringify(agesArr));
+  savePlayerTicket({ pid: myPid, name, avatar: myAvatar, ages: agesArr, roomCode: code, leftManually: false });
   playerActive = true;
   if (!isReconn && !forceRelay) playerReconnAttempts = 0;
   if (!forceRelay) { SFX.unlock(); vib(35); keepAwake(); }
@@ -8221,7 +9176,7 @@ function joinRoom(isReconn, forceRelay = false) {
 
   const sendJoinPacket = () => {
     if (!playerActive || pConn !== hybridConn) return;
-    hybridConn.send({type: "join", pid: myPid, name, avatar: myAvatar, ages: agesArr});
+    hybridConn.send({type: "join", pid: myPid, reclaimPid: explicitReclaimPid || "", name, avatar: myAvatar, ages: agesArr});
   };
   const completePlayerJoin = () => {
     if (!playerActive || pConn !== hybridConn) return;
@@ -8462,6 +9417,14 @@ function triggerPop(el) {
 }
 function renderPlayerState(s) {
   if (!s || s.type !== "state") return;
+  if (s.era && s.era !== lastSyncedHostEra) {
+    const ei = ERAS.findIndex(x => x.id === s.era);
+    if (ei >= 0) {
+      lastSyncedHostEra = s.era;
+      curEraIdx = ei;
+      applyEra(false);
+    }
+  }
   const isNewQ = !!(s.qUid && s.qUid !== lastQUid);
   curPState = s;
   document.getElementById("pLiveScore").textContent = s.score;
@@ -8616,6 +9579,17 @@ function renderPlayerState(s) {
   const ptsWon = s.awardedPts || s.ptStep || 10;
   const lockedByAge = !!(s.isAgeQ && s.ageLockActive && !s.ageEligible);
 
+  if (s.paused) {
+    syncPlayerClock(0, 0);
+    document.getElementById("catPickModal").classList.add("hidden");
+    document.getElementById("pBuzzer").classList.remove("on-fire");
+    setPad("#334155", "#FFD600", "⏸️", "GAME PAUSED", "Host paused the game — scores saved! Safe to leave/rejoin.");
+    lastActiveId = s.activeId;
+    lastWinnerId = s.winnerId;
+    lastEliminated = !!s.eliminated;
+    return;
+  }
+
   if (s.winnerId) {
     if (s.winnerId === myPid) {
       if (lastWinnerId !== myPid) {
@@ -8673,6 +9647,10 @@ function renderPlayerState(s) {
 document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
   e.preventDefault();
   if (!pConn || !pConn.open || !curPState) return;
+  if (curPState.paused) {
+    SFX.locked();
+    return toast("⏸️ Game is paused by the Host!");
+  }
   if (curPState.isAgeQ && curPState.ageLockActive && !curPState.ageEligible) {
     SFX.locked();
     return toast(`🚫 Locked for ${curPState.qCat} right now!`);
@@ -8699,8 +9677,10 @@ document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
   if (!curPState.armed || curPState.winnerId || curPState.eliminated || curPState.qRank > 0) return;
   pConn.send({type: "buzz"}); SFX.buzz(); vib(40);
 });
-function leavePlayer() {
-  if (pConn) { try { pConn.send({type: "leave", pid: myPid}); } catch (e) {} }
+function leavePlayer(fromRoomClosed = false) {
+  if (!fromRoomClosed && pConn) { try { pConn.send({type: "leave", pid: myPid}); } catch (e) {} }
+  savePlayerTicket({ leftManually: true });
+  safeSessSet("watg_active_role", "");
   playerActive = false;
   clearTimeout(joinTimer); joinTimer = 0;
   clearTimeout(playerReconnTimer); playerReconnTimer = 0;
@@ -8709,6 +9689,7 @@ function leavePlayer() {
   pJoinAcked = false;
   lastHostSid = "";
   lastRxStateSeq = 0;
+  lastSyncedHostEra = "";
   syncPlayerClock(0, 0);
   clearFalseStartPenalty();
   lockedTapCount = 0; falseStartArmed = false; wasArmedBefore = false;
@@ -8728,15 +9709,61 @@ function leavePlayer() {
   document.getElementById("pJoinCard").classList.remove("hidden");
   renderJoinAgePills();
   renderJoinAvatars();
+  renderQuickRejoinBanner();
+  probeOfflineSeatsForRoom(document.getElementById("pRoomInp").value);
+}
+
+function renderHostResumeBanner() {
+  const box = document.getElementById("hostResumeBanner");
+  if (!box) return;
+  const snap = loadValidHostSnapshot();
+  if (!snap) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  const pCnt = Array.isArray(snap.players) ? snap.players.length : 0;
+  box.classList.remove("hidden");
+  box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-weight:800">` +
+    `<span>👑 Active Host Room <strong>${esc(snap.roomCode)}</strong> saved (${pCnt} player${pCnt === 1 ? "" : "s"}${snap.paused ? " • PAUSED" : ""})!</span>` +
+    `<button class="btn" style="background:var(--btn-go-bg);color:var(--btn-go-fg);padding:7px 14px;font-size:14px" onclick="resumeHostRoom()">⚡ Resume Room ${esc(snap.roomCode)}</button>` +
+    `<button class="btn" style="padding:7px 12px;font-size:13px" onclick="startFreshHostRoom()">🆕 New Room</button>` +
+    `</div>`;
+}
+function resumeHostRoom() {
+  window._skipAutoSnap = false;
+  goRole("host");
+}
+function startFreshHostRoom() {
+  window._skipAutoSnap = true;
+  safeLocalDel(HOST_SNAP_KEY);
+  goRole("host");
+  window._skipAutoSnap = false;
 }
 
 const ptInitSel = document.getElementById("ptStepSel");
 if (ptInitSel) { ptStep = [1, 10, 100].includes(+ptInitSel.value) ? +ptInitSel.value : 10; syncTargetScoreOptions(false); }
 eraUiReady = true;
+renderHostResumeBanner();
 /* === 7. AUTO-ROUTING ON LOAD (?room=XXXX) === */
 const urlRoom = new URLSearchParams(location.search).get("room");
+const savedTicketInit = loadValidPlayerTicket();
+const savedRoleInit = safeSessGet("watg_active_role");
 if (urlRoom) {
-  document.getElementById("pRoomInp").value = urlRoom.toUpperCase().slice(0, 4);
+  const cleanUrlRoom = urlRoom.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+  document.getElementById("pRoomInp").value = cleanUrlRoom;
+  goRole("player");
+  if (savedTicketInit && savedTicketInit.roomCode === cleanUrlRoom && !savedTicketInit.leftManually && myAges.size > 0) {
+    joinRoom(true);
+  }
+} else if (savedRoleInit === "host" && loadValidHostSnapshot()) {
+  goRole("host");
+} else if (savedTicketInit && savedTicketInit.roomCode && !savedTicketInit.leftManually && myAges.size > 0) {
+  document.getElementById("pRoomInp").value = savedTicketInit.roomCode;
+  if (savedTicketInit.name) document.getElementById("pNameInp").value = savedTicketInit.name;
+  goRole("player");
+  joinRoom(true);
+} else if (savedRoleInit === "player") {
   goRole("player");
 }
 </script>
