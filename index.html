@@ -17,6 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800&family=Oswald:wght@600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@600;800&family=Righteous&family=Shrikhand&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>if(typeof window.Peer==="undefined"){document.write('<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"><\/script>');}</script>
+<script src="https://cdn.jsdelivr.net/npm/nostr-tools@2.7.2/lib/nostr.bundle.min.js"></script>
+<script>if(typeof window.NostrTools==="undefined"){document.write('<script src="https://unpkg.com/nostr-tools@2.7.2/lib/nostr.bundle.min.js"><\/script>');}</script>
 <style>
 :root{--cyan:#00E5FF;--mag:#FF2A85;--yel:#FFD600;--pur:#9D4EDD;--mint:#00F59B;--cream:#FFF9EB;--card:#FFFFFF;--ink:#141414;--sub-fg:#2A2A2A;--green:#00E676;--red:#FF1744;--shadow:5px 5px 0 var(--ink);--btn-shadow:4px 4px 0 var(--ink);--rad:20px;--topbar-bg:linear-gradient(90deg,#FF2A85 0%,#9D4EDD 50%,#00E5FF 100%);--orange:#FF6D00;--btn-host-bg:var(--yel);--btn-host-fg:var(--ink);--btn-join-bg:var(--cyan);--btn-join-fg:var(--ink);--btn-audit-bg:var(--mint);--btn-audit-fg:var(--ink);--btn-launch-bg:var(--mag);--btn-launch-fg:#fff;--btn-open-bg:var(--mint);--btn-open-fg:var(--ink);--btn-qr-bg:var(--pur);--btn-qr-fg:#fff;--btn-next-bg:var(--yel);--btn-next-fg:var(--ink);--btn-go-bg:var(--mint);--btn-go-fg:var(--ink);--btn-alt-bg:var(--cyan);--btn-alt-fg:var(--ink);--btn-fold-bg:var(--yel);--btn-fold-fg:var(--ink);--btn-correct-fg:var(--ink);--land-host-bg:var(--yel);--land-host-fg:var(--ink);--land-player-bg:var(--cyan);--land-player-fg:var(--ink);--qframe-bg:linear-gradient(135deg,var(--cyan),var(--cream),var(--yel));--fact-bg:#F3E8FF;--fact-accent:#6B21A8;--fact-border:#C084FC;--fact-ink:#3B0764}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1347,7 +1349,365 @@ function buildPeerOpts(forceRelay) {
   };
 }
 const PEER_OPTS = buildPeerOpts(false);
+
+const WSS_MQTT_URLS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081"];
+const WSS_NOSTR_URLS = ["wss://nos.lol", "wss://relay.damus.io", "wss://relay.primal.net"];
+
+function mqttEncLen(n) {
+  const out = [];
+  do {
+    let b = n % 128;
+    n = Math.floor(n / 128);
+    if (n > 0) b |= 128;
+    out.push(b);
+  } while (n > 0);
+  return new Uint8Array(out);
+}
+function mqttDecLen(buf, offset) {
+  let mul = 1, val = 0, idx = offset, b = 0;
+  do {
+    if (idx >= buf.length) return null;
+    b = buf[idx++];
+    val += (b & 127) * mul;
+    mul *= 128;
+    if (mul > 128 * 128 * 128 * 128) return { error: true };
+  } while ((b & 128) !== 0);
+  return { val, next: idx };
+}
+function mqttStr(s) {
+  const utf8 = new TextEncoder().encode(String(s || ""));
+  const out = new Uint8Array(2 + utf8.length);
+  out[0] = (utf8.length >> 8) & 255;
+  out[1] = utf8.length & 255;
+  out.set(utf8, 2);
+  return out;
+}
+function mqttPacket(headerByte, chunks) {
+  let bodyLen = 0;
+  for (const c of chunks) bodyLen += c.length;
+  const rem = mqttEncLen(bodyLen);
+  const pkt = new Uint8Array(1 + rem.length + bodyLen);
+  pkt[0] = headerByte;
+  pkt.set(rem, 1);
+  let pos = 1 + rem.length;
+  for (const c of chunks) { pkt.set(c, pos); pos += c.length; }
+  return pkt;
+}
+function mqttDecodePublish(pkt) {
+  if (!pkt || pkt.length < 4 || (pkt[0] >> 4) !== 3) return null;
+  const dl = mqttDecLen(pkt, 1);
+  if (!dl || dl.error) return null;
+  const pktEnd = dl.next + dl.val;
+  if (pkt.length < pktEnd) return null;
+  let pos = dl.next;
+  if (pos + 2 > pktEnd) return null;
+  const tLen = (pkt[pos] << 8) | pkt[pos + 1];
+  pos += 2;
+  if (pos + tLen > pktEnd) return null;
+  const topic = new TextDecoder().decode(pkt.subarray(pos, pos + tLen));
+  pos += tLen;
+  const qos = (pkt[0] >> 1) & 3;
+  if (qos > 0) {
+    if (pos + 2 > pktEnd) return null;
+    pos += 2;
+  }
+  const payload = new TextDecoder().decode(pkt.subarray(pos, pktEnd));
+  return { topic, payload, pktEnd };
+}
+
+function createWssRoomBus(room, role, selfId, onEnvelope, onStatusChange) {
+  const cleanRoom = String(room || "").trim().toUpperCase();
+  const topic = "watg2026/v2/" + cleanRoom;
+  const tag = "watg2026_" + cleanRoom;
+  const expectedDir = role === "host" ? "c2h" : "h2c";
+  const sendDir = role === "host" ? "h2c" : "c2h";
+  const td = new TextDecoder();
+  let destroyed = false, seq = 0;
+  const seenMids = new Set();
+  const outQueue = [];
+  const mqttConns = new Map();
+  const nostrConns = new Map();
+
+  let nostrSk = null;
+  try {
+    if (window.NostrTools && typeof window.NostrTools.generateSecretKey === "function") {
+      nostrSk = window.NostrTools.generateSecretKey();
+    }
+  } catch (e) {}
+
+  function notifyStatus() {
+    if (typeof onStatusChange === "function") {
+      try { onStatusChange(getOpenCount() > 0, getOpenCount()); } catch (e) {}
+    }
+  }
+
+  function recordMid(mid) {
+    if (seenMids.size > 600) {
+      const keep = Array.from(seenMids).slice(-300);
+      seenMids.clear();
+      for (const k of keep) seenMids.add(k);
+    }
+    seenMids.add(mid);
+  }
+
+  function handleRawJson(jsonStr) {
+    if (destroyed || !jsonStr) return;
+    let env = null;
+    try { env = JSON.parse(jsonStr); } catch (e) { return; }
+    if (!env || env.v !== 2 || env.room !== cleanRoom || env.dir !== expectedDir) return;
+    if (!env.mid || env.from === selfId) return;
+    if (env.to && env.to !== "*" && env.to !== selfId) return;
+    if (seenMids.has(env.mid)) return;
+    recordMid(env.mid);
+    try { onEnvelope(env); } catch (e) {}
+  }
+
+  function flushQueue() {
+    if (destroyed || !outQueue.length || getOpenCount() === 0) return;
+    while (outQueue.length) {
+      const jsonStr = outQueue.shift();
+      publishJson(jsonStr);
+    }
+  }
+
+  function publishJson(jsonStr) {
+    const pkt = mqttPacket(0x30, [mqttStr(topic), new TextEncoder().encode(jsonStr)]);
+    for (const st of mqttConns.values()) {
+      if (st.ready && st.ws && st.ws.readyState === 1) {
+        try { st.ws.send(pkt); } catch (e) {}
+      }
+    }
+    if (nostrSk && window.NostrTools && typeof window.NostrTools.finalizeEvent === "function") {
+      let evMsg = "";
+      try {
+        const signed = window.NostrTools.finalizeEvent({
+          kind: 24726,
+          created_at: Math.floor(Date.now() / 1000),
+          tags: [["t", tag]],
+          content: jsonStr
+        }, nostrSk);
+        evMsg = JSON.stringify(["EVENT", signed]);
+      } catch (e) {}
+      if (evMsg) {
+        for (const st of nostrConns.values()) {
+          if (st.ready && st.ws && st.ws.readyState === 1) {
+            try { st.ws.send(evMsg); } catch (e) {}
+          }
+        }
+      }
+    }
+  }
+
+  function connectMqttUrl(url) {
+    if (destroyed) return;
+    const prev = mqttConns.get(url);
+    if (prev && prev.ws && (prev.ws.readyState === 0 || prev.ws.readyState === 1)) return;
+    const st = { url, ws: null, ready: false, subId: 1, pingTimer: 0, retryTimer: 0, attempts: prev ? prev.attempts : 0, rx: new Uint8Array(0) };
+    mqttConns.set(url, st);
+    try {
+      const ws = new WebSocket(url, "mqtt");
+      ws.binaryType = "arraybuffer";
+      st.ws = ws;
+      ws.onopen = () => {
+        if (destroyed || st.ws !== ws) return;
+        const cid = ("w" + role[0] + selfId.replace(/[^a-zA-Z0-9]/g, "").slice(-8) + Math.random().toString(36).slice(2, 6)).slice(0, 22);
+        const vh = new Uint8Array([0x00, 0x04, 77, 81, 84, 84, 0x04, 0x02, 0x00, 30]);
+        try { ws.send(mqttPacket(0x10, [vh, mqttStr(cid)])); } catch (e) {}
+      };
+      ws.onmessage = ev => {
+        if (destroyed || st.ws !== ws || !(ev.data instanceof ArrayBuffer)) return;
+        const chunk = new Uint8Array(ev.data);
+        const merged = new Uint8Array(st.rx.length + chunk.length);
+        merged.set(st.rx, 0);
+        merged.set(chunk, st.rx.length);
+        st.rx = merged;
+        while (st.rx.length >= 2) {
+          const dl = mqttDecLen(st.rx, 1);
+          if (!dl) break;
+          if (dl.error) { st.rx = new Uint8Array(0); break; }
+          const end = dl.next + dl.val;
+          if (st.rx.length < end) break;
+          const pkt = st.rx.subarray(0, end);
+          st.rx = st.rx.subarray(end);
+          const pType = pkt[0] >> 4;
+          if (pType === 2) {
+            if (pkt.length >= 4 && pkt[3] === 0) {
+              const pid = (st.subId++) & 0xffff || 1;
+              try {
+                ws.send(mqttPacket(0x82, [new Uint8Array([(pid >> 8) & 255, pid & 255]), mqttStr(topic), new Uint8Array([0x00])]));
+              } catch (e) {}
+              st.ready = true;
+              st.attempts = 0;
+              clearInterval(st.pingTimer);
+              st.pingTimer = setInterval(() => {
+                if (!destroyed && st.ws === ws && ws.readyState === 1) {
+                  try { ws.send(new Uint8Array([0xC0, 0x00])); } catch (e) {}
+                }
+              }, 25000);
+              flushQueue();
+              notifyStatus();
+            }
+          } else if (pType === 3) {
+            const dec = mqttDecodePublish(pkt);
+            if (dec && dec.payload) handleRawJson(dec.payload);
+          }
+        }
+      };
+      const onCloseOrErr = () => {
+        if (st.ws !== ws) return;
+        const wasReady = st.ready;
+        st.ready = false;
+        clearInterval(st.pingTimer);
+        st.pingTimer = 0;
+        if (wasReady) notifyStatus();
+        if (!destroyed && !st.retryTimer) {
+          st.attempts++;
+          const delay = Math.min(5000, 1200 + st.attempts * 700);
+          st.retryTimer = setTimeout(() => { st.retryTimer = 0; connectMqttUrl(url); }, delay);
+        }
+      };
+      ws.onclose = onCloseOrErr;
+      ws.onerror = onCloseOrErr;
+    } catch (e) {}
+  }
+
+  function connectNostrUrl(url) {
+    if (destroyed || !nostrSk || !window.NostrTools) return;
+    const prev = nostrConns.get(url);
+    if (prev && prev.ws && (prev.ws.readyState === 0 || prev.ws.readyState === 1)) return;
+    const st = { url, ws: null, ready: false, retryTimer: 0, attempts: prev ? prev.attempts : 0, subId: "w_" + cleanRoom + "_" + Math.random().toString(36).slice(2, 6) };
+    nostrConns.set(url, st);
+    try {
+      const ws = new WebSocket(url);
+      st.ws = ws;
+      ws.onopen = () => {
+        if (destroyed || st.ws !== ws) return;
+        try {
+          ws.send(JSON.stringify(["REQ", st.subId, { kinds: [24726], "#t": [tag], since: Math.floor(Date.now() / 1000) - 60 }]));
+        } catch (e) {}
+        st.ready = true;
+        st.attempts = 0;
+        flushQueue();
+        notifyStatus();
+      };
+      ws.onmessage = ev => {
+        if (destroyed || st.ws !== ws || typeof ev.data !== "string") return;
+        let msg = null;
+        try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        if (Array.isArray(msg) && msg[0] === "EVENT" && msg[2] && msg[2].kind === 24726 && msg[2].content) {
+          handleRawJson(msg[2].content);
+        }
+      };
+      const onCloseOrErr = () => {
+        if (st.ws !== ws) return;
+        const wasReady = st.ready;
+        st.ready = false;
+        if (wasReady) notifyStatus();
+        if (!destroyed && !st.retryTimer) {
+          st.attempts++;
+          const delay = Math.min(5000, 1400 + st.attempts * 700);
+          st.retryTimer = setTimeout(() => { st.retryTimer = 0; connectNostrUrl(url); }, delay);
+        }
+      };
+      ws.onclose = onCloseOrErr;
+      ws.onerror = onCloseOrErr;
+    } catch (e) {}
+  }
+
+  function ensureConnected() {
+    if (destroyed) return;
+    for (const url of WSS_MQTT_URLS) connectMqttUrl(url);
+    for (const url of WSS_NOSTR_URLS) connectNostrUrl(url);
+  }
+
+  function getOpenCount() {
+    let n = 0;
+    for (const st of mqttConns.values()) if (st.ready && st.ws && st.ws.readyState === 1) n++;
+    for (const st of nostrConns.values()) if (st.ready && st.ws && st.ws.readyState === 1) n++;
+    return n;
+  }
+
+  function send(targetId, payload) {
+    if (destroyed) return;
+    const mid = (payload && payload._mid) || (selfId + "_" + (++seq) + "_" + Math.random().toString(36).slice(2, 6));
+    const jsonStr = JSON.stringify({
+      v: 2,
+      room: cleanRoom,
+      dir: sendDir,
+      from: selfId,
+      to: targetId || "*",
+      mid,
+      ts: Date.now(),
+      payload
+    });
+    if (getOpenCount() === 0) {
+      if (outQueue.length >= 10) outQueue.shift();
+      outQueue.push(jsonStr);
+      ensureConnected();
+      return;
+    }
+    publishJson(jsonStr);
+  }
+
+  function destroy() {
+    destroyed = true;
+    outQueue.length = 0;
+    for (const st of mqttConns.values()) {
+      clearInterval(st.pingTimer);
+      clearTimeout(st.retryTimer);
+      try { if (st.ws) st.ws.close(); } catch (e) {}
+    }
+    for (const st of nostrConns.values()) {
+      clearTimeout(st.retryTimer);
+      try { if (st.ws) st.ws.close(); } catch (e) {}
+    }
+    mqttConns.clear();
+    nostrConns.clear();
+  }
+
+  ensureConnected();
+  return {
+    isOpen: () => getOpenCount() > 0,
+    getOpenCount,
+    ensureConnected,
+    send,
+    destroy
+  };
+}
 let hostActive = false, hostHasOpened = false, hostRetryTimer = 0, hostRetryFallback = 0, hostRetryAttempt = 0, hostWatchdog = 0;
+let hostSessionId = "h_" + Math.random().toString(36).slice(2, 8), hostStateSeq = 0, hostRelayBus = null;
+const hostSeenClientMids = new Set();
+
+function makeRelayPlayerConn(pid) {
+  return {
+    _pid: pid,
+    _isRelay: true,
+    open: true,
+    send(msg) {
+      if (hostRelayBus) hostRelayBus.send(pid, msg);
+    }
+  };
+}
+function onHostRelayEnvelope(env) {
+  if (!hostActive || !env || !env.payload) return;
+  const pid = env.payload.pid || env.from;
+  if (!pid) return;
+  const vConn = makeRelayPlayerConn(pid);
+  onHostData(vConn, env.payload);
+}
+function refreshHostOnlinePill() {
+  if (!hostActive) return;
+  const peerUp = !!(hostPeer && !hostPeer.destroyed && hostPeer.open && !hostPeer.disconnected);
+  const relayUp = !!(hostRelayBus && hostRelayBus.isOpen());
+  if (relayUp && !hostHasOpened) hostHasOpened = true;
+  if (peerUp || relayUp) {
+    setHostPill("🟢 Live Online", "#00F59B");
+  } else if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    setHostPill("📡 Offline — Auto-Reconnecting...", "#FFD600");
+  } else {
+    setHostPill(hostHasOpened ? "🔄 Reconnecting..." : "⏳ Connecting...", "#FFD600");
+  }
+}
 function setHostPill(text, bg, fg = "#141414") {
   const pill = document.getElementById("hostPeerPill");
   if (!pill) return;
@@ -1366,7 +1726,7 @@ function scheduleHostReconnect(reason, forceRebuild) {
   clearTimeout(hostRetryFallback);
   if (!hostActive || !roomCode) return;
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    setHostPill("📡 Offline — Auto-Reconnecting...", "#FFD600");
+    refreshHostOnlinePill();
     hostRetryTimer = setTimeout(() => scheduleHostReconnect("offline-poll", true), 5000);
     return;
   }
@@ -1378,12 +1738,17 @@ function reconnectHostNow(forceRebuild) {
   clearTimeout(hostRetryTimer);
   clearTimeout(hostRetryFallback);
   if (!hostActive || !roomCode) return;
+  if (hostRelayBus) hostRelayBus.ensureConnected();
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return scheduleHostReconnect("offline", true);
   }
+  if (typeof Peer === "undefined") {
+    refreshHostOnlinePill();
+    return;
+  }
   const peer = hostPeer;
   if (!forceRebuild && peer && !peer.destroyed && peer.disconnected) {
-    setHostPill("🔄 Reconnecting...", "#FFD600");
+    refreshHostOnlinePill();
     try { peer.reconnect(); } catch (e) { return connectHostBroker(true); }
     hostRetryFallback = setTimeout(() => {
       if (hostActive && hostPeer === peer && (!peer.open || peer.disconnected)) {
@@ -1392,19 +1757,27 @@ function reconnectHostNow(forceRebuild) {
     }, 5000);
     return;
   }
-  if (!forceRebuild && peer && !peer.destroyed && peer.open) return;
+  if (!forceRebuild && peer && !peer.destroyed && peer.open) {
+    refreshHostOnlinePill();
+    return;
+  }
   connectHostBroker(true);
 }
 function connectHostBroker(isRecovery) {
   clearTimeout(hostRetryTimer);
   clearTimeout(hostRetryFallback);
   if (!hostActive || !roomCode) return;
+  if (hostRelayBus) hostRelayBus.ensureConnected();
+  if (typeof Peer === "undefined") {
+    refreshHostOnlinePill();
+    return;
+  }
   if (hostPeer) {
     const oldPeer = hostPeer;
     hostPeer = null;
     try { oldPeer.destroy(); } catch (e) {}
   }
-  setHostPill(isRecovery ? "🔄 Reconnecting..." : "⏳ Connecting...", "#FFD600");
+  refreshHostOnlinePill();
   const peer = new Peer("watg-2026-" + roomCode, buildPeerOpts(false));
   hostPeer = peer;
   peer.on("open", () => {
@@ -1413,16 +1786,16 @@ function connectHostBroker(isRecovery) {
     hostRetryAttempt = 0;
     clearTimeout(hostRetryTimer);
     clearTimeout(hostRetryFallback);
-    setHostPill("🟢 Live Online", "#00F59B");
+    refreshHostOnlinePill();
   });
   peer.on("disconnected", () => {
     if (hostPeer !== peer || peer.destroyed) return;
-    setHostPill("🔄 Reconnecting...", "#FFD600");
+    refreshHostOnlinePill();
     scheduleHostReconnect("disconnected", false);
   });
   peer.on("close", () => {
     if (hostPeer !== peer) return;
-    setHostPill("🔄 Reconnecting...", "#FFD600");
+    refreshHostOnlinePill();
     scheduleHostReconnect("close", true);
   });
   peer.on("error", err => {
@@ -1435,14 +1808,14 @@ function connectHostBroker(isRecovery) {
         scheduleHostReconnect("reclaim", true);
       }
     } else {
-      setHostPill("🔄 Reconnecting...", "#FFD600");
+      refreshHostOnlinePill();
       scheduleHostReconnect((err && err.type) || "error", true);
     }
   });
   peer.on("connection", conn => {
     conn.on("open", () => {
       if (conn._pid && players.has(conn._pid)) {
-        try { conn.send({type: "joinAck", pid: conn._pid}); } catch (e) {}
+        try { conn.send({type: "joinAck", pid: conn._pid, hsid: hostSessionId}); } catch (e) {}
         broadcastState();
       }
     });
@@ -1450,8 +1823,10 @@ function connectHostBroker(isRecovery) {
     conn.on("error", () => {});
     conn.on("close", () => {
       if (conn._pid && conns.get(conn._pid) === conn) {
-        if (players.has(conn._pid)) players.get(conn._pid).online = false;
         conns.delete(conn._pid);
+        const p = players.get(conn._pid);
+        const relayRecent = !!(hostRelayBus && hostRelayBus.isOpen() && p && p.lastRelaySeen && (Date.now() - p.lastRelaySeen < 25000));
+        if (p && !relayRecent) p.online = false;
         updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
       }
     });
@@ -1459,16 +1834,22 @@ function connectHostBroker(isRecovery) {
 }
 function initHost(forceNew) {
   hostActive = true;
-  if (hostPeer && !forceNew && roomCode) return;
+  if (hostPeer && !forceNew && roomCode && hostRelayBus) return;
   clearTimeout(hostRetryTimer);
   clearTimeout(hostRetryFallback);
   if (forceNew) {
     conns.clear();
     hostHasOpened = false;
+    hostStateSeq = 0;
+    hostSeenClientMids.clear();
+    hostSessionId = "h_" + Math.random().toString(36).slice(2, 8);
   }
   if (!roomCode || forceNew) {
     roomCode = randCode();
     hostHasOpened = false;
+    hostStateSeq = 0;
+    hostSeenClientMids.clear();
+    hostSessionId = "h_" + Math.random().toString(36).slice(2, 8);
   }
   hostRetryAttempt = 0;
   document.getElementById("hostCodeLbl").textContent = roomCode;
@@ -1481,14 +1862,40 @@ function initHost(forceNew) {
   renderHostQR();
   keepAwake();
 
+  if (forceNew || !hostRelayBus) {
+    if (hostRelayBus) { try { hostRelayBus.destroy(); } catch (e) {} }
+    hostRelayBus = createWssRoomBus(roomCode, "host", hostSessionId, onHostRelayEnvelope, () => refreshHostOnlinePill());
+  } else {
+    hostRelayBus.ensureConnected();
+  }
+
   if (!hostWatchdog) {
     hostWatchdog = setInterval(() => {
       if (!hostActive || !roomCode) return;
+      if (hostRelayBus) hostRelayBus.ensureConnected();
+      const now = Date.now();
+      let droppedAny = false;
+      for (const [pid, p] of players.entries()) {
+        if (!p.online) continue;
+        const rtc = conns.get(pid);
+        if (rtc && rtc.open) continue;
+        if (now - (p.lastSeen || 0) > 50000) {
+          p.online = false;
+          if (rtc) conns.delete(pid);
+          droppedAny = true;
+        }
+      }
+      if (droppedAny) {
+        updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
+      }
+      refreshHostOnlinePill();
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-      if (!hostPeer || hostPeer.destroyed) {
-        reconnectHostNow(true);
-      } else if (hostPeer.disconnected) {
-        reconnectHostNow(false);
+      if (typeof Peer !== "undefined") {
+        if (!hostPeer || hostPeer.destroyed) {
+          reconnectHostNow(true);
+        } else if (hostPeer.disconnected) {
+          reconnectHostNow(false);
+        }
       }
     }, 10000);
   }
@@ -1501,10 +1908,44 @@ function updateConnCount() {
 }
 function onHostData(conn, msg) {
   if (!msg || !msg.type) return;
-  if (msg.type === "ping") return;
+  if (!conn._isRelay && !conn._pid && msg.pid && players.has(msg.pid)) {
+    conn._pid = msg.pid;
+    conns.set(msg.pid, conn);
+  }
+  if (msg._mid) {
+    if (hostSeenClientMids.has(msg._mid)) return;
+    if (hostSeenClientMids.size > 800) {
+      const keep = Array.from(hostSeenClientMids).slice(-400);
+      hostSeenClientMids.clear();
+      for (const k of keep) hostSeenClientMids.add(k);
+    }
+    hostSeenClientMids.add(msg._mid);
+  }
+  const nowTs = Date.now();
+  if (conn._pid && players.has(conn._pid)) {
+    const existingP = players.get(conn._pid);
+    existingP.lastSeen = nowTs;
+    if (conn._isRelay) existingP.lastRelaySeen = nowTs;
+    if (msg.type === "ping") {
+      if (!existingP.online) {
+        existingP.online = true;
+        updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
+      }
+      return;
+    }
+  } else if (msg.type === "ping") {
+    return;
+  }
+  if (msg.type === "leave" && conn._pid && players.has(conn._pid)) {
+    players.get(conn._pid).online = false;
+    conns.delete(conn._pid);
+    updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
+    return;
+  }
   if (msg.type === "join") {
     const pid = msg.pid || ("p_" + Math.random().toString(36).slice(2, 8));
-    conn._pid = pid; conns.set(pid, conn);
+    conn._pid = pid;
+    if (!conn._isRelay) conns.set(pid, conn);
     const prev = players.get(pid);
     const wasOnline = !!(prev && prev.online);
     const validAges = Array.isArray(msg.ages)
@@ -1527,10 +1968,12 @@ function onHostData(conn, msg) {
       falseStarts: prev ? (prev.falseStarts || 0) : 0,
       steals: prev ? (prev.steals || 0) : 0,
       buzzTimes: prev && Array.isArray(prev.buzzTimes) ? prev.buzzTimes : [],
+      lastSeen: nowTs,
+      lastRelaySeen: conn._isRelay ? nowTs : (prev ? (prev.lastRelaySeen || 0) : 0),
       online: true
     });
     if (conn.open) {
-      try { conn.send({type: "joinAck", pid}); } catch (e) {}
+      try { conn.send({type: "joinAck", pid, hsid: hostSessionId}); } catch (e) {}
     }
     updateConnCount(); renderQA(); renderReferee(); renderScores(); broadcastState();
     if (!wasOnline) {
@@ -1588,6 +2031,7 @@ function buildHintText(ans, level) {
   return `${masked} (${words.length} word${words.length === 1 ? "" : "s"})`;
 }
 function broadcastState() {
+  const seq = ++hostStateSeq;
   const board = getRankedBoard();
   const activeEntry = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
   const activeP = activeEntry ? players.get(activeEntry.id) : null;
@@ -1600,6 +2044,36 @@ function broadcastState() {
     : 0;
   const hintText = (hintLevel > 0 && curQ && !roundScored) ? buildHintText(curQ.a, hintLevel) : "";
   const pickerList = pickingPlayerId ? getPickableCategories() : null;
+  const basePayload = {
+    seq,
+    hsid: hostSessionId,
+    armed,
+    ptStep,
+    targetScore,
+    awardedPts: roundScored ? roundAwardedPts : 0,
+    wasDouble: roundScored ? roundWasDouble : false,
+    isAgeQ,
+    ageLockActive: isAgeQ ? ageLockActive : false,
+    board,
+    activeId: activeEntry ? activeEntry.id : null,
+    activeName,
+    winnerId: roundWinnerId,
+    winnerName,
+    isSteal: activeIdx > 0,
+    qUid: curQ ? curQ.uid : "",
+    qPoolId: curQ ? curQ.poolId : "",
+    qCat: curQ ? curQ.label : "",
+    qBg: curQ ? getPoolColors(curQ).bg : "",
+    qFg: curQ ? getPoolColors(curQ).fg : "",
+    qText: curQ ? curQ.q : "",
+    hintText,
+    clockRemMs,
+    clockTotalSec: shotClockSec,
+    pickingPlayerId,
+    podium: activePodiumData,
+    aText: (roundScored && curQ) ? curQ.a : "",
+    fact: (roundScored && curQ) ? (curQ.fact || "") : ""
+  };
 
   for (const [pid, conn] of conns.entries()) {
     if (!conn.open) continue;
@@ -1607,44 +2081,40 @@ function broadcastState() {
     const pObj = players.get(pid);
     const qIdx = buzzOrder.findIndex(b => b.id === pid);
     const ageEligible = playerMatchesAge(pObj, curQ);
-    conn.send({
-      type: "state",
-      armed,
-      ptStep,
-      targetScore,
-      awardedPts: roundScored ? roundAwardedPts : 0,
-      wasDouble: roundScored ? roundWasDouble : false,
-      isAgeQ,
-      ageLockActive: isAgeQ ? ageLockActive : false,
-      ageEligible,
-      score: me ? me.score : 0,
-      rank: me ? me.rank : 1,
-      tied: me ? me.tied : false,
-      board,
-      activeId: activeEntry ? activeEntry.id : null,
-      activeName,
-      winnerId: roundWinnerId,
-      winnerName,
-      isSteal: activeIdx > 0,
-      eliminated: eliminated.has(pid),
-      wrongStreak: pObj ? (pObj.wrongStreak || 0) : 0,
-      correctStreak: pObj ? (pObj.correctStreak || 0) : 0,
-      qRank: qIdx >= 0 ? qIdx + 1 : 0,
-      delta: qIdx >= 0 ? buzzOrder[qIdx].delta : 0,
-      qUid: curQ ? curQ.uid : "",
-      qPoolId: curQ ? curQ.poolId : "",
-      qCat: curQ ? curQ.label : "",
-      qBg: curQ ? getPoolColors(curQ).bg : "",
-      qFg: curQ ? getPoolColors(curQ).fg : "",
-      qText: curQ ? curQ.q : "",
-      hintText,
-      clockRemMs,
-      clockTotalSec: shotClockSec,
-      pickingPlayerId,
-      pickCategories: (pid === pickingPlayerId) ? pickerList : null,
-      podium: activePodiumData,
-      aText: (roundScored && curQ) ? curQ.a : "",
-      fact: (roundScored && curQ) ? (curQ.fact || "") : ""
+    try {
+      conn.send({
+        ...basePayload,
+        type: "state",
+        ageEligible,
+        score: me ? me.score : 0,
+        rank: me ? me.rank : 1,
+        tied: me ? me.tied : false,
+        eliminated: eliminated.has(pid),
+        wrongStreak: pObj ? (pObj.wrongStreak || 0) : 0,
+        correctStreak: pObj ? (pObj.correctStreak || 0) : 0,
+        qRank: qIdx >= 0 ? qIdx + 1 : 0,
+        delta: qIdx >= 0 ? buzzOrder[qIdx].delta : 0,
+        pickCategories: (pid === pickingPlayerId) ? pickerList : null
+      });
+    } catch (e) {}
+  }
+
+  if (hostRelayBus) {
+    const playerStats = {};
+    for (const [pid, pObj] of players.entries()) {
+      playerStats[pid] = {
+        ageEligible: playerMatchesAge(pObj, curQ),
+        wrongStreak: pObj.wrongStreak || 0,
+        correctStreak: pObj.correctStreak || 0
+      };
+    }
+    hostRelayBus.send("*", {
+      ...basePayload,
+      type: "roomState",
+      eliminatedIds: [...eliminated],
+      buzzOrder: buzzOrder.map(b => ({ id: b.id, delta: b.delta })),
+      playerStats,
+      pickCategories: pickerList
     });
   }
 }
@@ -7178,6 +7648,52 @@ async function keepAwake() {
   } catch (e) {}
 }
 let playerActive = false, joinTimer = 0, playerReconnTimer = 0, playerReconnAttempts = 0, playerPingInterval = 0, netSwitchDebounce = 0, joinHandshakeTimer = 0, pJoinAcked = false;
+let playerRelayBus = null, pRtcConn = null, pMsgSeq = 0, lastHostSid = "", lastRxStateSeq = 0;
+
+function expandRoomStateForMe(rs) {
+  if (!rs || rs.type !== "roomState") return rs;
+  const board = Array.isArray(rs.board) ? rs.board : [];
+  const me = board.find(b => b.id === myPid);
+  const bo = Array.isArray(rs.buzzOrder) ? rs.buzzOrder : [];
+  const qIdx = bo.findIndex(b => b.id === myPid);
+  const stats = (rs.playerStats && rs.playerStats[myPid]) ? rs.playerStats[myPid] : null;
+  const elimArr = Array.isArray(rs.eliminatedIds) ? rs.eliminatedIds : [];
+  return {
+    ...rs,
+    type: "state",
+    ageEligible: stats ? !!stats.ageEligible : true,
+    score: me ? me.score : 0,
+    rank: me ? me.rank : 1,
+    tied: me ? !!me.tied : false,
+    eliminated: elimArr.includes(myPid),
+    wrongStreak: stats ? (stats.wrongStreak || 0) : 0,
+    correctStreak: stats ? (stats.correctStreak || 0) : 0,
+    qRank: qIdx >= 0 ? qIdx + 1 : 0,
+    delta: qIdx >= 0 ? bo[qIdx].delta : 0,
+    pickCategories: (rs.pickingPlayerId === myPid) ? (rs.pickCategories || null) : null
+  };
+}
+function handleIncomingHostState(raw) {
+  if (!raw || !raw.type) return;
+  if (raw.type === "joinAck" || raw.type === "state" || raw.type === "roomState") {
+    if (raw.hsid && raw.hsid !== lastHostSid) {
+      lastHostSid = raw.hsid;
+      lastRxStateSeq = 0;
+    }
+    if (raw.type === "joinAck") {
+      renderPlayerState(raw);
+      return;
+    }
+    const s = raw.type === "roomState" ? expandRoomStateForMe(raw) : raw;
+    if (typeof s.seq === "number" && s.seq > 0) {
+      if (s.seq <= lastRxStateSeq) return;
+      lastRxStateSeq = s.seq;
+    }
+    renderPlayerState(s);
+    return;
+  }
+  renderPlayerState(raw);
+}
 
 function schedulePlayerAutoReconnect(delayMs = 3500) {
   clearTimeout(playerReconnTimer);
@@ -7186,9 +7702,10 @@ function schedulePlayerAutoReconnect(delayMs = 3500) {
     setPad("#9D4EDD", "#fff", "📡", "OFFLINE", "Auto-reconnecting when signal returns...");
     return;
   }
+  if (playerRelayBus) playerRelayBus.ensureConnected();
   if (playerReconnAttempts >= 25) return;
   playerReconnTimer = setTimeout(() => {
-    if (!playerActive || (pConn && pConn.open)) return;
+    if (!playerActive || (pConn && pConn.open && pJoinAcked)) return;
     playerReconnAttempts++;
     joinRoom(true);
   }, delayMs);
@@ -7197,17 +7714,19 @@ function schedulePlayerAutoReconnect(delayMs = 3500) {
 function handleNetworkResume(delayMs = 800) {
   if (hostActive && roomCode) {
     hostRetryAttempt = 0;
-    setHostPill("🔄 Network Changed — Reconnecting...", "#FFD600");
+    if (hostRelayBus) hostRelayBus.ensureConnected();
+    refreshHostOnlinePill();
     clearTimeout(hostRetryTimer);
     hostRetryTimer = setTimeout(() => connectHostBroker(true), delayMs);
   }
   if (playerActive) {
     playerReconnAttempts = 0;
+    if (playerRelayBus) playerRelayBus.ensureConnected();
     const liveShown = !document.getElementById("pLiveCard").classList.contains("hidden");
     if (liveShown || isReconnPending()) {
       clearTimeout(playerReconnTimer);
       playerReconnTimer = setTimeout(() => {
-        if (playerActive && (!pConn || !pConn.open)) joinRoom(true);
+        if (playerActive && (!pConn || !pConn.open || !pJoinAcked)) joinRoom(true);
       }, delayMs + 500);
     }
   }
@@ -7219,11 +7738,18 @@ function isReconnPending() {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     if (pConn || (hostActive && roomCode)) keepAwake();
-    if (hostActive && roomCode && (!hostPeer || hostPeer.destroyed || hostPeer.disconnected)) {
-      reconnectHostNow(false);
+    if (hostActive && roomCode) {
+      if (hostRelayBus) hostRelayBus.ensureConnected();
+      if (typeof Peer !== "undefined" && (!hostPeer || hostPeer.destroyed || hostPeer.disconnected)) {
+        reconnectHostNow(false);
+      }
+      refreshHostOnlinePill();
     }
-    if (playerActive && (!pConn || !pConn.open) && !document.getElementById("pLiveCard").classList.contains("hidden")) {
-      schedulePlayerAutoReconnect(800);
+    if (playerActive) {
+      if (playerRelayBus) playerRelayBus.ensureConnected();
+      if ((!pConn || !pConn.open) && !document.getElementById("pLiveCard").classList.contains("hidden")) {
+        schedulePlayerAutoReconnect(800);
+      }
     }
   }
 });
@@ -7249,10 +7775,6 @@ function joinRoom(isReconn, forceRelay = false) {
   const name = document.getElementById("pNameInp").value.trim() || "Player";
   if (code.length < 4) return toast("Enter the 4-letter Room Code!");
   if (!myAges.size) return toast("Select at least one Age Range above to join!");
-  if (typeof Peer === "undefined") {
-    document.getElementById("pJoinMsg").textContent = "Multiplayer library blocked or offline — check connection/content blockers and reload.";
-    return toast("Unable to load PeerJS!");
-  }
   const agesArr = [...myAges];
   safeSessSet("watg_ages", JSON.stringify(agesArr));
   playerActive = true;
@@ -7260,14 +7782,16 @@ function joinRoom(isReconn, forceRelay = false) {
   if (!forceRelay) { SFX.unlock(); vib(35); keepAwake(); }
   const liveShown = !document.getElementById("pLiveCard").classList.contains("hidden");
   document.getElementById("pJoinMsg").textContent = forceRelay
-    ? ("Trying iOS / Firewall Relay for Room " + code + "...")
+    ? ("Connecting via Multi-Relay for Room " + code + "...")
     : ("Connecting to Room " + code + "...");
   if (liveShown) setPad("#9D4EDD", "#fff", "🔄", "RECONNECTING...", (forceRelay ? "Using relay for Room " : "Joining Room ") + code + "...");
-  clearTimeout(joinTimer);
-  clearTimeout(playerReconnTimer);
-  clearInterval(playerPingInterval);
-  clearInterval(joinHandshakeTimer);
+  clearTimeout(joinTimer); joinTimer = 0;
+  clearTimeout(playerReconnTimer); playerReconnTimer = 0;
+  clearInterval(playerPingInterval); playerPingInterval = 0;
+  clearInterval(joinHandshakeTimer); joinHandshakeTimer = 0;
   pJoinAcked = false;
+  lastHostSid = "";
+  lastRxStateSeq = 0;
   if (pConn) {
     const oldConn = pConn;
     pConn = null;
@@ -7278,17 +7802,95 @@ function joinRoom(isReconn, forceRelay = false) {
     pPeer = null;
     try { oldPeer.destroy(); } catch (e) {}
   }
-  const activePeer = new Peer(buildPeerOpts(!!forceRelay));
-  pPeer = activePeer;
-  const timeoutMs = forceRelay ? 9500 : 5500;
-  joinTimer = setTimeout(() => {
-    if (pPeer !== activePeer || !playerActive) return;
-    if (!pConn || !pConn.open) {
-      if (!forceRelay) {
-        document.getElementById("pJoinMsg").textContent = "Switching to iOS / Firewall Relay for Room " + code + "...";
-        joinRoom(isReconn, true);
-        return;
+
+  let joinedUiShown = false;
+  const hybridConn = {
+    _room: code,
+    get open() {
+      return !!((pRtcConn && pRtcConn.open) || (playerRelayBus && playerRelayBus.isOpen()));
+    },
+    send(msg) {
+      if (!msg || typeof msg !== "object") return;
+      const out = msg._mid ? msg : { ...msg, _mid: myPid + "_" + (++pMsgSeq) + "_" + Math.random().toString(36).slice(2, 6) };
+      if (pRtcConn && pRtcConn.open) {
+        try { pRtcConn.send(out); } catch (e) {}
       }
+      if (playerRelayBus) {
+        playerRelayBus.send("*", out);
+      }
+    },
+    close() {
+      if (pRtcConn) { try { pRtcConn.close(); } catch (e) {} pRtcConn = null; }
+      if (playerRelayBus) { try { playerRelayBus.destroy(); } catch (e) {} playerRelayBus = null; }
+    }
+  };
+  pConn = hybridConn;
+
+  const sendJoinPacket = () => {
+    if (!playerActive || pConn !== hybridConn) return;
+    hybridConn.send({type: "join", pid: myPid, name, avatar: myAvatar, ages: agesArr});
+  };
+  const completePlayerJoin = () => {
+    if (!playerActive || pConn !== hybridConn) return;
+    clearTimeout(joinTimer);
+    clearTimeout(playerReconnTimer);
+    playerReconnAttempts = 0;
+    document.getElementById("pJoinMsg").textContent = "";
+    if (!joinedUiShown) {
+      joinedUiShown = true;
+      document.getElementById("pJoinCard").classList.add("hidden");
+      document.getElementById("pLiveCard").classList.remove("hidden");
+      document.getElementById("reconnBtn").classList.add("hidden");
+      document.getElementById("pLiveRoom").textContent = code;
+      document.getElementById("pLiveName").textContent = `${myAvatar} ${name}`;
+      document.getElementById("pLiveAges").textContent = "🎂 Ages: " + agesArr.map(id => AGE_LABEL_MAP.get(id) || id).join(" • ");
+    } else {
+      document.getElementById("reconnBtn").classList.add("hidden");
+    }
+    if (!playerPingInterval) {
+      playerPingInterval = setInterval(() => {
+        if (playerActive && pConn === hybridConn && pConn.open) {
+          try { pConn.send({type: "ping"}); } catch (e) {}
+        }
+      }, 15000);
+    }
+  };
+
+  playerRelayBus = createWssRoomBus(code, "player", myPid, env => {
+    if (!playerActive || pConn !== hybridConn || !env || !env.payload) return;
+    const msg = env.payload;
+    if (msg && (msg.type === "joinAck" || msg.type === "state" || msg.type === "roomState")) {
+      pJoinAcked = true;
+      clearInterval(joinHandshakeTimer);
+      completePlayerJoin();
+    }
+    handleIncomingHostState(msg);
+  }, isOpen => {
+    if (!playerActive || pConn !== hybridConn) return;
+    if (isOpen && !pJoinAcked) {
+      document.getElementById("pJoinMsg").textContent = "Relay connected — reaching Host in Room " + code + "...";
+      sendJoinPacket();
+    } else if (!isOpen && (!pRtcConn || !pRtcConn.open) && !document.getElementById("pLiveCard").classList.contains("hidden")) {
+      document.getElementById("reconnBtn").classList.remove("hidden");
+      setPad("#9D4EDD", "#fff", "📡", "RECONNECTING...", "Connection lost — retrying automatically");
+      schedulePlayerAutoReconnect(3000);
+    }
+  });
+
+  sendJoinPacket();
+  let joinTries = 0;
+  joinHandshakeTimer = setInterval(() => {
+    if (pJoinAcked || !playerActive || pConn !== hybridConn || joinTries >= 10) {
+      clearInterval(joinHandshakeTimer);
+      return;
+    }
+    joinTries++;
+    sendJoinPacket();
+  }, 850);
+
+  joinTimer = setTimeout(() => {
+    if (pConn !== hybridConn || !playerActive) return;
+    if (!pJoinAcked && !(pRtcConn && pRtcConn.open)) {
       document.getElementById("pJoinMsg").textContent = "Could not reach Room " + code + " — confirm Host shows 🟢 Live Online & matching 4-letter code, then tap Join/Reconnect!";
       if (isReconn || liveShown) {
         document.getElementById("reconnBtn").classList.remove("hidden");
@@ -7296,116 +7898,55 @@ function joinRoom(isReconn, forceRelay = false) {
         schedulePlayerAutoReconnect(3500);
       }
     }
-  }, timeoutMs);
+  }, 9000);
+
+  if (typeof Peer === "undefined") return;
+  const activePeer = new Peer(buildPeerOpts(!!forceRelay));
+  pPeer = activePeer;
   activePeer.on("open", () => {
-    if (pPeer !== activePeer || !playerActive) return;
+    if (pPeer !== activePeer || pConn !== hybridConn || !playerActive) return;
     const conn = activePeer.connect("watg-2026-" + code, {serialization: "json"});
-    pConn = conn;
-    setTimeout(() => {
-      if (pPeer !== activePeer || pConn !== conn || !playerActive || conn.open) return;
-      const pc = conn.peerConnection;
-      if (!pc) return;
-      const checkIce = () => {
-        if (pPeer !== activePeer || pConn !== conn || !playerActive || conn.open) return;
-        const st = pc.iceConnectionState;
-        const cst = pc.connectionState;
-        if (!forceRelay && (st === "failed" || cst === "failed")) {
-          clearTimeout(joinTimer);
-          document.getElementById("pJoinMsg").textContent = "Direct path blocked — switching to iOS / Firewall Relay for Room " + code + "...";
-          joinRoom(isReconn, true);
-        }
-      };
-      pc.addEventListener("iceconnectionstatechange", checkIce);
-      pc.addEventListener("connectionstatechange", checkIce);
-      checkIce();
-    }, 50);
+    pRtcConn = conn;
     conn.on("open", () => {
-      if (pPeer !== activePeer || pConn !== conn) return;
-      clearTimeout(joinTimer);
-      clearTimeout(playerReconnTimer);
-      clearInterval(joinHandshakeTimer);
-      playerReconnAttempts = 0;
-      pJoinAcked = false;
-      document.getElementById("pJoinCard").classList.add("hidden");
-      document.getElementById("pLiveCard").classList.remove("hidden");
-      document.getElementById("reconnBtn").classList.add("hidden");
-      document.getElementById("pLiveRoom").textContent = code;
-      document.getElementById("pLiveName").textContent = `${myAvatar} ${name}`;
-      document.getElementById("pLiveAges").textContent = "🎂 Ages: " + agesArr.map(id => AGE_LABEL_MAP.get(id) || id).join(" • ");
-      const sendJoin = () => {
-        if (pPeer !== activePeer || pConn !== conn || !conn.open) return;
-        try { conn.send({type: "join", pid: myPid, name, avatar: myAvatar, ages: agesArr}); } catch (e) {}
-      };
-      sendJoin();
-      let joinTries = 0;
-      joinHandshakeTimer = setInterval(() => {
-        if (pJoinAcked || pPeer !== activePeer || pConn !== conn || !conn.open || joinTries >= 5) {
-          clearInterval(joinHandshakeTimer);
-          return;
-        }
-        joinTries++;
-        sendJoin();
-      }, 900);
-      clearInterval(playerPingInterval);
-      playerPingInterval = setInterval(() => {
-        if (pConn && pConn.open) try { pConn.send({type: "ping"}); } catch (e) {}
-      }, 15000);
+      if (pPeer !== activePeer || pRtcConn !== conn || pConn !== hybridConn) return;
+      completePlayerJoin();
+      try { conn.send({type: "join", pid: myPid, name, avatar: myAvatar, ages: agesArr, _mid: myPid + "_rtc_" + (++pMsgSeq)}); } catch (e) {}
     });
     conn.on("data", msg => {
-      if (pPeer !== activePeer || pConn !== conn) return;
-      if (msg && (msg.type === "joinAck" || msg.type === "state")) {
+      if (pPeer !== activePeer || pRtcConn !== conn || pConn !== hybridConn) return;
+      if (msg && (msg.type === "joinAck" || msg.type === "state" || msg.type === "roomState")) {
         pJoinAcked = true;
         clearInterval(joinHandshakeTimer);
+        completePlayerJoin();
       }
-      renderPlayerState(msg);
+      handleIncomingHostState(msg);
     });
     conn.on("error", () => {
-      if (pPeer !== activePeer || pConn !== conn) return;
-      clearTimeout(joinTimer);
-      clearInterval(playerPingInterval);
-      clearInterval(joinHandshakeTimer);
-      if (!forceRelay && playerActive) {
-        document.getElementById("pJoinMsg").textContent = "Switching to iOS / Firewall Relay for Room " + code + "...";
-        joinRoom(isReconn, true);
-        return;
-      }
-      document.getElementById("pJoinMsg").textContent = "Connection dropped — reconnecting...";
+      if (pPeer !== activePeer || pRtcConn !== conn) return;
+      pRtcConn = null;
+      if (!playerActive) return;
+      if (playerRelayBus && playerRelayBus.isOpen() && pJoinAcked) return;
       if (isReconn || !document.getElementById("pLiveCard").classList.contains("hidden")) {
         document.getElementById("reconnBtn").classList.remove("hidden");
         schedulePlayerAutoReconnect(3000);
       }
     });
     conn.on("close", () => {
-      if (pPeer !== activePeer || pConn !== conn) return;
-      clearTimeout(joinTimer);
-      clearInterval(playerPingInterval);
-      clearInterval(joinHandshakeTimer);
+      if (pPeer !== activePeer || pRtcConn !== conn) return;
+      pRtcConn = null;
       if (!playerActive) return;
-      document.getElementById("reconnBtn").classList.remove("hidden");
-      setPad("#9D4EDD", "#fff", "📡", "RECONNECTING...", "Connection lost — retrying automatically");
-      schedulePlayerAutoReconnect(3000);
+      if (playerRelayBus && playerRelayBus.isOpen() && pJoinAcked) return;
+      if (!pJoinAcked && !document.getElementById("pLiveCard").classList.contains("hidden")) {
+        document.getElementById("reconnBtn").classList.remove("hidden");
+        setPad("#9D4EDD", "#fff", "📡", "RECONNECTING...", "Connection lost — retrying automatically");
+        schedulePlayerAutoReconnect(3000);
+      }
     });
   });
   activePeer.on("error", err => {
     if (pPeer !== activePeer) return;
-    clearTimeout(joinTimer);
-    if (err && err.type === "peer-unavailable") {
-      document.getElementById("pJoinMsg").textContent = "Room " + code + " not found — double-check all 4 letters and make sure Host shows 🟢 Live Online!";
-      if (isReconn || !document.getElementById("pLiveCard").classList.contains("hidden")) {
-        document.getElementById("reconnBtn").classList.remove("hidden");
-        schedulePlayerAutoReconnect(3500);
-      }
-      return;
-    }
-    if (!forceRelay && playerActive && (!pConn || !pConn.open)) {
-      document.getElementById("pJoinMsg").textContent = "Switching to iOS / Firewall Relay for Room " + code + "...";
-      joinRoom(isReconn, true);
-      return;
-    }
-    document.getElementById("pJoinMsg").textContent = "Network switch or WebRTC blip — retrying automatically...";
-    if (isReconn || !document.getElementById("pLiveCard").classList.contains("hidden")) {
-      document.getElementById("reconnBtn").classList.remove("hidden");
-      schedulePlayerAutoReconnect(3500);
+    if (err && err.type === "peer-unavailable" && !(playerRelayBus && playerRelayBus.isOpen())) {
+      document.getElementById("pJoinMsg").textContent = "Checking relay for Room " + code + "...";
     }
   });
 }
@@ -7759,17 +8300,22 @@ document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
   pConn.send({type: "buzz"}); SFX.buzz(); vib(40);
 });
 function leavePlayer() {
+  if (pConn) { try { pConn.send({type: "leave", pid: myPid}); } catch (e) {} }
   playerActive = false;
-  clearTimeout(joinTimer);
-  clearTimeout(playerReconnTimer);
-  clearInterval(playerPingInterval);
-  clearInterval(joinHandshakeTimer);
+  clearTimeout(joinTimer); joinTimer = 0;
+  clearTimeout(playerReconnTimer); playerReconnTimer = 0;
+  clearInterval(playerPingInterval); playerPingInterval = 0;
+  clearInterval(joinHandshakeTimer); joinHandshakeTimer = 0;
   pJoinAcked = false;
+  lastHostSid = "";
+  lastRxStateSeq = 0;
   syncPlayerClock(0, 0);
   clearFalseStartPenalty();
   lockedTapCount = 0; falseStartArmed = false; wasArmedBefore = false;
   if (pConn) { try { pConn.close(); } catch (e) {} pConn = null; }
   if (pPeer) { try { pPeer.destroy(); } catch (e) {} pPeer = null; }
+  pRtcConn = null;
+  playerRelayBus = null;
   stopCelebration();
   curPState = null; lastQUid = null; lastFactShown = false; lastActiveId = null; lastWinnerId = null; lastEliminated = false; pLastCatKey = ""; lastPodiumShown = false;
   document.getElementById("pLiveCard").classList.add("hidden");
