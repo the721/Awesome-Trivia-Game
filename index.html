@@ -211,8 +211,10 @@ html[data-era="00+"] .roast-card{background:#1F0910;color:#FFE4E6;border-color:r
 html[data-era="00+"] .roast-quote{background:#04151E;color:#FACC15;border-color:#FF2A85}
 html[data-era="00+"] .av-btn.sel{background:#FACC15;color:#031218}
 html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
+.win-streak-pill{display:inline-block;padding:2px 8px;border:2px solid var(--ink);border-radius:999px;background:#FF2A85;color:#fff;font-size:11px;font-weight:900;margin-top:4px;box-shadow:2px 2px 0 var(--ink)}
+.crown-chip{display:inline-block;padding:1px 6px;border:2px solid var(--ink);border-radius:999px;background:#FFD600;color:#141414;font-size:11px;font-weight:900;margin-left:4px}
 /* === FULLSCREEN HD PLAYER CELEBRATION OVERLAY (Canvas 2D HiDPI Engine) === */
-#celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden}
+#celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:170;overflow:hidden}
 #qrBox svg{display:block;width:140px;height:140px}
 </style>
 </head>
@@ -278,6 +280,10 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
       <button class="btn" style="padding:3px 9px;font-size:11.5px;background:var(--btn-join-bg);color:var(--btn-join-fg)" onclick="previewCeleb('disco')">🪩 Disco</button>
       <button class="btn" style="padding:3px 9px;font-size:11.5px;background:var(--btn-go-bg);color:var(--btn-go-fg)" onclick="previewCeleb('trophy')">🏆 Trophy</button>
       <button class="btn" style="padding:3px 9px;font-size:11.5px;background:var(--red);color:#fff" onclick="previewCeleb('rocketdog')">🚀 2× Rocket Dog</button>
+      <button class="btn" style="padding:3px 9px;font-size:11.5px;background:var(--pur);color:#fff" onclick="previewMatchWin('sarcastic_slow_clap',1)">👏 1× Slow Clap</button>
+      <button class="btn" style="padding:3px 9px;font-size:11.5px;background:var(--btn-alt-bg);color:var(--btn-alt-fg)" onclick="previewMatchWin('tiny_confetti_golf_clap',1)">🎉 1× Sad Popper</button>
+      <button class="btn" style="padding:3px 9px;font-size:11.5px;background:var(--mag);color:#fff" onclick="previewMatchWin('check_for_google',2)">🔍 2×+ Rigged?</button>
+      <button class="btn" style="padding:3px 9px;font-size:11.5px;background:var(--yel);color:#141414" onclick="previewMatchWin('podium_eviction',3)">👑 2×+ Evict!</button>
     </div>
     <div id="auditGrid" class="pill-grid" style="margin-bottom:10px"></div>
     <div id="auditIssues" style="max-height:160px;overflow-y:auto;font-size:13px;font-weight:700"></div>
@@ -532,7 +538,7 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px">
             <h2 style="font-size:19px">🏆 Scoreboard</h2>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <select id="ptStepSel" class="inp" style="width:auto;padding:5px 8px;font-size:12.5px;background:var(--yel)" onchange="ptStep=+this.value;renderQA();renderReferee();renderScores();broadcastState()">
+              <select id="ptStepSel" class="inp" style="width:auto;padding:5px 8px;font-size:12.5px;background:var(--yel)" onchange="setPointStep(+this.value)">
                 <option value="1">1 pt</option>
                 <option value="10" selected>10 pts</option>
                 <option value="100">100 pts</option>
@@ -543,8 +549,6 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
                 <option value="100">🎯 First to 100</option>
                 <option value="150">🎯 First to 150</option>
                 <option value="200">🎯 First to 200</option>
-                <option value="500">🎯 First to 500</option>
-                <option value="1000">🎯 First to 1000</option>
               </select>
               <button class="btn" style="padding:5px 10px;font-size:12px;background:var(--btn-fold-bg);color:var(--btn-fold-fg)" onclick="showPodium(true)">🥇 Podium</button>
               <button class="btn" style="padding:5px 10px;font-size:12px" onclick="resetScores()">Reset</button>
@@ -1132,7 +1136,9 @@ function getRankedBoard() {
       id: p.id, name: p.name, avatar: p.avatar || "😎", ages: p.ages || [],
       score: p.score, online: p.online, rank,
       tied: (counts.get(p.score) || 0) > 1,
-      correctStreak: p.correctStreak || 0
+      correctStreak: p.correctStreak || 0,
+      matchWins: p.matchWins || 0,
+      matchWinStreak: p.matchWinStreak || 0
     };
   });
 }
@@ -1151,6 +1157,8 @@ let roundScored = false, roundWinnerId = null, roundAwardedPts = 0, roundWasDoub
 let ageLockActive = false;
 let targetScore = 0, shotClockSec = 0, clockDeadline = 0, clockTimer = 0, clockLastBeepSec = -1;
 let hintLevel = 0, pickingPlayerId = null, activePodiumData = null;
+const TARGET_SCORE_MULTIPLIERS = [5, 10, 15, 20];
+let lastMatchChampionId = null, matchWinStreak = 0, matchChampionRecorded = false;
 
 function isAgeQuestion(q = curQ) {
   return !!(q && q.group === "ages");
@@ -1843,7 +1851,11 @@ function initHost(forceNew) {
     hostStateSeq = 0;
     hostSeenClientMids.clear();
     hostSessionId = "h_" + Math.random().toString(36).slice(2, 8);
+    lastMatchChampionId = null;
+    matchWinStreak = 0;
+    matchChampionRecorded = false;
   }
+  syncTargetScoreOptions(false);
   if (!roomCode || forceNew) {
     roomCode = randCode();
     hostHasOpened = false;
@@ -1968,6 +1980,8 @@ function onHostData(conn, msg) {
       falseStarts: prev ? (prev.falseStarts || 0) : 0,
       steals: prev ? (prev.steals || 0) : 0,
       buzzTimes: prev && Array.isArray(prev.buzzTimes) ? prev.buzzTimes : [],
+      matchWins: prev ? (prev.matchWins || 0) : 0,
+      matchWinStreak: prev ? (prev.matchWinStreak || 0) : 0,
       lastSeen: nowTs,
       lastRelaySeen: conn._isRelay ? nowTs : (prev ? (prev.lastRelaySeen || 0) : 0),
       online: true
@@ -2236,16 +2250,100 @@ function revealHint() {
   broadcastState();
   toast(hintLevel === 1 ? "🕵️ Level 1 Hint revealed to all players!" : "🕵️ Level 2 Hint revealed to all players!");
 }
+function syncTargetScoreOptions(preserveTier = true, oldStep = ptStep) {
+  const sel = document.getElementById("targetScoreSel");
+  const prevTier = (preserveTier && targetScore > 0 && oldStep > 0) ? Math.round(targetScore / oldStep) : 0;
+  const tiers = TARGET_SCORE_MULTIPLIERS.map(m => m * ptStep);
+  if (sel) {
+    sel.innerHTML = `<option value="0">🎯 Endless</option>` +
+      tiers.map(v => `<option value="${v}">🎯 First to ${v}</option>`).join("");
+  }
+  if (TARGET_SCORE_MULTIPLIERS.includes(prevTier)) {
+    targetScore = prevTier * ptStep;
+  } else if (!tiers.includes(targetScore)) {
+    targetScore = 0;
+  }
+  if (sel) sel.value = String(targetScore);
+}
+function setPointStep(val) {
+  const oldStep = ptStep;
+  const n = Number(val);
+  ptStep = [1, 10, 100].includes(n) ? n : 10;
+  syncTargetScoreOptions(true, oldStep);
+  if (targetScore > 0) {
+    toast(`⚖️ Points set to ${ptStep} • Target Score scaled to ${targetScore} pts!`);
+  }
+  renderQA(); renderReferee(); renderScores(); broadcastState();
+}
 function setTargetScore(val) {
   targetScore = Math.max(0, Number(val) || 0);
   toast(targetScore > 0 ? `🎯 Target Score set: First to ${targetScore} pts!` : "🎯 Target Score set to Endless.");
   broadcastState();
 }
+const SINGLE_WIN_QUIPS = [
+  "ONE WHOLE WIN! CALL THE SMITHSONIAN!",
+  "CONGRATS! EVEN A BROKEN CLOCK SCORES ONCE.",
+  "DON'T SPEND ALL THAT GLORY IN ONE PLACE.",
+  "A SINGLE WIN! PUT IT ON YOUR RESUME!",
+  "BLIND SQUIRREL ALERT! YOU FOUND AN ACORN.",
+  "ENJOY THE CROWN. THE RENT IS DUE TOMORROW.",
+  "VICTORY #1! BEGINNER'S LUCK AT ITS FINEST.",
+  "YOU WON ONE GAME. RELAX, EINSTEIN.",
+  "BREAKING NEWS: YOU ACTUALLY PULLED IT OFF!",
+  "FRAME THIS MOMENT. IT MIGHT NOT HAPPEN AGAIN.",
+  "ONE TROPHY! DON'T PULL A MUSCLE LIFTING IT.",
+  "ALRIGHT, ALRIGHT — ONE FLUKE FOR THE BOOKS!"
+];
+const STREAK_WIN_QUIPS = [
+  "AGAIN?! CHECK UNDER THEIR CHAIR FOR GOOGLE!",
+  "BACK-TO-BACK?! DID YOU BRIBE THE WRITERS?!",
+  "STILL WINNING?! SOMEBODY CHECK THEIR SLEEVES!",
+  "ANOTHER CROWN?! LEAVE SOME POINTS FOR RENT!",
+  "OKAY, GENIUS — ARE YOU READING MY ANSWER KEY?!",
+  "STOP HOGGING THE PODIUM, YA SHOW-OFF!",
+  "MULTIPLE WINS IN A ROW?! CALL THE FEDS!",
+  "DID EVERYONE ELSE FALL ASLEEP OR WHAT?!",
+  "TOO MANY TROPHIES! MY STORAGE ROOM IS FULL!",
+  "SOMEBODY CONFISCATE THEIR LIBRARY CARD!",
+  "RIGGED! I DEMAND A FULL RECOUNT!",
+  "STOP WINNING! I'M RUNNING OUT OF CROWNS!"
+];
+const SINGLE_WIN_ANIMS = ["sarcastic_slow_clap", "tiny_confetti_golf_clap"];
+const STREAK_WIN_ANIMS = ["check_for_google", "podium_eviction"];
+
+function recordMatchChampion(board, isAutoWin) {
+  if (matchChampionRecorded) return;
+  if (!board.length || board[0].score <= 0) return;
+  if (!isAutoWin && board[0].tied) return;
+  const champId = board[0].id;
+  if (champId === lastMatchChampionId) {
+    matchWinStreak++;
+  } else {
+    if (lastMatchChampionId && players.has(lastMatchChampionId)) {
+      players.get(lastMatchChampionId).matchWinStreak = 0;
+    }
+    lastMatchChampionId = champId;
+    matchWinStreak = 1;
+  }
+  const wp = players.get(champId);
+  if (wp) {
+    wp.matchWins = (wp.matchWins || 0) + 1;
+    wp.matchWinStreak = matchWinStreak;
+  }
+  matchChampionRecorded = true;
+  renderScores();
+}
 function buildPodiumData(isAutoWin) {
+  const preBoard = getRankedBoard();
+  recordMatchChampion(preBoard, isAutoWin);
   const board = getRankedBoard();
   const top3 = board.slice(0, 3).map(b => {
     const p = players.get(b.id);
-    return { id: b.id, name: b.name, avatar: b.avatar || "😎", score: b.score, rank: b.rank, tied: b.tied, bestStreak: p ? (p.bestStreak || 0) : 0 };
+    return {
+      id: b.id, name: b.name, avatar: b.avatar || "😎", score: b.score,
+      rank: b.rank, tied: b.tied, bestStreak: p ? (p.bestStreak || 0) : 0,
+      matchWins: b.matchWins || 0, matchWinStreak: b.matchWinStreak || 0
+    };
   });
   const allP = [...players.values()];
   const awards = [];
@@ -2283,6 +2381,16 @@ function buildPodiumData(isAutoWin) {
   }
   const roasts = [];
   let roastBanner = "";
+  const champ = top3[0] || null;
+  const champStreak = (champ && champ.score > 0 && champ.id === lastMatchChampionId) ? matchWinStreak : 0;
+  let winQuip = "", winAnimMode = "";
+  if (champ && champStreak === 1) {
+    winQuip = drawFromPersistentDeck("watg_single_win_quips_deck", SINGLE_WIN_QUIPS, "watg_single_win_quips_last");
+    winAnimMode = drawFromPersistentDeck("watg_single_win_anims_deck", SINGLE_WIN_ANIMS, "watg_single_win_anims_last");
+  } else if (champ && champStreak >= 2) {
+    winQuip = drawFromPersistentDeck("watg_streak_win_quips_deck", STREAK_WIN_QUIPS, "watg_streak_win_quips_last");
+    winAnimMode = drawFromPersistentDeck("watg_streak_win_anims_deck", STREAK_WIN_ANIMS, "watg_streak_win_anims_last");
+  }
   if (allP.length) {
     const pName = p => `${p.avatar || "😎"} ${p.name}`;
     const refTarget = [...allP].sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0) || (b.maxWrongStreak || 0) - (a.maxWrongStreak || 0))[0];
@@ -2334,7 +2442,28 @@ function buildPodiumData(isAutoWin) {
 
     const totalWrong = allP.reduce((acc, x) => acc + (x.wrongCount || 0), 0);
     const totalCorrect = allP.reduce((acc, x) => acc + (x.correctCount || 0), 0);
-    if (totalWrong > totalCorrect && totalWrong > 0) {
+    if (champ && champStreak === 1) {
+      const singleBanners = [
+        `🧓 Grumpy Ref says: "Whoa, ${champ.name} won ONE whole game! Quick, call the Smithsonian before the luck wears off!"`,
+        `🧓 Grumpy Ref says: "Slow clap for ${champ.name}. Even a broken clock gets trivia right once a night."`,
+        `🧓 Grumpy Ref says: "Congrats on win #1, ${champ.name}. Frame the screenshot — we both know this isn't sustainable."`,
+        `🧓 Grumpy Ref says: "${champ.name} got ONE trophy and is already acting like Ken Jennings. Calm down."`,
+        `🧓 Grumpy Ref says: "A single win for ${champ.name}! Don't pull a hamstring jumping onto that podium."`,
+        `🧓 Grumpy Ref says: "Well look at ${champ.name}, scraping together ONE whole victory. Beginner's luck expires at midnight."`
+      ];
+      roastBanner = singleBanners[Math.floor(Math.random() * singleBanners.length)];
+    } else if (champ && champStreak >= 2) {
+      const streakTxt = champStreak === 2 ? "BACK-TO-BACK" : `${champStreak} IN A ROW`;
+      const streakBanners = [
+        `🧓 Grumpy Ref says: "${champ.name} won ${streakTxt}?! Check under their chair for Wikipedia — and everybody else, wake up!"`,
+        `🧓 Grumpy Ref says: "🚨 ${streakTxt} for ${champ.name}?! I'm calling the Trivia Commission — nobody's this lucky without bribed writers!"`,
+        `🧓 Grumpy Ref says: "${champ.name} is at ${champStreak} straight wins! Stop paying rent on #1 and let someone else touch the trophy!"`,
+        `🧓 Grumpy Ref says: "OH COME ON — ${champ.name} took it ${streakTxt}?! Did everyone else turn off their brains?!"`,
+        `🧓 Grumpy Ref says: "Confiscate ${champ.name}'s phone right now! ${streakTxt} wins is officially a neighborhood disturbance!"`,
+        `🧓 Grumpy Ref says: "${champ.name} has won ${champStreak} straight matches! That's it, I'm charging ${champ.name} property tax on this podium!"`
+      ];
+      roastBanner = streakBanners[Math.floor(Math.random() * streakBanners.length)];
+    } else if (totalWrong > totalCorrect && totalWrong > 0) {
       roastBanner = `🧓 Grumpy Ref says: "${totalWrong} wrong answers vs ${totalCorrect} right?! I threw out my shoulder throwing shoes at you lot!"`;
     } else if (mashLeader && (mashLeader.falseStarts || 0) > 0) {
       roastBanner = `🧓 Grumpy Ref says: "Someone stop ${mashLeader.name} from tapping the locked buzzer before I get the duct tape again!"`;
@@ -2350,7 +2479,12 @@ function buildPodiumData(isAutoWin) {
     top3,
     awards,
     roastBanner,
-    roasts
+    roasts,
+    champId: champ ? champ.id : null,
+    champName: champ ? champ.name : "",
+    champStreak,
+    winQuip,
+    winAnimMode
   };
 }
 function renderPodiumModal(data, isHost) {
@@ -2370,11 +2504,19 @@ function renderPodiumModal(data, isHost) {
     if (!entry) {
       return `<div class="podium-col ${s.cls}" style="opacity:.65"><div style="font-size:28px">${s.medal}</div><div style="font-size:11px;font-weight:800">${s.lbl}</div><div class="arc" style="font-size:14px;margin-top:6px">—</div></div>`;
     }
+    let streakPill = "";
+    if (s.idx === 0 && (data.champStreak || 0) >= 1) {
+      const stkLbl = data.champStreak === 1
+        ? "👑 1ST WIN (BEGINNER'S LUCK?)"
+        : (data.champStreak === 2 ? "🔥 BACK-TO-BACK (2 IN A ROW!)" : `🚨 ${data.champStreak}-PEAT MENACE!`);
+      streakPill = `<div><span class="win-streak-pill">${stkLbl}</span></div>`;
+    }
     return `<div class="podium-col ${s.cls}">
       <div style="font-size:30px;line-height:1">${s.medal}</div>
       <div style="font-size:28px;margin:2px 0">${esc(entry.avatar || "😎")}</div>
       <div class="arc" style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(entry.name)}</div>
       <div class="arc" style="font-size:20px;margin-top:3px">${entry.score} <span style="font-size:11px">PTS</span></div>
+      ${streakPill}
     </div>`;
   }).join("");
   const aw = data.awards || [];
@@ -2402,6 +2544,10 @@ function showPodium(open, isAutoWin) {
   activePodiumData = buildPodiumData(!!isAutoWin);
   renderPodiumModal(activePodiumData, true);
   SFX.podium();
+  if (activePodiumData && activePodiumData.winAnimMode && typeof triggerMatchWinAnim === "function") {
+    const d = activePodiumData;
+    setTimeout(() => triggerMatchWinAnim(d.champStreak, d.champName, d.winAnimMode, d.winQuip), 220);
+  }
   broadcastState();
 }
 function closePodium() {
@@ -2732,7 +2878,7 @@ function resetScores() {
     p.score = 0; p.wrongStreak = 0; p.maxWrongStreak = 0; p.correctStreak = 0; p.bestStreak = 0;
     p.correctCount = 0; p.wrongCount = 0; p.buzzCount = 0; p.falseStarts = 0; p.steals = 0; p.buzzTimes = [];
   }
-  pickingPlayerId = null; activePodiumData = null;
+  pickingPlayerId = null; activePodiumData = null; matchChampionRecorded = false;
   renderScores(); broadcastState(); toast("All scores & stats reset to 0!");
 }
 function renderScores() {
@@ -2745,7 +2891,7 @@ function renderScores() {
   sl.innerHTML = board.map(p => `<div class="q-row" style="background:${p.rank === 1 && p.score > 0 ? "var(--yel)" : "#fff"}">
     <span style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap">
       <span class="rank-pill">${fmtRank(p.rank, p.tied, p.score)}</span>
-      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.avatar || "😎")} ${esc(p.name)} ${p.online ? "🟢" : "⚪"}${fmtAgeBadges(p.ages)}${(p.correctStreak || 0) >= 3 ? ` <span class="streak-chip">🔥 ${p.correctStreak}</span>` : ""}</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.avatar || "😎")} ${esc(p.name)} ${p.online ? "🟢" : "⚪"}${fmtAgeBadges(p.ages)}${(p.correctStreak || 0) >= 3 ? ` <span class="streak-chip">🔥 ${p.correctStreak}</span>` : ""}${(p.matchWinStreak || 0) >= 1 ? `<span class="crown-chip">👑${p.matchWinStreak >= 2 ? " ×" + p.matchWinStreak : ""}</span>` : ""}</span>
     </span>
     <span style="display:flex;align-items:center;gap:5px;flex-shrink:0">
       <strong class="arc" style="font-size:17px;min-width:28px;text-align:right">${p.score}</strong>
@@ -4352,13 +4498,14 @@ function drawFromPersistentDeck(storageKey, masterList, lastKey) {
   return picked;
 }
 
-function playWrongScold(ov, mode) {
+function playWrongScold(ov, mode, extra) {
   const cvs = document.createElement("canvas");
   cvs.style.cssText = "width:100%;height:100%;display:block";
   ov.appendChild(cvs);
   const ctx = cvs.getContext("2d");
 
   const actMode = mode || "quip";
+  const winStreakCount = Math.max(1, Number(extra && extra.streak) || 1);
   const refEra = document.documentElement.getAttribute("data-era") || "80s90s";
   const BIG_UI_MODES = new Set([
     "mallet_smash", "steal_buzzer", "trash_can", "trash_everything",
@@ -4430,7 +4577,9 @@ function playWrongScold(ov, mode) {
     vacuum_suck: 4.85, boxing_glove: 4.75, bullhorn_scold: 4.65, dunce_hat: 4.65,
     stop_sign: 4.70, buzzer_jail: 4.85, eye_chart: 4.75, anvil_drop: 4.85,
     fire_extinguisher: 4.80, leaf_blower: 4.80, grandpa_nap: 4.95,
-    tech_difficulties: 4.95, false_start: 3.95, reluctant_trophy: 4.80
+    tech_difficulties: 4.95, false_start: 3.95, reluctant_trophy: 4.80,
+    sarcastic_slow_clap: 5.20, tiny_confetti_golf_clap: 5.20,
+    check_for_google: 5.60, podium_eviction: 5.60
   };
   const durMax = durMap[actMode] || 4.35;
   const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
@@ -4627,6 +4776,20 @@ function playWrongScold(ov, mode) {
     [1150, 1520, 1890].forEach(ms => cue(ms, () => tone(310, "square", 0.04, 0, 0.06)));
     cue(2350, () => sweepTone("triangle", 220, 145, 0.35, 0.08));
     cue(2850, () => { tone(587, "triangle", 0.10, 0, 0.09); tone(880, "triangle", 0.18, 0.09, 0.09); });
+  } else if (actMode === "sarcastic_slow_clap") {
+    [1250, 1850, 2450, 3050].forEach(ms => cue(ms, () => { tone(320, "triangle", 0.04, 0, 0.13); sweepTone("sine", 780, 220, 0.06, 0.08); }));
+    cue(3500, () => sweepTone("triangle", 260, 140, 0.42, 0.09));
+  } else if (actMode === "tiny_confetti_golf_clap") {
+    cue(1500, () => { tone(980, "sine", 0.04, 0, 0.10); sweepTone("triangle", 420, 180, 0.07, 0.08); });
+    cue(1620, () => sweepTone("sawtooth", 390, 175, 0.52, 0.07));
+  } else if (actMode === "check_for_google") {
+    [1150, 1550, 1950].forEach(ms => cue(ms, () => { sweepTone("sine", 540, 880, 0.16, 0.09); sweepTone("sine", 880, 520, 0.16, 0.09); }));
+    cue(2450, () => { tone(1620, "sine", 0.18, 0, 0.11); tone(1560, "sine", 0.22, 0.20, 0.10); });
+    cue(3000, () => { tone(95, "sawtooth", 0.12, 0, 0.18); tone(62, "triangle", 0.16, 0.01, 0.18); });
+  } else if (actMode === "podium_eviction") {
+    [1750, 1920, 2120].forEach(ms => cue(ms, () => { sweepTone("square", 620, 280, 0.11, 0.08); tone(880, "triangle", 0.08, 0.02, 0.09); }));
+    [349, 330, 311, 293].forEach((f, idx) => cue(2650 + idx * 170, () => sweepTone("sawtooth", f, f * 0.92, idx === 3 ? 0.40 : 0.14, 0.08)));
+    cue(3400, () => tone(110, "triangle", 0.14, 0, 0.16));
   }
 
   const dust = [];
@@ -5328,6 +5491,10 @@ function playWrongScold(ov, mode) {
       const b = Math.sin(armParam * 18) * 10;
       drawArmStroke([[0, 0], [10 + b, 18]]);
       drawHand(12 + b, 19, 6.8, "open", -1);
+    } else if (leftArm === "clap") {
+      const cx = 13 + armParam * 12.5;
+      drawArmStroke([[0, 0], [8, 12], [cx, 3]]);
+      drawGlove(cx, 3, 6.8);
     } else {
       ctx.rotate(-strideA * 0.04);
       drawArmStroke([[0, 0], [-5, 22]]);
@@ -5759,6 +5926,10 @@ function playWrongScold(ov, mode) {
       ctx.rotate(0.55);
       drawArmStroke([[0, 0], [10, 14], [-4, 24]]);
       drawGlove(-5, 25, 6.2);
+    } else if (rightArm === "clap") {
+      const cx = -13 - armParam * 12.5;
+      drawArmStroke([[0, 0], [-8, 12], [cx, 3]]);
+      drawGlove(cx, 3, 6.8);
     } else {
       ctx.rotate(strideA * 0.04);
       drawArmStroke([[0, 0], [5, 22]]);
@@ -7580,6 +7751,208 @@ function playWrongScold(ov, mode) {
             ctx.restore();
           };
         } else walkAway(midX, 3.90, 0.90);
+      } else if (actMode === "sarcastic_slow_clap") {
+        scoldQuote = (extra && extra.quip) || SINGLE_WIN_QUIPS[0];
+        if (t < 0.85) walkTo(midX, 0.85);
+        else if (t < 4.25) {
+          const dt = t - 0.85;
+          opts.charX = midX; opts.facingSign = 0.06; opts.slump = 0.22; opts.talkT = dt > 2.3 ? dt : 0;
+          const clapTimes = [0.40, 1.00, 1.60, 2.20];
+          let clapPulse = 0;
+          clapTimes.forEach(ct => {
+            const d = Math.abs(dt - ct);
+            if (d < 0.22) clapPulse = Math.max(clapPulse, 1 - d / 0.22);
+          });
+          opts.leftArm = "clap"; opts.rightArm = "clap"; opts.armParam = clapPulse;
+          bubbleT = clamp01((dt - 0.35) / 0.24);
+          drawAfterRef = () => {
+            // Crooked paper crown on the floor beside Ref
+            ctx.save(); ctx.translate(midX - 44 * s, groundY - 4 * s); ctx.rotate(-0.24); ctx.scale(s, s);
+            ctx.fillStyle = "#FDE047"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-16, -15); ctx.lineTo(-7, -7); ctx.lineTo(0, -19); ctx.lineTo(7, -7); ctx.lineTo(16, -15); ctx.lineTo(14, 0); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+            // Floating sarcastic "clap..." puffs
+            clapTimes.forEach((ct, ci) => {
+              const cd = dt - ct;
+              if (cd >= 0 && cd < 0.55) {
+                ctx.save();
+                ctx.globalAlpha = clamp01(1 - cd / 0.55);
+                ctx.font = `900 ${Math.round(13 * s)}px 'Fredoka',sans-serif`;
+                ctx.fillStyle = "#141414"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
+                const cx = midX + (ci % 2 ? 42 : -42) * s;
+                const cy = groundY - (74 + cd * 48) * s;
+                ctx.textAlign = "center";
+                ctx.strokeText("clap...", cx, cy); ctx.fillText("clap...", cx, cy);
+                ctx.restore();
+              }
+            });
+            drawComicTag(midX, groundY - 128 * s, "🏆 1 WHOLE WIN!", "#FFD600", 0.82);
+          };
+        } else walkAway(midX, 4.25, 0.95);
+      } else if (actMode === "tiny_confetti_golf_clap") {
+        scoldQuote = (extra && extra.quip) || SINGLE_WIN_QUIPS[1];
+        if (t < 0.85) walkTo(midX, 0.85);
+        else if (t < 4.25) {
+          const dt = t - 0.85;
+          opts.charX = midX; opts.facingSign = 0.08; opts.slump = 0.18; opts.talkT = dt;
+          opts.leftArm = "hip"; opts.rightArm = dt < 0.90 ? "reach_out" : "hip"; opts.armParam = dt < 0.65 ? 0.35 : 0;
+          bubbleT = clamp01((dt - 0.45) / 0.24);
+          drawAfterRef = () => {
+            // Crooked "#1 (I GUESS)" cardboard sign
+            ctx.save(); ctx.translate(midX - 50 * s, groundY - 36 * s); ctx.rotate(-0.14); ctx.scale(s, s);
+            ctx.fillStyle = "#78350F"; ctx.fillRect(-2, 0, 4, 34);
+            ctx.fillStyle = "#FEF3C7"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+            rRectPath(ctx, -38, -22, 76, 26, 4); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#141414"; ctx.font = "900 10px 'Fredoka',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("#1 (I GUESS)", 0, -9);
+            ctx.restore();
+            // Miniature party popper cone + literally 3 sad confetti flecks + 1 droopy balloon
+            ctx.save(); ctx.translate(midX + 34 * s, groundY - 56 * s); ctx.rotate(0.45); ctx.scale(s, s);
+            ctx.fillStyle = "#FF2A85"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(-7, 10); ctx.lineTo(0, -14); ctx.lineTo(7, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+            if (t >= 1.50) {
+              const pt = t - 1.50;
+              const specks = [
+                { vx: -12, vy: -32, col: "#00E5FF", rot: 2.1 },
+                { vx: 14, vy: -40, col: "#FFD600", rot: -1.8 },
+                { vx: 32, vy: -26, col: "#FF2A85", rot: 3.0 }
+              ];
+              specks.forEach((sp, si) => {
+                const sx = midX + 36 * s + sp.vx * pt * s;
+                const sy = groundY - 68 * s + sp.vy * pt * s + 38 * pt * pt * s;
+                if (sy < groundY + 12) {
+                  ctx.save(); ctx.translate(sx, sy); ctx.rotate(pt * sp.rot + si);
+                  ctx.fillStyle = sp.col; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.4;
+                  ctx.fillRect(-4 * s, -2.5 * s, 8 * s, 5 * s); ctx.strokeRect(-4 * s, -2.5 * s, 8 * s, 5 * s);
+                  ctx.restore();
+                }
+              });
+              // One half-deflated droopy balloon sagging lazily down
+              const bx = midX + 54 * s + Math.sin(pt * 2.2) * 8 * s;
+              const by = Math.min(groundY - 10 * s, groundY - 92 * s + pt * 32 * s);
+              ctx.save(); ctx.translate(bx, by); ctx.scale(s, s);
+              ctx.strokeStyle = "#64748B"; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.moveTo(0, 10); ctx.quadraticCurveTo(4, 20, -2, 28); ctx.stroke();
+              ctx.fillStyle = "#A78BFA"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.ellipse(0, 0, 10, 8, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.restore();
+            }
+          };
+        } else walkAway(midX, 4.25, 0.95);
+      } else if (actMode === "check_for_google") {
+        scoldQuote = (extra && extra.quip) || STREAK_WIN_QUIPS[0];
+        if (t < 0.75) {
+          walkTo(midX, 0.75);
+          opts.redness = 0.6;
+        } else if (t < 4.65) {
+          const dt = t - 0.75;
+          opts.charX = midX; opts.facingSign = 0.12; opts.redness = 0.88; opts.talkT = dt;
+          opts.leftArm = "hip"; opts.rightArm = "reach_out"; opts.armParam = Math.sin(dt * 3.4) * 0.35;
+          if (t - lastSteamT > 0.24) {
+            lastSteamT = t;
+            steam.push({ x: midX + (Math.random() - 0.5) * 24 * s, y: refGroundY - 118 * s, vx: (Math.random() - 0.5) * 22, vy: -32 - Math.random() * 18, r: 5 + Math.random() * 3, life: 0 });
+          }
+          bubbleT = clamp01((dt - 0.35) / 0.24);
+          drawAfterRef = () => {
+            // Flashing red/blue siren dome at top center
+            const flashRed = Math.floor(t * 7) % 2 === 0;
+            const sxTop = midX, syTop = Math.max(46 * s, refGroundY - 190 * s);
+            ctx.save(); ctx.translate(sxTop, syTop); ctx.scale(s, s);
+            ctx.globalAlpha = 0.32;
+            ctx.fillStyle = flashRed ? "#FF1744" : "#00E5FF";
+            ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-95, 75); ctx.lineTo(95, 75); ctx.lineTo(8, 0); ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "#1E293B"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+            rRectPath(ctx, -18, 4, 36, 9, 3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = flashRed ? "#FF1744" : "#00E5FF";
+            ctx.beginPath(); ctx.arc(0, 4, 13, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+            // Giant cartoon magnifying glass sweeping across Ref
+            const mx = midX + Math.sin(dt * 3.2) * 82 * s, my = refGroundY - 68 * s;
+            ctx.save(); ctx.translate(mx, my); ctx.rotate(0.28 + Math.sin(dt * 3.2) * 0.14); ctx.scale(s, s);
+            ctx.fillStyle = "#78350F"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 3;
+            rRectPath(ctx, -5, 24, 10, 34, 4); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(0, 229, 255, 0.26)";
+            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#141414"; ctx.lineWidth = 5.5;
+            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+            if (t >= 2.95) {
+              const stPop = easeOutBack(clamp01((t - 2.95) / 0.22));
+              ctx.save(); ctx.translate(midX, Math.max(96 * s, refGroundY - 125 * s)); ctx.rotate(-0.12); ctx.scale(stPop * s, stPop * s);
+              ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.strokeStyle = "#FF1744"; ctx.lineWidth = 4;
+              rRectPath(ctx, -108, -22, 216, 44, 8); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = "#FF1744"; ctx.font = "900 18px 'Fredoka',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText("RIGGED?! CHECK GOOGLE!", 0, 1);
+              ctx.restore();
+            }
+            drawComicTag(midX, refGroundY - 144 * s, `🚨 ${winStreakCount} IN A ROW?!`, "#FF2A85", 0.90);
+          };
+        } else walkAway(midX, 4.65, 0.95);
+      } else if (actMode === "podium_eviction") {
+        scoldQuote = (extra && extra.quip) || STREAK_WIN_QUIPS[1];
+        if (t < 0.85) {
+          walkTo(midX, 0.85);
+          opts.rightArm = "toss_high";
+        } else if (t < 4.65) {
+          const dt = t - 0.85;
+          opts.charX = midX; opts.facingSign = 0.08; opts.redness = 0.78; opts.talkT = dt;
+          const dumped = t >= 1.75;
+          if (!dumped) {
+            opts.leftArm = "hip"; opts.rightArm = "toss_high";
+          } else {
+            opts.leftArm = "emperor"; opts.rightArm = "hold_board"; opts.armParam = Math.sin(dt * 8) * 0.4;
+          }
+          bubbleT = clamp01((dt - 0.45) / 0.24);
+          drawAfterRef = () => {
+            const stackCnt = Math.min(Math.max(winStreakCount, 2), 6);
+            if (!dumped) {
+              // Towering wobbling stack of gold crowns
+              for (let c = 0; c < stackCnt; c++) {
+                const wob = Math.sin(t * 9 + c * 0.7) * (1.8 + c * 1.4) * s;
+                const cy = refGroundY - (98 + c * 18) * s;
+                ctx.save(); ctx.translate(midX + 28 * s + wob, cy); ctx.rotate(wob * 0.015); ctx.scale(s * 0.95, s * 0.95);
+                ctx.fillStyle = "#FFD600"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.4;
+                ctx.beginPath(); ctx.moveTo(-13, 6); ctx.lineTo(-15, -8); ctx.lineTo(-6, -1); ctx.lineTo(0, -11); ctx.lineTo(6, -1); ctx.lineTo(15, -8); ctx.lineTo(13, 6); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.restore();
+              }
+            } else {
+              // Dumped clattering pile of crowns on floor + picket sign & tiny white surrender flag
+              const dropP = easeOut(clamp01((t - 1.75) / 0.35));
+              for (let c = 0; c < stackCnt; c++) {
+                const bx = midX + (38 + (c % 3) * 18) * s;
+                const by = refGroundY - (8 + Math.floor(c / 3) * 11) * s - (1 - dropP) * 75 * s;
+                ctx.save(); ctx.translate(bx, by); ctx.rotate((c - 1.5) * 0.26); ctx.scale(s * 0.88, s * 0.88);
+                ctx.fillStyle = "#FFD600"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(-12, 5); ctx.lineTo(-14, -7); ctx.lineTo(-5, -1); ctx.lineTo(0, -9); ctx.lineTo(5, -1); ctx.lineTo(14, -7); ctx.lineTo(12, 5); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.restore();
+              }
+              // Tiny white "I QUIT!" surrender flag waved by left hand
+              ctx.save(); ctx.translate(midX - 58 * s, refGroundY - 56 * s); ctx.rotate(-0.22 + Math.sin(dt * 8) * 0.16); ctx.scale(s, s);
+              ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+              ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, -28); ctx.stroke();
+              ctx.fillStyle = "#FFFFFF";
+              rRectPath(ctx, -32, -28, 32, 20, 3); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = "#FF1744"; ctx.font = "900 9px 'Fredoka',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText("I QUIT!", -16, -18);
+              ctx.restore();
+              // "RENT DUE — STOP WINNING!" picket sign in right hand
+              ctx.save(); ctx.translate(midX + 54 * s, refGroundY - 62 * s); ctx.rotate(0.10); ctx.scale(s, s);
+              ctx.fillStyle = "#FEF08A"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2.6;
+              rRectPath(ctx, -56, -28, 112, 34, 6); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = "#141414"; ctx.font = "900 10px 'Fredoka',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText("RENT DUE — STOP WINNING!", 0, -11, 102);
+              ctx.restore();
+            }
+            drawComicTag(midX, refGroundY - 134 * s, `🔥 ${winStreakCount}-PEAT MENACE!`, "#FFD600", 0.90);
+          };
+        } else walkAway(midX, 4.65, 0.95);
       }
     }
 
@@ -7608,7 +7981,7 @@ function playWrongScold(ov, mode) {
     if (drawBeforeRef) drawBeforeRef();
     drawRef(opts.charX, refGroundY, s, opts);
     if (drawAfterRef) drawAfterRef();
-    if (actMode === "quip" || actMode === "reluctant_trophy") {
+    if (actMode === "quip" || actMode === "reluctant_trophy" || actMode === "sarcastic_slow_clap" || actMode === "tiny_confetti_golf_clap" || actMode === "check_for_google" || actMode === "podium_eviction") {
       drawSpeechBubble(Math.max(125, Math.min(W - 125, opts.charX)), Math.max(82, refGroundY - 146 * s), s, bubbleT, scoldQuote || quip, t);
     }
     if (actMode === "mallet_smash" && t >= 2.06 && t < 2.68) {
@@ -7638,6 +8011,26 @@ function triggerWrongScold(forcedMode) {
   playWrongScold(ov, mode);
 }
 window.triggerWrongScold = triggerWrongScold;
+
+function triggerMatchWinAnim(streak = 1, winnerName = "", forcedMode = "", forcedQuip = "") {
+  const ov = document.getElementById("celebOverlay");
+  if (!ov) return;
+  stopCelebration(ov);
+  const stk = Math.max(1, Number(streak) || 1);
+  const mode = forcedMode || (stk >= 2
+    ? drawFromPersistentDeck("watg_streak_win_anims_deck", STREAK_WIN_ANIMS, "watg_streak_win_anims_last")
+    : drawFromPersistentDeck("watg_single_win_anims_deck", SINGLE_WIN_ANIMS, "watg_single_win_anims_last"));
+  const quip = forcedQuip || (stk >= 2
+    ? drawFromPersistentDeck("watg_streak_win_quips_deck", STREAK_WIN_QUIPS, "watg_streak_win_quips_last")
+    : drawFromPersistentDeck("watg_single_win_quips_deck", SINGLE_WIN_QUIPS, "watg_single_win_quips_last"));
+  playWrongScold(ov, mode, { quip, streak: stk, winnerName });
+}
+function previewMatchWin(mode, streak = 1) {
+  SFX.podium();
+  triggerMatchWinAnim(streak, "Preview Champ", mode);
+}
+window.triggerMatchWinAnim = triggerMatchWinAnim;
+window.previewMatchWin = previewMatchWin;
 
 async function keepAwake() {
   try {
@@ -7971,7 +8364,7 @@ function renderPlayerBoard(board) {
     return `<div class="q-row${isMe ? " me" : ""}" style="background:${rowBg};padding:7px 10px">
       <span style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap">
         <span class="rank-pill" style="background:${p.rank === 1 && p.score > 0 ? "#fff" : "#f9f9f9"}">${fmtRank(p.rank, p.tied, p.score)}</span>
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.avatar || "😎")} ${esc(p.name)}${isMe ? " (You)" : ""} ${p.online ? "🟢" : "⚪"}${fmtAgeBadges(p.ages)}${(p.correctStreak || 0) >= 3 ? ` <span class="streak-chip">🔥 ${p.correctStreak}</span>` : ""}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.avatar || "😎")} ${esc(p.name)}${isMe ? " (You)" : ""} ${p.online ? "🟢" : "⚪"}${fmtAgeBadges(p.ages)}${(p.correctStreak || 0) >= 3 ? ` <span class="streak-chip">🔥 ${p.correctStreak}</span>` : ""}${(p.matchWinStreak || 0) >= 1 ? `<span class="crown-chip">👑${p.matchWinStreak >= 2 ? " ×" + p.matchWinStreak : ""}</span>` : ""}</span>
       </span>
       <strong class="arc" style="font-size:16px;flex-shrink:0">${p.score} pts</strong>
     </div>`;
@@ -8186,7 +8579,14 @@ function renderPlayerState(s) {
 
   if (s.podium) {
     renderPodiumModal(s.podium, false);
-    if (!lastPodiumShown) { SFX.podium(); vib([80, 40, 80, 40, 140]); }
+    if (!lastPodiumShown) {
+      SFX.podium();
+      vib([80, 40, 80, 40, 140]);
+      if (s.podium.winAnimMode && typeof triggerMatchWinAnim === "function") {
+        const pd = s.podium;
+        setTimeout(() => triggerMatchWinAnim(pd.champStreak || 1, pd.champName || "", pd.winAnimMode, pd.winQuip || ""), 260);
+      }
+    }
     lastPodiumShown = true;
   } else {
     document.getElementById("podiumModal").classList.add("hidden");
@@ -8330,6 +8730,8 @@ function leavePlayer() {
   renderJoinAvatars();
 }
 
+const ptInitSel = document.getElementById("ptStepSel");
+if (ptInitSel) { ptStep = [1, 10, 100].includes(+ptInitSel.value) ? +ptInitSel.value : 10; syncTargetScoreOptions(false); }
 eraUiReady = true;
 /* === 7. AUTO-ROUTING ON LOAD (?room=XXXX) === */
 const urlRoom = new URLSearchParams(location.search).get("room");
