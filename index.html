@@ -660,7 +660,14 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
         <div class="box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px">
             <h2 style="font-size:19px">🚨 Buzzer &amp; Runner-Up Queue</h2>
-            <div style="display:flex;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <select id="buzzWindowSel" class="inp" title="Buzz-In Timer — roast everyone and advance if nobody buzzes in time" style="width:auto;padding:4px 8px;font-size:12px;background:var(--cream)" onchange="setBuzzWindow(+this.value)">
+                <option value="0" selected>⌛ Buzz: Off</option>
+                <option value="5">⌛ 5s Buzz</option>
+                <option value="10">⌛ 10s Buzz</option>
+                <option value="15">⌛ 15s Buzz</option>
+                <option value="20">⌛ 20s Buzz</option>
+              </select>
               <select id="shotClockSel" class="inp" title="Shot Clock countdown after someone buzzes in" style="width:auto;padding:4px 8px;font-size:12px;background:var(--cream)" onchange="setShotClock(+this.value)">
                 <option value="0" selected>⏱️ Clock: Off</option>
                 <option value="5">⏱️ 5s Clock</option>
@@ -810,7 +817,7 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
           <div class="clock-track"><div id="pClockFill" class="clock-fill"></div></div>
         </div>
         <div id="pFactBox" class="hidden" style="margin-top:10px;padding:10px 12px;background:var(--fact-bg);border:2.5px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink)">
-          <div style="font-size:12px;font-weight:800;color:#14532D;margin-bottom:4px">✅ ANSWER: <span id="pAText" style="color:var(--ink);font-size:14.5px"></span></div>
+          <div style="font-size:12px;font-weight:800;color:#14532D;margin-bottom:4px"><span id="pFactHdr">✅ ANSWER:</span> <span id="pAText" style="color:var(--ink);font-size:14.5px"></span></div>
           <div style="padding-top:6px;border-top:2px dashed var(--fact-border);font-size:13.5px;font-weight:800;color:var(--fact-ink);line-height:1.35">
             💡 <span style="color:var(--fact-accent)">FUN FACT:</span> <span id="pFactText"></span>
           </div>
@@ -2388,6 +2395,8 @@ function saveHostSnapshot() {
       ptStep,
       targetScore,
       shotClockSec,
+      buzzWindowSec,
+      pausedBuzzRemMs,
       voiceJudgeOn: !!voiceJudgeOn,
       voiceTimerSec,
       autoArm: !!document.getElementById("autoArmChk")?.checked,
@@ -2401,6 +2410,8 @@ function saveHostSnapshot() {
       ageLockActive: !!ageLockActive,
       hintLevel,
       roundScored: !!roundScored,
+      roundRevealed: !!roundRevealed,
+      noBuzzQuip,
       roundWinnerId,
       roundAwardedPts,
       roundWasDouble: !!roundWasDouble,
@@ -2457,6 +2468,10 @@ function restoreHostFromSnapshot(snap) {
   shotClockSec = Math.max(0, Number(snap.shotClockSec) || 0);
   const scSel = document.getElementById("shotClockSel");
   if (scSel) scSel.value = String(shotClockSec);
+  buzzWindowSec = [0, 5, 10, 15, 20].includes(Number(snap.buzzWindowSec)) ? Number(snap.buzzWindowSec) : 0;
+  pausedBuzzRemMs = Number(snap.pausedBuzzRemMs || 0);
+  const bwSel = document.getElementById("buzzWindowSel");
+  if (bwSel) bwSel.value = String(buzzWindowSec);
   voiceJudgeOn = !!snap.voiceJudgeOn;
   voiceTimerSec = [5, 10, 15, 20].includes(Number(snap.voiceTimerSec)) ? Number(snap.voiceTimerSec) : 10;
   syncVoiceHostUi();
@@ -2478,6 +2493,8 @@ function restoreHostFromSnapshot(snap) {
   ageLockActive = !!snap.ageLockActive;
   hintLevel = Number(snap.hintLevel || 0);
   roundScored = !!snap.roundScored;
+  roundRevealed = !!snap.roundRevealed;
+  noBuzzQuip = String(snap.noBuzzQuip || "");
   roundWinnerId = snap.roundWinnerId || null;
   roundAwardedPts = Number(snap.roundAwardedPts || 0);
   roundWasDouble = !!snap.roundWasDouble;
@@ -2529,9 +2546,11 @@ function expireHostRoom() {
   clearInterval(hostWatchdog); hostWatchdog = 0;
   clearTimeout(hostRetryTimer); clearTimeout(hostRetryFallback);
   stopShotClock();
+  stopBuzzWindowClock();
   cancelAutoNextCountdown(false);
   clearVoiceTurnState();
-  hostActive = false; roomCode = ""; gamePaused = false; pausedClockRemMs = 0;
+  hostActive = false; roomCode = ""; gamePaused = false; pausedClockRemMs = 0; pausedBuzzRemMs = 0;
+  roundRevealed = false; noBuzzQuip = "";
   players.clear(); conns.clear();
   curQ = null; buzzOrder = []; activeIdx = -1; eliminated.clear();
   roundScored = false; roundWinnerId = null; pickingPlayerId = null; activePodiumData = null;
@@ -2587,6 +2606,10 @@ function togglePauseGame(forceVal) {
       pausedClockRemMs = Math.max(250, clockDeadline - performance.now());
       stopShotClock();
     }
+    if (buzzWindowSec > 0 && buzzWindowDeadline > 0 && armed && activeIdx < 0 && !roundScored && !roundRevealed) {
+      pausedBuzzRemMs = Math.max(250, buzzWindowDeadline - performance.now());
+      stopBuzzWindowClock();
+    }
     cancelAutoNextCountdown(false);
     toast("⏸️ Game Paused! Room stays open up to 2 hours.");
   } else {
@@ -2596,6 +2619,13 @@ function togglePauseGame(forceVal) {
       startShotClock(rem);
     } else {
       pausedClockRemMs = 0;
+    }
+    if (pausedBuzzRemMs > 0 && buzzWindowSec > 0 && armed && activeIdx < 0 && !roundScored && !roundRevealed) {
+      const brem = pausedBuzzRemMs;
+      pausedBuzzRemMs = 0;
+      startBuzzWindowClock(brem);
+    } else {
+      pausedBuzzRemMs = 0;
     }
     toast("▶️ Game Resumed!");
   }
@@ -2615,10 +2645,11 @@ function initHost(forceNew, fromSnapshot = false) {
     askedSet.clear();
     curQ = null;
     buzzOrder = []; activeIdx = -1; eliminated.clear();
-    roundScored = false; roundWinnerId = null; roundAwardedPts = 0; roundWasDouble = false;
+    roundScored = false; roundRevealed = false; noBuzzQuip = ""; roundWinnerId = null; roundAwardedPts = 0; roundWasDouble = false;
     pickingPlayerId = null; activePodiumData = null; hintLevel = 0; armed = false;
-    gamePaused = false; pausedClockRemMs = 0;
+    gamePaused = false; pausedClockRemMs = 0; pausedBuzzRemMs = 0;
     stopShotClock();
+    stopBuzzWindowClock();
     cancelAutoNextCountdown(false);
     clearVoiceTurnState();
     hostHasOpened = false;
@@ -2816,6 +2847,7 @@ function onHostData(conn, msg) {
     if (armedAtMs > 0) p.buzzTimes.push(Math.max(40, Math.round(now - armedAtMs)));
     if (!buzzOrder.length) {
       firstTs = now; buzzOrder.push({id: pid, delta: 0}); activeIdx = 0;
+      stopBuzzWindowClock();
       clearVoiceTurnState();
       SFX.buzz();
       startShotClock();
@@ -2939,7 +2971,13 @@ function broadcastState() {
     : ((activeClockSec > 0 && clockDeadline > 0 && activeIdx >= 0 && !roundScored && !voiceJudgment && !voiceWaitingStealTap)
       ? Math.max(0, clockDeadline - performance.now())
       : 0);
-  const hintText = (hintLevel > 0 && curQ && !roundScored) ? buildHintText(curQ.a, hintLevel) : "";
+  const buzzRemMs = gamePaused
+    ? pausedBuzzRemMs
+    : ((buzzWindowSec > 0 && buzzWindowDeadline > 0 && armed && activeIdx < 0 && !roundScored && !roundRevealed)
+      ? Math.max(0, buzzWindowDeadline - performance.now())
+      : 0);
+  const showReveal = !!(curQ && (roundScored || roundRevealed));
+  const hintText = (hintLevel > 0 && curQ && !showReveal) ? buildHintText(curQ.a, hintLevel) : "";
   const pickerList = pickingPlayerId ? getPickableCategories() : null;
   const basePayload = {
     seq,
@@ -2957,6 +2995,8 @@ function broadcastState() {
     activeName,
     winnerId: roundWinnerId,
     winnerName,
+    roundRevealed: showReveal,
+    noBuzzQuip: (!roundScored && noBuzzQuip) ? noBuzzQuip : "",
     isSteal: activeIdx > 0,
     qUid: curQ ? curQ.uid : "",
     qPoolId: curQ ? curQ.poolId : "",
@@ -2967,6 +3007,8 @@ function broadcastState() {
     hintText,
     clockRemMs,
     clockTotalSec: activeClockSec,
+    buzzRemMs,
+    buzzTotalSec: buzzWindowSec,
     voiceJudgeOn: !!voiceJudgeOn,
     voiceTimerSec,
     voiceJudgmentActive: !!voiceJudgment,
@@ -2974,8 +3016,8 @@ function broadcastState() {
     autoNextRemSec: autoNextDeadline > 0 ? Math.ceil(Math.max(0, autoNextDeadline - performance.now()) / 1000) : 0,
     pickingPlayerId,
     podium: activePodiumData,
-    aText: (roundScored && curQ) ? curQ.a : "",
-    fact: (roundScored && curQ) ? (curQ.fact || "") : ""
+    aText: showReveal ? curQ.a : "",
+    fact: showReveal ? (curQ.fact || "") : ""
   };
 
   for (const [pid, conn] of conns.entries()) {
@@ -3334,7 +3376,9 @@ function renderHostVoiceLive() {
       if (voiceUnsupportedActive) {
         liveEl.textContent = `ℹ️ ${curP.name}'s browser lacks speech recognition — Host decide manually`;
       } else if (voiceWaitingStealTap) {
-        liveEl.textContent = `⏳ Waiting for ${curP.name} to tap "TAP TO STEAL!" on their phone...`;
+        liveEl.textContent = activeIdx > 0
+          ? `⏳ Waiting for ${curP.name} to tap "TAP TO STEAL!" on their phone...`
+          : `⏳ Waiting for ${curP.name} to tap "TAP TO SPEAK!" on their phone...`;
       } else if (voiceHeardText) {
         liveEl.textContent = `🎙️ Hearing ${curP.name}: "${voiceHeardText}"`;
       } else {
@@ -3387,6 +3431,141 @@ function resumeFromJudgment() {
   }
   broadcastState();
 }
+let roundRevealed = false, noBuzzQuip = "", buzzWindowSec = 0, buzzWindowTimer = 0, buzzWindowDeadline = 0, pausedBuzzRemMs = 0, buzzLastBeepSec = 0, autoNextReason = "voice";
+let _noBuzzBag = [];
+const NO_BUZZ_QUIPS = [
+  "Y'all are a bunch of dumb dumbs!",
+  "Come on, really? No one knew that one?!",
+  "*Crickets chirping loudly across the entire room*",
+  "All that Wi-Fi in here and not a single brain cell fired!",
+  "Someone check the pulse on this room — anybody home?",
+  "Google is silently judging every single one of you right now.",
+  "Zero buzzes! Wikipedia didn't build all those articles for this!",
+  "Behold: the majestic sound of pure, unfiltered cluelessness!",
+  "A literal tumbleweed just rolled right across the scoreboard.",
+  "Too busy defending your snacks to touch the buzzer?",
+  "Not even a wild guess? Bold strategy, zero points!",
+  "Every single thumb in this room just went on union strike.",
+  "Collective brain freeze! Did everyone eat ice cream too fast?",
+  "Congrats — nobody wins and the Ref is deeply disappointed!",
+  "That awkward silence was louder than your last wrong guess!",
+  "Are y'all waiting for a multiple-choice miracle to drop from the ceiling?",
+  "Spoiler alert: staring blankly at your phone won't summon the answer!",
+  "Hello? Is this trivia night or a quiet meditation retreat?",
+  "Even a goldfish with three-second memory might've tapped first!",
+  "If silence were points, everyone here would be a grandmaster!",
+  "Plot twist: the buzzer is NOT actually allergic to your fingers!",
+  "Not one hero stepped up. Truly an inspiring team effort in blanking out.",
+  "Y'all froze harder than a 1998 dial-up connection!",
+  "Did someone steal your thumbs, or did every trivia brain clock out early?",
+  "Breaking News: Local trivia group completely stumped by basic reality!",
+  "The Grumpy Ref just tossed his whistle in sheer disbelief!",
+  "Friendly reminder: tapping the buzzer is in fact legal in this game!",
+  "Swing and a miss — except nobody even picked up the bat!",
+  "Pure elevator-music energy radiating from this couch right now.",
+  "Honestly, an accidental pocket-dial would've put up a better fight!",
+  "Zero guesses! Your elementary-school teachers are shaking their heads.",
+  "A sleepy sloth on decaf could've buzzed in faster than that!",
+  "Look at all those poker faces pretending they 'totally almost had it'!",
+  "Elite teamwork — everybody agreed to stay equally confused together!",
+  "Pro tip: Waiting out the clock does NOT deposit secret bonus points!",
+  "Was that one too spicy, or is the whole room taking a power nap?",
+  "The buzzer feels emotionally neglected. Somebody apologize to it!",
+  "Total blackout in the trivia department! Moving right along...",
+  "Somewhere out there, a trivia host just raised one skeptical eyebrow.",
+  "Y'all didn't even whiff — you flat-out ghosted the whole question!",
+  "Wait, let me guess... you remembered it half a second after zero, right?",
+  "So we're all just gonna sit here and pretend that didn't happen?",
+  "Fun fact: Guessing wrong costs ZERO points, unlike total cowardice!",
+  "Even a Magic 8-Ball would tell this crowd to 'Ask Again Next Week'!",
+  "Zero thumbs, zero glory, maximum secondhand embarrassment!",
+  "Quick — everybody act like you were just being polite and letting someone else go!",
+  "The jeopardy music finished AND filed a formal complaint!",
+  "Newsflash: The answer doesn't whisper itself if you wait long enough!",
+  "Scoreboard unchanged! Thrilling edge-of-your-seat inaction!",
+  "Okay, geniuses — let's try the next one before nobody wins tonight!"
+];
+function pickNoBuzzQuip() {
+  if (!_noBuzzBag.length) {
+    _noBuzzBag = [...NO_BUZZ_QUIPS];
+    for (let i = _noBuzzBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = _noBuzzBag[i]; _noBuzzBag[i] = _noBuzzBag[j]; _noBuzzBag[j] = tmp;
+    }
+  }
+  return _noBuzzBag.pop();
+}
+function stopBuzzWindowClock() {
+  if (buzzWindowTimer) { clearInterval(buzzWindowTimer); buzzWindowTimer = 0; }
+  buzzWindowDeadline = 0;
+  buzzLastBeepSec = 0;
+  if (!clockTimer) {
+    const wrap = document.getElementById("hostClockWrap");
+    if (wrap) {
+      wrap.classList.add("hidden");
+      document.getElementById("hostClockTxt").classList.remove("clock-urgent");
+    }
+  }
+}
+function onBuzzWindowTimeout() {
+  stopBuzzWindowClock();
+  if (!curQ || roundScored || roundRevealed || activeIdx >= 0 || gamePaused) return;
+  armed = false;
+  armedAtMs = 0;
+  roundRevealed = true;
+  noBuzzQuip = pickNoBuzzQuip();
+  SFX.timeUp();
+  toast("🦗 " + noBuzzQuip);
+  startAutoNextCountdown(5000, "noBuzz");
+  renderQA(); renderReferee(); saveHostSnapshot(); broadcastState();
+}
+function startBuzzWindowClock(overrideMs = 0) {
+  stopBuzzWindowClock();
+  if (buzzWindowSec <= 0 || !curQ || !armed || activeIdx >= 0 || roundScored || roundRevealed || gamePaused) return;
+  const totalMs = buzzWindowSec * 1000;
+  buzzWindowDeadline = performance.now() + (overrideMs > 0 ? overrideMs : totalMs);
+  const wrap = document.getElementById("hostClockWrap");
+  const txt = document.getElementById("hostClockTxt");
+  const fill = document.getElementById("hostClockFill");
+  const tick = () => {
+    if (buzzWindowSec <= 0 || !curQ || !armed || activeIdx >= 0 || roundScored || roundRevealed || gamePaused) {
+      stopBuzzWindowClock();
+      return;
+    }
+    const rem = Math.max(0, buzzWindowDeadline - performance.now());
+    if (wrap && txt && fill) {
+      wrap.classList.remove("hidden");
+      txt.textContent = `⌛ Buzz in: ${(rem / 1000).toFixed(1)}s`;
+      fill.style.width = `${Math.max(0, Math.min(100, (rem / totalMs) * 100))}%`;
+      txt.classList.toggle("clock-urgent", rem <= 3000);
+    }
+    if (rem > 0 && rem <= 3000) {
+      const secCeil = Math.ceil(rem / 1000);
+      if (secCeil !== buzzLastBeepSec) {
+        buzzLastBeepSec = secCeil;
+        SFX.tick();
+      }
+    }
+    if (rem <= 0) {
+      onBuzzWindowTimeout();
+    }
+  };
+  tick();
+  buzzWindowTimer = setInterval(tick, 100);
+}
+function setBuzzWindow(sec) {
+  buzzWindowSec = [0, 5, 10, 15, 20].includes(Number(sec)) ? Number(sec) : 0;
+  const bwSel = document.getElementById("buzzWindowSel");
+  if (bwSel) bwSel.value = String(buzzWindowSec);
+  if (buzzWindowSec > 0 && curQ && armed && activeIdx < 0 && !roundScored && !roundRevealed && !gamePaused) {
+    startBuzzWindowClock();
+  } else {
+    stopBuzzWindowClock();
+  }
+  toast(buzzWindowSec > 0 ? `⌛ Buzz-In Timer set to ${buzzWindowSec}s!` : "⌛ Buzz-In Timer turned Off.");
+  saveHostSnapshot();
+  broadcastState();
+}
 function cancelAutoNextCountdown(showMsg = false) {
   if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = 0; }
   autoNextDeadline = 0;
@@ -3396,14 +3575,23 @@ function cancelAutoNextCountdown(showMsg = false) {
     broadcastState();
   }
 }
-function startAutoNextCountdown() {
+function startAutoNextCountdown(ms = 5000, reason = "voice") {
   cancelAutoNextCountdown(false);
-  if (!voiceJudgeOn || roundScored === false || gamePaused || pickingPlayerId) return;
+  autoNextReason = reason;
+  if (gamePaused) return;
+  if (reason === "noBuzz") {
+    if (!roundRevealed || roundScored) return;
+  } else {
+    if (!voiceJudgeOn || !roundScored || pickingPlayerId) return;
+  }
   const bar = document.getElementById("hostAutoNextBar");
   const lbl = document.getElementById("autoNextLbl");
-  autoNextDeadline = performance.now() + 5000;
+  autoNextDeadline = performance.now() + (ms > 0 ? ms : 5000);
   const tick = () => {
-    if (!voiceJudgeOn || !roundScored || gamePaused || pickingPlayerId) {
+    const valid = !gamePaused && (autoNextReason === "noBuzz"
+      ? (roundRevealed && !roundScored)
+      : (voiceJudgeOn && roundScored && !pickingPlayerId));
+    if (!valid) {
       cancelAutoNextCountdown(false);
       return;
     }
@@ -3411,7 +3599,7 @@ function startAutoNextCountdown() {
     const sec = Math.ceil(remMs / 1000);
     if (bar && lbl) {
       bar.classList.remove("hidden");
-      lbl.textContent = `⏭️ Next question in ${Math.max(1, sec)}s...`;
+      lbl.textContent = `${autoNextReason === "noBuzz" ? "🦗" : "⏭️"} Next question in ${Math.max(1, sec)}s...`;
     }
     if (remMs <= 0) {
       cancelAutoNextCountdown(false);
@@ -3802,6 +3990,7 @@ function renderPodiumModal(data, isHost) {
 function showPodium(open, isAutoWin) {
   if (!open) { closePodium(); return; }
   cancelAutoNextCountdown(false);
+  stopBuzzWindowClock();
   activePodiumData = buildPodiumData(!!isAutoWin);
   renderPodiumModal(activePodiumData, true);
   SFX.podium();
@@ -3826,6 +4015,10 @@ function startNewMatchFromPodium() {
 function nextQuestion(forcedPoolId) {
   if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   cancelAutoNextCountdown(false);
+  stopBuzzWindowClock();
+  roundRevealed = false;
+  noBuzzQuip = "";
+  pausedBuzzRemMs = 0;
   clearVoiceTurnState();
   let activeIds = (forcedPoolId && DB[forcedPoolId] && DB[forcedPoolId].length > 0)
     ? [forcedPoolId]
@@ -3860,10 +4053,10 @@ function renderQA() {
   if (nextQBtn) nextQBtn.disabled = !!gamePaused;
   if (hintBtn) {
     hintBtn.textContent = hintLevel === 0 ? "🕵️ Hint" : hintLevel === 1 ? "🕵️ More Hint" : "🕵️ Max Hint";
-    hintBtn.disabled = gamePaused || !curQ || roundScored || hintLevel >= 2;
+    hintBtn.disabled = gamePaused || !curQ || roundScored || roundRevealed || hintLevel >= 2;
   }
   if (hintBox) {
-    if (hintLevel > 0 && curQ && !roundScored) {
+    if (hintLevel > 0 && curQ && !roundScored && !roundRevealed) {
       hintBox.classList.remove("hidden");
       hintBox.textContent = `🕵️ HINT L${hintLevel}: ${buildHintText(curQ.a, hintLevel)}`;
     } else {
@@ -3912,34 +4105,45 @@ function renderQA() {
 }
 function toggleArm() {
   if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
-  if (roundScored) return toast("Points already awarded! Tap Reset Buzzers or Next Question.");
+  if (roundScored || roundRevealed) return toast("Round already revealed! Tap Reset Buzzers or Next Question.");
   armed = !armed;
-  if (armed) { armedAtMs = performance.now(); SFX.unlock(); }
-  else { armedAtMs = 0; }
+  if (armed) {
+    armedAtMs = performance.now();
+    SFX.unlock();
+    startBuzzWindowClock();
+  } else {
+    armedAtMs = 0;
+    stopBuzzWindowClock();
+  }
   renderReferee(); saveHostSnapshot(); broadcastState();
 }
 function unlockAllAges() {
   if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   if (!isAgeQuestion(curQ) || roundScored) return;
   ageLockActive = false;
+  roundRevealed = false;
+  noBuzzQuip = "";
   armed = true;
   armedAtMs = performance.now();
   SFX.unlock();
   toast("🌍 All buzzers unlocked! Every remaining player can buzz in now!");
+  startBuzzWindowClock();
   renderQA(); renderReferee(); saveHostSnapshot(); broadcastState();
 }
 function resetBuzzers(armNow, silentUnlock) {
   if (gamePaused && !silentUnlock) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
   buzzOrder = []; activeIdx = -1; eliminated.clear();
-  roundScored = false; roundWinnerId = null; roundAwardedPts = 0; roundWasDouble = false;
-  hintLevel = 0; pickingPlayerId = null;
+  roundScored = false; roundRevealed = false; noBuzzQuip = ""; roundWinnerId = null; roundAwardedPts = 0; roundWasDouble = false;
+  hintLevel = 0; pickingPlayerId = null; pausedBuzzRemMs = 0;
   stopShotClock();
+  stopBuzzWindowClock();
   cancelAutoNextCountdown(false);
   clearVoiceTurnState();
   ageLockActive = isAgeQuestion(curQ);
   armed = !!armNow;
   armedAtMs = armed ? performance.now() : 0;
   if (armed && !silentUnlock) SFX.unlock();
+  if (armed && curQ && !gamePaused) startBuzzWindowClock();
   renderQA(); renderReferee(); saveHostSnapshot(); broadcastState();
 }
 function judge(correct) {
@@ -3965,6 +4169,8 @@ function judge(correct) {
     }
     const pts = basePts + streakBonus;
     roundScored = true;
+    roundRevealed = true;
+    noBuzzQuip = "";
     roundWinnerId = cur.id;
     roundAwardedPts = pts;
     roundWasDouble = isDouble;
@@ -3972,6 +4178,7 @@ function judge(correct) {
     armed = false;
     armedAtMs = 0;
     stopShotClock();
+    stopBuzzWindowClock();
     clearVoiceTurnState();
     document.getElementById("correctBtn").disabled = true;
     if (p) p.score += pts;
@@ -4018,20 +4225,36 @@ function judge(correct) {
       const onlinePlayers = [...players.values()].filter(pl => pl.online);
       if (isAgeQuestion(curQ) && ageLockActive) {
         const remTarget = onlinePlayers.filter(pl => playerMatchesAge(pl, curQ) && !eliminated.has(pl.id));
+        const allElim = onlinePlayers.length > 0 && onlinePlayers.every(pl => eliminated.has(pl.id));
         if (remTarget.length > 0) {
           armed = true;
           armedAtMs = performance.now();
+          startBuzzWindowClock();
           toast(`Queue empty — still open for remaining ${curQ.label} players, or tap 🌍 Unlock All Buzzers!`);
+        } else if (allElim) {
+          armed = false;
+          armedAtMs = 0;
+          roundRevealed = true;
+          stopBuzzWindowClock();
+          toast("😬 Everyone missed! Answer & fun fact revealed to all players!");
         } else {
           armed = false;
           armedAtMs = 0;
+          stopBuzzWindowClock();
           toast(`All ${curQ.label} players missed! Tap "🌍 UNLOCK ALL BUZZERS" to let other ages steal!`);
         }
       } else {
         const anyEligible = !onlinePlayers.length || onlinePlayers.some(pl => !eliminated.has(pl.id));
         armed = anyEligible;
         armedAtMs = armed ? performance.now() : 0;
-        toast(anyEligible ? "Queue empty — buzzers re-opened for remaining players!" : "All players guessed! Tap Next Question or Reset Buzzers.");
+        if (anyEligible) {
+          startBuzzWindowClock();
+          toast("Queue empty — buzzers re-opened for remaining players!");
+        } else {
+          roundRevealed = true;
+          stopBuzzWindowClock();
+          toast("😬 Everyone missed! Answer & fun fact revealed to all players!");
+        }
       }
     }
     renderQA(); renderReferee(); renderScores(); saveHostSnapshot(); broadcastState();
@@ -4095,6 +4318,25 @@ function renderReferee() {
       : `🏆 AWARDED +${roundAwardedPts} PTS`;
     document.getElementById("spotName").textContent = `🎉 ${winP.avatar || "😎"} ${winP.name}` + ((winP.correctStreak || 0) >= 3 ? ` (🔥 ${winP.correctStreak}!)` : "");
     jr.classList.add("hidden");
+    note.textContent = "Points locked for this question • Tap Next Question!";
+    note.classList.remove("hidden");
+  } else if (roundRevealed && !roundScored) {
+    ab.textContent = "📢 REVEALED"; ab.style.background = "#FED7AA"; ab.style.color = "#141414";
+    btn.disabled = !!gamePaused;
+    btn.textContent = "🔓 UNLOCK BUZZERS";
+    btn.style.background = "var(--btn-go-bg)"; btn.style.color = "var(--btn-go-fg)";
+    cBtn.disabled = true; wBtn.disabled = true;
+    jr.classList.add("hidden");
+    if (noBuzzQuip) {
+      spot.style.background = "#FED7AA";
+      document.getElementById("spotTitle").textContent = "🦗 TIME'S UP — NOBODY BUZZED!";
+      document.getElementById("spotName").textContent = noBuzzQuip;
+    } else {
+      spot.style.background = "#FECACA";
+      document.getElementById("spotTitle").textContent = "❌ EVERYONE MISSED!";
+      document.getElementById("spotName").textContent = "Answer & Fun Fact Revealed";
+    }
+    note.textContent = "Answer & fun fact shown to all players!";
     note.classList.remove("hidden");
   } else {
     btn.disabled = !!gamePaused;
@@ -10300,8 +10542,8 @@ function renderPlayerBoard(board) {
     </div>`;
   }).join("");
 }
-let pClockEndTs = 0, pClockTotalMs = 0, pClockTimer = 0, pLastCatKey = "", lastPodiumShown = false;
-function syncPlayerClock(remMs, totalSec) {
+let pClockEndTs = 0, pClockTotalMs = 0, pClockTimer = 0, pClockPrefix = "⏱️", pLastCatKey = "", lastPodiumShown = false, lastNoBuzzQUid = "";
+function syncPlayerClock(remMs, totalSec, prefix = "⏱️") {
   if (pClockTimer) { clearInterval(pClockTimer); pClockTimer = 0; }
   const wrap = document.getElementById("pClockWrap");
   const txt = document.getElementById("pClockTxt");
@@ -10312,12 +10554,13 @@ function syncPlayerClock(remMs, totalSec) {
     txt.classList.remove("clock-urgent");
     return;
   }
+  pClockPrefix = prefix || "⏱️";
   pClockTotalMs = totalSec * 1000;
   pClockEndTs = performance.now() + remMs;
   const paint = () => {
     const rem = Math.max(0, pClockEndTs - performance.now());
     wrap.classList.remove("hidden");
-    txt.textContent = `⏱️ ${(rem / 1000).toFixed(1)}s`;
+    txt.textContent = `${pClockPrefix} ${(rem / 1000).toFixed(1)}s`;
     fill.style.width = `${Math.max(0, Math.min(100, (rem / pClockTotalMs) * 100))}%`;
     txt.classList.toggle("clock-urgent", rem <= 5000);
     if (rem <= 0 && pClockTimer) { clearInterval(pClockTimer); pClockTimer = 0; }
@@ -10386,6 +10629,7 @@ let pVoiceRec = null, pVoiceActive = false, pVoiceMode = "off", pVoiceQUid = "";
 let pVoiceCutIdx = 0, pVoiceLastIdx = 0, pVoiceRestartTimer = 0;
 let pVoiceLastSentTxt = "", pVoiceLastSentTs = 0, pVoiceEchoText = "";
 let pVoiceNeedTapSent = false, pVoiceReadySent = false, pVoiceUnsupSent = false;
+let pBuzzPendingQUid = "", pBuzzPendingUntil = 0, pVoiceBlocked = false;
 
 function renderPlayerVoiceEcho(txt) {
   const el = document.getElementById("pVoiceEcho");
@@ -10450,7 +10694,7 @@ function startPlayerVoice(qUid, asActive) {
         pVoiceReadySent = true;
         try { pConn.send({ type: "voiceReady", pid: myPid, qUid: pVoiceQUid }); } catch (e) {}
       }
-      if (curPState) renderPlayerState(curPState);
+      if (curPState && curPState.activeId === myPid) renderPlayerState(curPState);
     };
     rec.onresult = ev => {
       if (pVoiceRec !== rec || !ev || !ev.results) return;
@@ -10478,6 +10722,7 @@ function startPlayerVoice(qUid, asActive) {
       if (pVoiceRec !== rec) return;
       const errCode = ev && ev.error ? ev.error : "";
       if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+        pVoiceBlocked = true;
         stopPlayerVoice();
         toast("🎙️ Mic blocked — Host will judge manually.");
         if (!pVoiceUnsupSent && pConn && pConn.open) {
@@ -10613,11 +10858,29 @@ function renderPlayerState(s) {
       hintEl.classList.add("hidden");
     }
   }
-  syncPlayerClock(s.clockRemMs, s.clockTotalSec);
+  if (s.clockRemMs > 0) {
+    syncPlayerClock(s.clockRemMs, s.clockTotalSec, s.voiceJudgeOn ? "🎙️" : "⏱️");
+  } else if (s.buzzRemMs > 0 && !s.activeId && s.armed && !s.paused && !s.winnerId && !s.roundRevealed) {
+    syncPlayerClock(s.buzzRemMs, s.buzzTotalSec, "⌛ BUZZ IN:");
+  } else {
+    syncPlayerClock(0, 0);
+  }
 
-  if (s.winnerId && (s.fact || s.aText)) {
-    qStat.textContent = "✅ ANSWERED";
-    qStat.style.color = "#14532D";
+  if ((s.winnerId || s.roundRevealed) && (s.fact || s.aText)) {
+    const hdrEl = document.getElementById("pFactHdr");
+    if (s.winnerId) {
+      qStat.textContent = "✅ ANSWERED";
+      qStat.style.color = "#14532D";
+      if (hdrEl) hdrEl.textContent = "✅ ANSWER:";
+    } else if (s.noBuzzQuip) {
+      qStat.textContent = "🦗 TIME'S UP!";
+      qStat.style.color = "#B45309";
+      if (hdrEl) hdrEl.textContent = "🦗 NOBODY BUZZED — ANSWER:";
+    } else {
+      qStat.textContent = "❌ ALL MISSED";
+      qStat.style.color = "#B91C1C";
+      if (hdrEl) hdrEl.textContent = "❌ NOBODY GOT IT — ANSWER:";
+    }
     document.getElementById("pAText").textContent = s.aText || "—";
     document.getElementById("pFactText").textContent = s.fact || "—";
     fBox.classList.remove("hidden");
@@ -10676,12 +10939,15 @@ function renderPlayerState(s) {
   const ptsWon = s.awardedPts || s.ptStep || 10;
   const lockedByAge = !!(s.isAgeQ && s.ageLockActive && !s.ageEligible);
 
-  if (isNewQ || !s.voiceJudgeOn || s.paused || s.winnerId || s.eliminated) {
+  if (isNewQ || !s.voiceJudgeOn || s.paused || s.winnerId || s.roundRevealed || s.eliminated) {
     stopPlayerVoice();
+    pBuzzPendingQUid = "";
+    pBuzzPendingUntil = 0;
     if (isNewQ || !s.voiceJudgeOn) {
       pVoiceNeedTapSent = false;
       pVoiceReadySent = false;
       pVoiceUnsupSent = false;
+      pVoiceBlocked = false;
     }
   }
 
@@ -10717,24 +10983,41 @@ function renderPlayerState(s) {
       const subNext = (s.autoNextRemSec > 0) ? ` • Next Q in ${s.autoNextRemSec}s` : " • Next Q coming up";
       setPad("var(--pur)", "#fff", "👏", `${s.winnerName} GOT IT!`, `+${ptsWon} pts${s.wasDouble ? " (2× Bonus!)" : ""}${subNext}`);
     }
+  } else if (s.noBuzzQuip) {
+    if (lastNoBuzzQUid !== (s.qUid || "nb")) {
+      lastNoBuzzQUid = s.qUid || "nb";
+      SFX.wrong();
+      vib([90, 45, 90]);
+      toast("🦗 " + s.noBuzzQuip);
+    }
+    const subNoBuzz = (s.autoNextRemSec > 0) ? `Next question in ${s.autoNextRemSec}s...` : "Check the answer & fun fact above!";
+    setPad("#EA580C", "#fff", "🦗", s.noBuzzQuip, subNoBuzz);
   } else if (s.eliminated) {
     if (!lastEliminated) {
       SFX.wrong();
       vib([110, 50, 140]);
       triggerWrongScold();
     }
-    setPad("var(--red)", "#fff", "❌", "INCORRECT (0 PTS)", s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question");
+    setPad(
+      "var(--red)",
+      "#fff",
+      "❌",
+      s.roundRevealed ? "NOBODY GOT IT!" : "INCORRECT (0 PTS)",
+      s.roundRevealed ? "Check the answer & fun fact above!" : (s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question")
+    );
   } else if (s.activeId === myPid) {
+    pBuzzPendingQUid = "";
+    pBuzzPendingUntil = 0;
     if (lastActiveId !== myPid) { s.isSteal ? SFX.steal() : SFX.win(); vib([80, 40, 120]); }
     const myBonusTxt = (s.isAgeQ && s.ageEligible) ? `Answer out loud for 2× (+${(s.ptStep || 10) * 2} pts)!` : "Answer out loud now!";
     if (s.voiceJudgeOn) {
-      if (!SpeechRecCtor) {
+      if (!SpeechRecCtor || pVoiceBlocked) {
         if (!pVoiceUnsupSent && pConn && pConn.open) {
           pVoiceUnsupSent = true;
           try { pConn.send({ type: "voiceUnsupported", pid: myPid, qUid: s.qUid }); } catch (e) {}
         }
         setPad("var(--green)", "#141414", s.isSteal ? "🔥" : "🎉", s.isSteal ? "YOUR TURN TO STEAL!" : "YOU BUZZED FIRST!", myBonusTxt, true);
-        renderPlayerVoiceEcho("ℹ️ No browser mic support — answer out loud!");
+        renderPlayerVoiceEcho(pVoiceBlocked ? "ℹ️ Mic permission denied — Host will judge manually" : "ℹ️ No browser mic support — answer out loud!");
       } else if (pVoiceActive) {
         if (pVoiceMode !== "active") {
           pVoiceMode = "active";
@@ -10760,7 +11043,7 @@ function renderPlayerState(s) {
           pVoiceNeedTapSent = true;
           try { pConn.send({ type: "voiceNeedTap", pid: myPid, qUid: s.qUid }); } catch (e) {}
         }
-        setPad("var(--yel)", "#141414", "🎙️", "TAP TO STEAL!", "Tap pad to activate your mic & answer!", true);
+        setPad("var(--yel)", "#141414", "🎙️", s.isSteal ? "TAP TO STEAL!" : "TAP TO SPEAK!", "Tap pad to activate your mic & answer!", true);
         renderPlayerVoiceEcho("");
       }
     } else {
@@ -10781,7 +11064,8 @@ function renderPlayerState(s) {
       renderPlayerVoiceEcho("");
     }
   } else if (s.armed) {
-    stopPlayerVoice();
+    const pendingMyBuzz = !!(pVoiceActive && pBuzzPendingQUid === s.qUid && performance.now() < pBuzzPendingUntil);
+    if (!pendingMyBuzz) stopPlayerVoice();
     const penRem = falseStartUntil - performance.now();
     if (penRem > 0) {
       setPad("var(--orange)", "#fff", "🚩", "FALSE START PENALTY!", `Hold on ${(penRem / 1000).toFixed(1)}s before buzzing!`);
@@ -10799,7 +11083,7 @@ function renderPlayerState(s) {
   lastEliminated = !!s.eliminated;
 }
 document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
-  e.preventDefault();
+  if (!curPState || !curPState.voiceJudgeOn) e.preventDefault();
   if (!pConn || !pConn.open || !curPState) return;
   if (curPState.paused) {
     SFX.locked();
@@ -10828,7 +11112,7 @@ document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
     vib(25);
     return toast(`🚩 False start penalty! Wait ${((falseStartUntil - performance.now()) / 1000).toFixed(1)}s`);
   }
-  if (curPState.voiceJudgeOn && curPState.activeId === myPid && !curPState.winnerId && !curPState.eliminated && !pVoiceActive && SpeechRecCtor) {
+  if (curPState.voiceJudgeOn && curPState.activeId === myPid && !curPState.winnerId && !curPState.eliminated && !curPState.roundRevealed && !pVoiceActive && !pVoiceBlocked && SpeechRecCtor) {
     pVoiceNeedTapSent = false;
     pVoiceReadySent = true;
     startPlayerVoice(curPState.qUid, true);
@@ -10838,16 +11122,35 @@ document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
     return;
   }
   if (!curPState.armed || curPState.winnerId || curPState.eliminated || curPState.qRank > 0) return;
-  if (curPState.voiceJudgeOn && SpeechRecCtor && !pVoiceActive) {
+  pBuzzPendingQUid = curPState.qUid || "";
+  pBuzzPendingUntil = performance.now() + 3000;
+  if (curPState.voiceJudgeOn && SpeechRecCtor && !pVoiceBlocked) {
     const firstSpotLikely = !curPState.activeId;
     pVoiceNeedTapSent = false;
     pVoiceReadySent = firstSpotLikely;
-    startPlayerVoice(curPState.qUid, firstSpotLikely);
+    if (!pVoiceActive) startPlayerVoice(curPState.qUid, firstSpotLikely);
+    pConn.send({type: "buzz"});
+    vib(40);
+  } else {
+    pConn.send({type: "buzz"}); SFX.buzz(); vib(40);
   }
-  pConn.send({type: "buzz"}); SFX.buzz(); vib(40);
+});
+document.getElementById("pBuzzer").addEventListener("click", () => {
+  if (!pConn || !pConn.open || !curPState || !curPState.voiceJudgeOn || !SpeechRecCtor || pVoiceActive || pVoiceBlocked) return;
+  const isMyActive = curPState.activeId === myPid && !curPState.winnerId && !curPState.eliminated && !curPState.roundRevealed;
+  const isMyPending = pBuzzPendingQUid === curPState.qUid && performance.now() < pBuzzPendingUntil && !curPState.winnerId && !curPState.eliminated;
+  if (!isMyActive && !isMyPending) return;
+  pVoiceNeedTapSent = false;
+  if (isMyActive) pVoiceReadySent = true;
+  startPlayerVoice(curPState.qUid, isMyActive || !curPState.activeId);
+  if (isMyActive) {
+    try { pConn.send({ type: "voiceReady", pid: myPid, qUid: curPState.qUid }); } catch (err) {}
+    renderPlayerState(curPState);
+  }
 });
 function leavePlayer(fromRoomClosed = false) {
   stopPlayerVoice();
+  pBuzzPendingQUid = ""; pBuzzPendingUntil = 0; pVoiceBlocked = false;
   if (!fromRoomClosed && pConn) { try { pConn.send({type: "leave", pid: myPid}); } catch (e) {} }
   savePlayerTicket({ leftManually: true });
   safeSessSet("watg_active_role", "");
@@ -10867,7 +11170,7 @@ function leavePlayer(fromRoomClosed = false) {
   pRtcConn = null;
   playerRelayBus = null;
   stopCelebration();
-  curPState = null; lastQUid = null; lastFactShown = false; lastActiveId = null; lastWinnerId = null; lastEliminated = false; pLastCatKey = ""; lastPodiumShown = false;
+  curPState = null; lastQUid = null; lastFactShown = false; lastActiveId = null; lastWinnerId = null; lastEliminated = false; pLastCatKey = ""; lastPodiumShown = false; lastNoBuzzQUid = "";
   document.getElementById("pLiveCard").classList.add("hidden");
   document.getElementById("catPickModal").classList.add("hidden");
   document.getElementById("podiumModal").classList.add("hidden");
