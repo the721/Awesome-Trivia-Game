@@ -345,6 +345,9 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
 .judgment-alert{margin-top:9px;padding:10px 12px;border:3px solid #D97706;border-radius:14px;background:#FEF3C7;color:#141414;box-shadow:0 0 0 2px #141414,0 0 18px rgba(245,158,11,.45);text-align:left;animation:winPulse .9s infinite ease-in-out}
 .autonext-bar{margin-top:10px;padding:9px 12px;border:3px solid var(--ink);border-radius:16px;background:var(--mint);color:#141414;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
 .p-voice-echo{margin-top:10px;padding:5px 12px;border:2px solid rgba(20,20,20,.65);border-radius:999px;background:rgba(255,255,255,.92);color:#141414;font-size:12.5px;font-weight:800;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buzzer-pad.buzzer-roast{background:linear-gradient(155deg,#EA580C 0%,#DC2626 100%)!important;color:#fff!important;padding:22px 18px}
+.buzzer-pad.buzzer-roast #pBuzzMain{font-size:clamp(24px,6.2vw,38px)!important;line-height:1.18;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.buzzer-pad.buzzer-roast #pBuzzSub{font-size:16px!important;margin-top:10px!important;opacity:1!important}
 /* === FULLSCREEN HD PLAYER CELEBRATION OVERLAY (Canvas 2D HiDPI Engine) === */
 #celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:170;overflow:hidden}
 #qrBox svg{display:block;width:140px;height:140px}
@@ -444,7 +447,10 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
       <div style="font-size:46px">👑</div>
       <h2 style="font-size:26px;margin:8px 0">HOST A GAME (Game Master)</h2>
       <p style="font-weight:800;margin:8px 0 18px">Create a 4-letter Room Code + QR invite, mix Age Brackets, Topics, Sports, U.S. States, TV/Movies, Music, Potent Potables &amp; Un-Potent Potables (<span id="landingTotalLbl">4,700</span> Qs + Fun Facts), and referee buzzes!</p>
-      <button class="btn" style="background:var(--btn-launch-bg);color:var(--btn-launch-fg);font-size:19px;padding:14px 26px" onclick="goRole('host')">🎬 Launch Game Master</button>
+      <div id="landingHostBtns" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+        <button class="btn" style="background:var(--btn-launch-bg);color:var(--btn-launch-fg);font-size:19px;padding:14px 26px" onclick="goRole('host')">🎬 Launch Game Master</button>
+      </div>
+      <div id="landingHostNote" class="hidden" style="font-size:13px;font-weight:800;margin-top:10px;opacity:.92"></div>
     </div>
     <div class="box" style="background:var(--land-player-bg);color:var(--land-player-fg);text-align:center;padding:28px">
       <div style="font-size:46px">📱</div>
@@ -668,11 +674,12 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
                 <option value="15">⌛ 15s Buzz</option>
                 <option value="20">⌛ 20s Buzz</option>
               </select>
-              <select id="shotClockSel" class="inp" title="Shot Clock countdown after someone buzzes in" style="width:auto;padding:4px 8px;font-size:12px;background:var(--cream)" onchange="setShotClock(+this.value)">
-                <option value="0" selected>⏱️ Clock: Off</option>
-                <option value="5">⏱️ 5s Clock</option>
-                <option value="10">⏱️ 10s Clock</option>
-                <option value="15">⏱️ 15s Clock</option>
+              <select id="shotClockSel" class="inp" title="Answer Clock countdown after someone buzzes in (manual mode)" style="width:auto;padding:4px 8px;font-size:12px;background:var(--cream)" onchange="setShotClock(+this.value)">
+                <option value="0" selected>⏱️ Answer: Off</option>
+                <option value="5">⏱️ 5s Answer</option>
+                <option value="10">⏱️ 10s Answer</option>
+                <option value="15">⏱️ 15s Answer</option>
+                <option value="20">⏱️ 20s Answer</option>
               </select>
               <span id="armBadge" class="badge" style="background:var(--pur);color:#fff">🔒 LOCKED</span>
             </div>
@@ -876,6 +883,43 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
     <div id="podiumHostBtns" style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
       <button class="btn" style="background:var(--btn-go-bg);color:var(--btn-go-fg)" onclick="startNewMatchFromPodium()">🔄 New Match (Reset Scores)</button>
       <button class="btn" onclick="closePodium()">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOST LEFT ROOM MODAL (PLAYER) -->
+<div id="hostLeftModal" class="modal-bg hidden">
+  <div class="box modal-card" style="padding:22px;max-width:480px;text-align:center">
+    <div style="font-size:54px;line-height:1">👑</div>
+    <h2 style="font-size:24px;margin:8px 0">Host Left the Room!</h2>
+    <p style="font-size:14.5px;font-weight:800;color:var(--sub-fg);margin:8px 0 16px">The Game Master left or lost connection in Room <strong id="hlRoomLbl">----</strong>. You can wait for them to return, or step up and take over as Host!</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" style="background:var(--btn-go-bg);color:var(--btn-go-fg);font-size:15px;padding:11px 18px" onclick="takeOverAsHost()">👑 Take Over as Host</button>
+      <button class="btn" style="font-size:14px;padding:11px 16px" onclick="dismissHostLeftModal()">⏳ Wait for Host</button>
+    </div>
+  </div>
+</div>
+
+<!-- BRAVE HOST RETURNED POPUP (ALL PLAYERS) -->
+<div id="hostReturnBannerModal" class="modal-bg hidden">
+  <div class="box modal-card" style="padding:24px;max-width:480px;text-align:center;background:linear-gradient(155deg,#FFFBEB,#FEF08A);color:#141414">
+    <div style="font-size:60px;line-height:1">🎺</div>
+    <h2 style="font-size:26px;margin:10px 0;color:#9A3412">Your brave host has triumphantly returned!</h2>
+    <p style="font-size:14.5px;font-weight:800;margin:6px 0 16px;color:#451A03">All scores, streaks, and questions are intact — game on!</p>
+    <button class="btn" style="background:var(--green);color:#141414;font-size:15px;padding:10px 20px" onclick="closeBraveHostPopup()">🎉 Awesome!</button>
+  </div>
+</div>
+
+<!-- ORIGINAL HOST RETURN CHOICE MODAL (IF A PLAYER TOOK OVER) -->
+<div id="hostReturnChoiceModal" class="modal-bg hidden">
+  <div class="box modal-card" style="padding:22px;max-width:500px;text-align:center">
+    <div style="font-size:54px;line-height:1">👑</div>
+    <h2 style="font-size:23px;margin:8px 0">Another Player Is Hosting Room <span id="hrcRoomLbl">----</span>!</h2>
+    <p id="hrcSub" style="font-size:14.5px;font-weight:800;color:var(--sub-fg);margin:8px 0 16px"><strong id="hrcTempName">Another player</strong> took over as Host while you were away. Would you like to continue as Host or join as a Player?</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" style="background:var(--btn-launch-bg);color:var(--btn-launch-fg);font-size:15px;padding:11px 18px" onclick="reclaimHostFromTemp()">👑 Continue as Host</button>
+      <button class="btn" style="background:var(--btn-join-bg);color:var(--btn-join-fg);font-size:15px;padding:11px 18px" onclick="joinTempRoomAsPlayer()">📱 Join as a Player</button>
+      <button class="btn" style="font-size:13px;padding:10px 14px" onclick="cancelReturnChoiceModal()">✕ Cancel</button>
     </div>
   </div>
 </div>
@@ -2214,6 +2258,14 @@ function createWssRoomBus(room, role, selfId, onEnvelope, onStatusChange) {
 let hostActive = false, hostHasOpened = false, hostRetryTimer = 0, hostRetryFallback = 0, hostRetryAttempt = 0, hostWatchdog = 0;
 let hostSessionId = "h_" + Math.random().toString(36).slice(2, 8), hostStateSeq = 0, hostRelayBus = null;
 const hostSeenClientMids = new Set();
+let myHostUid = "";
+try { myHostUid = localStorage.getItem("watg_host_uid") || ""; } catch (e) {}
+if (!myHostUid) {
+  myHostUid = "hu_" + Math.random().toString(36).slice(2, 9);
+  try { localStorage.setItem("watg_host_uid", myHostUid); } catch (e) {}
+}
+let origHostId = myHostUid, isTempHost = false, tempHostPid = "", tempHostName = "", tempHostProfile = null;
+let hostReturnToken = "", hostReturnUntil = 0, hostHeartbeatTimer = 0;
 
 function makeRelayPlayerConn(pid) {
   return {
@@ -2422,6 +2474,10 @@ function saveHostSnapshot() {
       lastMatchChampionId,
       matchWinStreak,
       matchChampionRecorded: !!matchChampionRecorded,
+      origHostId,
+      isTempHost: !!isTempHost,
+      tempHostPid,
+      tempHostName,
       players: [...players.entries()].map(([id, pl]) => [id, { ...pl, online: false }])
     };
     safeLocalSet(HOST_SNAP_KEY, JSON.stringify(snap));
@@ -2495,6 +2551,10 @@ function restoreHostFromSnapshot(snap) {
   roundScored = !!snap.roundScored;
   roundRevealed = !!snap.roundRevealed;
   noBuzzQuip = String(snap.noBuzzQuip || "");
+  origHostId = String(snap.origHostId || myHostUid || "");
+  isTempHost = !!snap.isTempHost;
+  tempHostPid = String(snap.tempHostPid || "");
+  tempHostName = String(snap.tempHostName || "");
   roundWinnerId = snap.roundWinnerId || null;
   roundAwardedPts = Number(snap.roundAwardedPts || 0);
   roundWasDouble = !!snap.roundWasDouble;
@@ -2530,6 +2590,91 @@ function keepRoomAlive() {
   touchHostActivity(true);
   toast("⚡ Room inactivity timer reset!");
 }
+function tearDownHostOnly() {
+  if (hostRelayBus) { try { hostRelayBus.destroy(); } catch (e) {} hostRelayBus = null; }
+  if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} hostPeer = null; }
+  conns.clear();
+  clearInterval(hostIdleTimer); hostIdleTimer = 0;
+  clearInterval(hostWatchdog); hostWatchdog = 0;
+  clearInterval(hostHeartbeatTimer); hostHeartbeatTimer = 0;
+  clearTimeout(hostRetryTimer); clearTimeout(hostRetryFallback);
+  stopShotClock();
+  stopBuzzWindowClock();
+  cancelAutoNextCountdown(false);
+  clearVoiceTurnState();
+  hostActive = false;
+}
+function notifyHostLeftRoom() {
+  if (!hostActive || !roomCode) return;
+  const payload = { type: "hostLeft", room: roomCode, hsid: hostSessionId, isTempHost: !!isTempHost };
+  for (const conn of conns.values()) {
+    if (conn && conn.open) { try { conn.send(payload); } catch (e) {} }
+  }
+  if (hostRelayBus) {
+    try { hostRelayBus.send("*", payload); } catch (e) {}
+  }
+}
+function buildLiveHostTransferSnap() {
+  const playerMap = new Map([...players.entries()].map(([id, pl]) => [id, { ...pl, online: false }]));
+  if (isTempHost && tempHostPid && tempHostProfile && !playerMap.has(tempHostPid)) {
+    playerMap.set(tempHostPid, { ...tempHostProfile, id: tempHostPid, online: false });
+  }
+  return {
+    v: 1,
+    roomCode,
+    savedAt: Date.now(),
+    lastActivityAt: hostLastActivityTs,
+    paused: !!gamePaused,
+    pausedClockRemMs,
+    ptStep,
+    targetScore,
+    shotClockSec,
+    buzzWindowSec,
+    pausedBuzzRemMs,
+    voiceJudgeOn: !!voiceJudgeOn,
+    voiceTimerSec,
+    autoArm: !!document.getElementById("autoArmChk")?.checked,
+    winnerPicks: !!document.getElementById("winnerPicksChk")?.checked,
+    showAns: !!showAns,
+    eraId: (ERAS[curEraIdx] && ERAS[curEraIdx].id) || "80s90s",
+    selPools: [...selPools],
+    askedUids: [...askedSet],
+    curQUid: curQ ? curQ.uid : "",
+    armed: !!armed,
+    ageLockActive: !!ageLockActive,
+    hintLevel,
+    roundScored: !!roundScored,
+    roundRevealed: !!roundRevealed,
+    noBuzzQuip,
+    roundWinnerId,
+    roundAwardedPts,
+    roundWasDouble: !!roundWasDouble,
+    pickingPlayerId,
+    buzzOrder: buzzOrder.map(b => ({ id: b.id, delta: b.delta })),
+    activeIdx,
+    eliminated: [...eliminated],
+    lastMatchChampionId,
+    matchWinStreak,
+    matchChampionRecorded: !!matchChampionRecorded,
+    origHostId,
+    isTempHost: false,
+    tempHostPid: "",
+    tempHostName: "",
+    players: [...playerMap.entries()]
+  };
+}
+function announceBraveHostReturn() {
+  hostReturnToken = "hr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  hostReturnUntil = Date.now() + 14000;
+  const pkt = { type: "hostReturned", room: roomCode, hsid: hostSessionId, token: hostReturnToken };
+  for (const conn of conns.values()) {
+    if (conn && conn.open) { try { conn.send(pkt); } catch (e) {} }
+  }
+  if (hostRelayBus) {
+    try { hostRelayBus.send("*", pkt); } catch (e) {}
+  }
+  broadcastState();
+}
 function expireHostRoom() {
   if (!hostActive) return;
   const closedRoom = roomCode;
@@ -2538,20 +2683,11 @@ function expireHostRoom() {
   }
   if (hostRelayBus) {
     try { hostRelayBus.send("*", { type: "roomClosed", room: closedRoom }); } catch (e) {}
-    try { hostRelayBus.destroy(); } catch (e) {}
-    hostRelayBus = null;
   }
-  if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} hostPeer = null; }
-  clearInterval(hostIdleTimer); hostIdleTimer = 0;
-  clearInterval(hostWatchdog); hostWatchdog = 0;
-  clearTimeout(hostRetryTimer); clearTimeout(hostRetryFallback);
-  stopShotClock();
-  stopBuzzWindowClock();
-  cancelAutoNextCountdown(false);
-  clearVoiceTurnState();
-  hostActive = false; roomCode = ""; gamePaused = false; pausedClockRemMs = 0; pausedBuzzRemMs = 0;
+  tearDownHostOnly();
+  roomCode = ""; gamePaused = false; pausedClockRemMs = 0; pausedBuzzRemMs = 0;
   roundRevealed = false; noBuzzQuip = "";
-  players.clear(); conns.clear();
+  players.clear();
   curQ = null; buzzOrder = []; activeIdx = -1; eliminated.clear();
   roundScored = false; roundWinnerId = null; pickingPlayerId = null; activePodiumData = null;
   safeLocalDel(HOST_SNAP_KEY);
@@ -2652,6 +2788,7 @@ function initHost(forceNew, fromSnapshot = false) {
     stopBuzzWindowClock();
     cancelAutoNextCountdown(false);
     clearVoiceTurnState();
+    origHostId = myHostUid; isTempHost = false; tempHostPid = ""; tempHostName = ""; tempHostProfile = null;
     hostHasOpened = false;
     hostStateSeq = 0;
     hostSeenClientMids.clear();
@@ -2725,6 +2862,18 @@ function initHost(forceNew, fromSnapshot = false) {
     }, 10000);
   }
 
+  if (!hostHeartbeatTimer) {
+    hostHeartbeatTimer = setInterval(() => {
+      if (!hostActive || !roomCode) return;
+      const pingPkt = { type: "hostPing", room: roomCode, hsid: hostSessionId, ts: Date.now() };
+      for (const conn of conns.values()) {
+        if (conn && conn.open) { try { conn.send(pingPkt); } catch (e) {} }
+      }
+      if (hostRelayBus) {
+        try { hostRelayBus.send("*", pingPkt); } catch (e) {}
+      }
+    }, 5000);
+  }
   connectHostBroker(false);
   updateConnCount();
   renderPools(); renderQA(); renderReferee(); renderScores();
@@ -2736,6 +2885,29 @@ function updateConnCount() {
 }
 function onHostData(conn, msg) {
   if (!msg || !msg.type) return;
+  if (msg.type === "hostProbe") {
+    try {
+      conn.send({
+        type: "hostProbeAck",
+        room: roomCode,
+        hsid: hostSessionId,
+        isTempHost: !!isTempHost,
+        tempHostPid,
+        tempHostName,
+        origHostId,
+        transferSnap: buildLiveHostTransferSnap()
+      });
+    } catch (e) {}
+    return;
+  }
+  if (msg.type === "hostReclaim") {
+    const tSnap = buildLiveHostTransferSnap();
+    try {
+      conn.send({ type: "hostHandover", room: roomCode, transferSnap: tSnap });
+    } catch (e) {}
+    setTimeout(() => stepDownTempHostToPlayer(tSnap), 140);
+    return;
+  }
   if (msg.type === "whoOffline") {
     try {
       conn.send({
@@ -3014,6 +3186,23 @@ function broadcastState() {
     voiceJudgmentActive: !!voiceJudgment,
     voiceWaitingStealTap: !!voiceWaitingStealTap,
     autoNextRemSec: autoNextDeadline > 0 ? Math.ceil(Math.max(0, autoNextDeadline - performance.now()) / 1000) : 0,
+    hostReturnToken: (hostReturnUntil > Date.now() ? hostReturnToken : ""),
+    takeoverMeta: {
+      origHostId,
+      isTempHost: !!isTempHost,
+      tempHostPid,
+      tempHostName,
+      selPools: [...selPools],
+      winnerPicks: !!document.getElementById("winnerPicksChk")?.checked,
+      autoArm: !!document.getElementById("autoArmChk")?.checked,
+      shotClockSec,
+      buzzWindowSec,
+      voiceJudgeOn: !!voiceJudgeOn,
+      voiceTimerSec,
+      lastMatchChampionId,
+      matchWinStreak,
+      askedUids: [...askedSet].slice(-150)
+    },
     pickingPlayerId,
     podium: activePodiumData,
     aText: showReveal ? curQ.a : "",
@@ -3352,6 +3541,7 @@ function getActiveClockSec() {
 function syncVoiceHostUi() {
   const vb = document.getElementById("voiceJudgeBtn");
   const vs = document.getElementById("voiceTimerSel");
+  const scSel = document.getElementById("shotClockSel");
   if (vb) {
     vb.textContent = voiceJudgeOn ? "🎙️ Voice Judge: ON" : "🎙️ Voice Judge: OFF";
     vb.style.background = voiceJudgeOn ? "var(--mint)" : "#fff";
@@ -3360,6 +3550,9 @@ function syncVoiceHostUi() {
   if (vs) {
     vs.value = String(voiceTimerSec);
     vs.disabled = false;
+  }
+  if (scSel) {
+    scSel.classList.toggle("hidden", !!voiceJudgeOn);
   }
 }
 function renderHostVoiceLive() {
@@ -3483,7 +3676,57 @@ const NO_BUZZ_QUIPS = [
   "The jeopardy music finished AND filed a formal complaint!",
   "Newsflash: The answer doesn't whisper itself if you wait long enough!",
   "Scoreboard unchanged! Thrilling edge-of-your-seat inaction!",
-  "Okay, geniuses — let's try the next one before nobody wins tonight!"
+  "Okay, geniuses — let's try the next one before nobody wins tonight!",
+  "That buzzer's sitting there like a middle-schooler nobody asked to dance!",
+  "Bold move turning trivia night into a staring contest with the ceiling.",
+  "Everybody quick — squint at the screen and say 'Ohhh, THAT one!'",
+  "Your phone screen just asked if it should go back to sleep.",
+  "Not a single buzz? Even the couch cushions had a guess!",
+  "Ladies and gentlemen, we have ourselves a high-stakes standoff of pure nothing!",
+  "Okay, who told everyone the buzzer shocks you if you touch it?",
+  "That silence was so thick you could spread it on toast.",
+  "The clock ran all the way down just to make sure you were really ignoring it.",
+  "Incredible restraint! Not one person gave in to the temptation of scoring points!",
+  "Ah yes, the rare and noble 'let the timer handle it' strategy.",
+  "Someone's definitely about to say 'I WAS gonna say that!' in three... two...",
+  "Plot twist: nobody's phone froze, y'all just mutually panicked.",
+  "And the crowd goes mild! Absolutely zero movement on the leaderboard!",
+  "That question walked right into the room, looked around, and walked right back out.",
+  "Did somebody unplug the group's shared brain cell?",
+  "I've seen faster reflexes at a DMV waiting room!",
+  "Hey, at least nobody got it wrong! Technically a flawless defensive round!",
+  "The buzzer's starting to take this personally, guys.",
+  "Breaking: Entire room successfully dodges all responsibility for answering!",
+  "Don't worry, the buzzer loves being stared at in awkward silence.",
+  "Quick — blame the Wi-Fi before anyone realizes you had no clue!",
+  "Wow, a synchronized group decision to learn something new today!",
+  "That question wasn't even guarded and nobody took the shot!",
+  "Everybody's thumb suddenly forgot how buttons work.",
+  "Give yourselves a hand — actually wait, clearly nobody's using them anyway!",
+  "The timer just filed a missing-persons report on your competitive spirit.",
+  "Oh, we're doing 'observational trivia' now? Just admiring the questions?",
+  "A room full of phones and not a single brave soul among you!",
+  "Look on the bright side: nobody embarrassed themselves by guessing 'potato.'",
+  "This has been a live broadcast of absolutely nothing happening. Back to you!",
+  "Pretty sure a cat walking across a keyboard would've stolen that round!",
+  "You guys are REALLY committed to keeping the scores tied, huh?",
+  "Every eye in the room just darted around hoping someone else knew it.",
+  "The buzzer just sighed and started updating its résumé.",
+  "Zero points awarded! Truly a masterclass in doing the bare minimum!",
+  "Wait — did I accidentally turn on 'Museum Mode' where nobody touches anything?",
+  "Not even a panic tap at one second? You people have nerves of jelly!",
+  "Fun game! Next round, let's see if anybody actually touches their screen!",
+  "That answer's about to pop up and half of you are gonna lie and say 'Oh yeah!'",
+  "Someone check if the buzzer button is set to 'decorative only.'",
+  "The suspense! The drama! The complete and total lack of anybody doing anything!",
+  "Honestly, just tapping randomly had better odds than whatever that was.",
+  "Everyone stayed quiet out of deep, solemn respect for not knowing the answer.",
+  "That question just won the round by technical knockout!",
+  "Okay, nobody blink — maybe the next question will answer itself too!",
+  "You all looked at that buzzer like it owed you money.",
+  "A bold pacifist protest against earning points! Respect.",
+  "The timer gave you every second it had, and you gave it pure vibes back.",
+  "Alright, shake off the cobwebs — the buzzer promises it doesn't bite!"
 ];
 function pickNoBuzzQuip() {
   if (!_noBuzzBag.length) {
@@ -3516,7 +3759,7 @@ function onBuzzWindowTimeout() {
   noBuzzQuip = pickNoBuzzQuip();
   SFX.timeUp();
   toast("🦗 " + noBuzzQuip);
-  startAutoNextCountdown(5000, "noBuzz");
+  startAutoNextCountdown(8000, "noBuzz");
   renderQA(); renderReferee(); saveHostSnapshot(); broadcastState();
 }
 function startBuzzWindowClock(overrideMs = 0) {
@@ -3596,10 +3839,10 @@ function startAutoNextCountdown(ms = 5000, reason = "voice") {
       return;
     }
     const remMs = Math.max(0, autoNextDeadline - performance.now());
-    const sec = Math.ceil(remMs / 1000);
+    const sec = Math.max(1, Math.ceil(remMs / 1000));
     if (bar && lbl) {
       bar.classList.remove("hidden");
-      lbl.textContent = `${autoNextReason === "noBuzz" ? "🦗" : "⏭️"} Next question in ${Math.max(1, sec)}s...`;
+      lbl.textContent = `${autoNextReason === "noBuzz" ? "🦗" : "⏭️"} Next question in ${sec}s...`;
     }
     if (remMs <= 0) {
       cancelAutoNextCountdown(false);
@@ -4307,6 +4550,8 @@ function renderReferee() {
     }
   }
 
+  const spotNameEl = document.getElementById("spotName");
+  if (spotNameEl) spotNameEl.style.fontSize = (roundRevealed && !roundScored && noBuzzQuip) ? "clamp(20px,2.5vw,27px)" : "22px";
   if (roundScored && roundWinnerId && players.get(roundWinnerId)) {
     const winP = players.get(roundWinnerId);
     ab.textContent = "✅ SCORED"; ab.style.background = "var(--mint)"; ab.style.color = "#141414";
@@ -10202,6 +10447,174 @@ function probeOfflineSeatsForRoom(rawCode) {
   });
 }
 
+let pLastHostRxTs = 0, pHostLeftTimer = 0, pHostLeftDismissed = false, lastTakeoverState = null, lastSeenReturnToken = "", pBraveHostTimer = 0;
+function showBraveHostReturnedPopup() {
+  const m = document.getElementById("hostReturnBannerModal");
+  if (!m) return;
+  document.getElementById("hostLeftModal")?.classList.add("hidden");
+  m.classList.remove("hidden");
+  SFX.win();
+  vib([70, 40, 100]);
+  clearTimeout(pBraveHostTimer);
+  pBraveHostTimer = setTimeout(() => closeBraveHostPopup(), 4800);
+}
+function closeBraveHostPopup() {
+  clearTimeout(pBraveHostTimer); pBraveHostTimer = 0;
+  document.getElementById("hostReturnBannerModal")?.classList.add("hidden");
+}
+function openHostLeftModal() {
+  if (!playerActive || pHostLeftDismissed) return;
+  const code = document.getElementById("pLiveRoom")?.textContent || document.getElementById("pRoomInp")?.value || "----";
+  const lbl = document.getElementById("hlRoomLbl");
+  if (lbl) lbl.textContent = code;
+  document.getElementById("hostLeftModal")?.classList.remove("hidden");
+}
+function dismissHostLeftModal() {
+  pHostLeftDismissed = true;
+  document.getElementById("hostLeftModal")?.classList.add("hidden");
+}
+function tearDownPlayerForHostTakeover() {
+  stopPlayerVoice();
+  clearNoBuzzBuzzerClock();
+  playerActive = false;
+  clearTimeout(joinTimer); joinTimer = 0;
+  clearTimeout(playerReconnTimer); playerReconnTimer = 0;
+  clearInterval(playerPingInterval); playerPingInterval = 0;
+  clearInterval(joinHandshakeTimer); joinHandshakeTimer = 0;
+  clearInterval(pHostLeftTimer); pHostLeftTimer = 0;
+  clearFalseStartPenalty();
+  syncPlayerClock(0, 0);
+  if (pConn) { try { pConn.close(); } catch (e) {} pConn = null; }
+  if (pPeer) { try { pPeer.destroy(); } catch (e) {} pPeer = null; }
+  pRtcConn = null;
+  playerRelayBus = null;
+  document.getElementById("hostLeftModal")?.classList.add("hidden");
+  document.getElementById("catPickModal")?.classList.add("hidden");
+  document.getElementById("podiumModal")?.classList.add("hidden");
+}
+function takeOverAsHost() {
+  if (!playerActive) return;
+  const code = String(document.getElementById("pLiveRoom")?.textContent || document.getElementById("pRoomInp")?.value || "").toUpperCase().slice(0, 4);
+  if (code.length < 4) return;
+  const st = lastTakeoverState || curPState || {};
+  const meta = st.takeoverMeta || {};
+  const myName = document.getElementById("pNameInp").value.trim() || "Temp Host";
+  const board = Array.isArray(st.board) ? st.board : [];
+  const pEntries = [];
+  let myEntry = null;
+  const nowTs = Date.now();
+  for (const b of board) {
+    if (!b || !b.id) continue;
+    const plObj = {
+      id: b.id,
+      name: b.name || "Player",
+      avatar: b.avatar || "😎",
+      ages: Array.isArray(b.ages) ? b.ages : [],
+      score: Number(b.score || 0),
+      wrongStreak: 0, maxWrongStreak: 0,
+      correctStreak: Number(b.correctStreak || 0),
+      bestStreak: Number(b.correctStreak || 0),
+      correctCount: 0, wrongCount: 0, buzzCount: 0, falseStarts: 0, steals: 0, buzzTimes: [],
+      matchWins: Number(b.matchWins || 0),
+      matchWinStreak: Number(b.matchWinStreak || 0),
+      lastSeen: nowTs, lastRelaySeen: nowTs,
+      online: b.id !== myPid
+    };
+    if (b.id === myPid) myEntry = plObj;
+    pEntries.push([b.id, plObj]);
+  }
+  if (!myEntry) {
+    myEntry = {
+      id: myPid, name: myName, avatar: myAvatar, ages: [...myAges], score: Number(st.score || 0),
+      wrongStreak: 0, maxWrongStreak: 0, correctStreak: 0, bestStreak: 0,
+      correctCount: 0, wrongCount: 0, buzzCount: 0, falseStarts: 0, steals: 0, buzzTimes: [],
+      matchWins: 0, matchWinStreak: 0, lastSeen: nowTs, lastRelaySeen: nowTs, online: false
+    };
+    pEntries.push([myPid, myEntry]);
+  }
+  tempHostProfile = { ...myEntry };
+  const snap = {
+    v: 1,
+    roomCode: code,
+    savedAt: nowTs,
+    lastActivityAt: nowTs,
+    paused: !!st.paused,
+    pausedClockRemMs: 0,
+    ptStep: st.ptStep || 10,
+    targetScore: st.targetScore || 0,
+    shotClockSec: meta.shotClockSec || 0,
+    buzzWindowSec: meta.buzzWindowSec || 0,
+    pausedBuzzRemMs: 0,
+    voiceJudgeOn: !!meta.voiceJudgeOn,
+    voiceTimerSec: meta.voiceTimerSec || 10,
+    autoArm: meta.autoArm !== false,
+    winnerPicks: !!meta.winnerPicks,
+    showAns: true,
+    eraId: (ERAS[curEraIdx] && ERAS[curEraIdx].id) || "80s90s",
+    selPools: Array.isArray(meta.selPools) && meta.selPools.length ? meta.selPools : [...selPools],
+    askedUids: Array.isArray(meta.askedUids) ? meta.askedUids : [],
+    curQUid: st.qUid || "",
+    armed: !!st.armed,
+    ageLockActive: !!st.ageLockActive,
+    hintLevel: st.hintText ? 1 : 0,
+    roundScored: !!st.winnerId,
+    roundRevealed: !!st.roundRevealed,
+    noBuzzQuip: st.noBuzzQuip || "",
+    roundWinnerId: st.winnerId || null,
+    roundAwardedPts: st.awardedPts || 0,
+    roundWasDouble: !!st.wasDouble,
+    pickingPlayerId: st.pickingPlayerId || null,
+    buzzOrder: [],
+    activeIdx: -1,
+    eliminated: [],
+    lastMatchChampionId: meta.lastMatchChampionId || null,
+    matchWinStreak: Number(meta.matchWinStreak || 0),
+    matchChampionRecorded: false,
+    origHostId: meta.origHostId || "",
+    isTempHost: true,
+    tempHostPid: myPid,
+    tempHostName: myEntry.name,
+    players: pEntries
+  };
+  tearDownPlayerForHostTakeover();
+  safeSessSet("watg_active_role", "host");
+  document.getElementById("viewLanding").classList.add("hidden");
+  document.getElementById("viewPlayer").classList.add("hidden");
+  document.getElementById("viewHost").classList.remove("hidden");
+  restoreHostFromSnapshot(snap);
+  isTempHost = true;
+  tempHostPid = myPid;
+  tempHostName = myEntry.name;
+  initHost(false, true);
+  toast(`👑 You took over as Host of Room ${code}!`);
+}
+function stepDownTempHostToPlayer(tSnap) {
+  const code = roomCode || (tSnap && tSnap.roomCode) || "";
+  const savedPid = tempHostPid || myPid;
+  const snapPl = tSnap && Array.isArray(tSnap.players) ? tSnap.players.find(([id]) => id === savedPid)?.[1] : null;
+  const prof = snapPl || players.get(savedPid) || tempHostProfile;
+  tearDownHostOnly();
+  isTempHost = false; tempHostPid = ""; tempHostName = ""; tempHostProfile = null;
+  safeLocalDel(HOST_SNAP_KEY);
+  myPid = savedPid;
+  safeSessSet("watg_pid", myPid);
+  if (code) document.getElementById("pRoomInp").value = code;
+  if (prof) {
+    if (prof.name) document.getElementById("pNameInp").value = prof.name;
+    if (prof.avatar && PLAYER_AVATARS.includes(prof.avatar)) { myAvatar = prof.avatar; renderJoinAvatars(); }
+    if (Array.isArray(prof.ages) && prof.ages.length) {
+      myAges.clear();
+      prof.ages.filter(id => AGE_LABEL_MAP.has(id)).forEach(id => myAges.add(id));
+      renderJoinAgePills();
+    }
+  }
+  goRole("player");
+  toast("👑 Original Host resumed — rejoining as Player with your score intact!");
+  setTimeout(() => {
+    if (code && !playerActive) joinRoom(true, false, savedPid);
+  }, 700);
+}
+
 function handleIncomingHostState(raw) {
   if (!raw || !raw.type) return;
   if (raw.type === "roomClosed") {
@@ -10210,7 +10623,31 @@ function handleIncomingHostState(raw) {
     leavePlayer(true);
     return;
   }
+  if (raw.type === "hostLeft") {
+    if (playerActive && pJoinAcked) openHostLeftModal();
+    return;
+  }
+  if (raw.type === "hostPing") {
+    pLastHostRxTs = Date.now();
+    pHostLeftDismissed = false;
+    document.getElementById("hostLeftModal")?.classList.add("hidden");
+    return;
+  }
+  if (raw.type === "hostReturned") {
+    pLastHostRxTs = Date.now();
+    pHostLeftDismissed = false;
+    if (raw.token && raw.token !== lastSeenReturnToken) {
+      lastSeenReturnToken = raw.token;
+      showBraveHostReturnedPopup();
+    } else {
+      document.getElementById("hostLeftModal")?.classList.add("hidden");
+    }
+    return;
+  }
   if (raw.type === "joinAck" || raw.type === "state" || raw.type === "roomState") {
+    pLastHostRxTs = Date.now();
+    pHostLeftDismissed = false;
+    document.getElementById("hostLeftModal")?.classList.add("hidden");
     if (raw.hsid && raw.hsid !== lastHostSid) {
       lastHostSid = raw.hsid;
       lastRxStateSeq = 0;
@@ -10242,6 +10679,11 @@ function handleIncomingHostState(raw) {
     if (typeof s.seq === "number" && s.seq > 0) {
       if (s.seq <= lastRxStateSeq) return;
       lastRxStateSeq = s.seq;
+    }
+    if (Array.isArray(s.board) && s.takeoverMeta) lastTakeoverState = s;
+    if (s.hostReturnToken && s.hostReturnToken !== lastSeenReturnToken) {
+      lastSeenReturnToken = s.hostReturnToken;
+      showBraveHostReturnedPopup();
     }
     renderPlayerState(s);
     return;
@@ -10419,6 +10861,14 @@ function joinRoom(isReconn, forceRelay = false, explicitReclaimPid = "") {
         }
       }, 15000);
     }
+    if (!pHostLeftTimer) {
+      pLastHostRxTs = Date.now();
+      pHostLeftTimer = setInterval(() => {
+        if (playerActive && pJoinAcked && pLastHostRxTs > 0 && (Date.now() - pLastHostRxTs >= 10000) && !pHostLeftDismissed) {
+          openHostLeftModal();
+        }
+      }, 2000);
+    }
   };
 
   playerRelayBus = createWssRoomBus(code, "player", myPid, env => {
@@ -10517,6 +10967,7 @@ function joinRoom(isReconn, forceRelay = false, explicitReclaimPid = "") {
 }
 function setPad(bg, fg, icon, main, sub, pulse) {
   const pad = document.getElementById("pBuzzer");
+  pad.classList.remove("buzzer-roast");
   pad.style.background = bg; pad.style.color = fg;
   pad.classList.toggle("pulse", !!pulse);
   document.getElementById("pBuzzIcon").textContent = icon;
@@ -10765,6 +11216,27 @@ function triggerPop(el) {
   void el.offsetWidth;
   el.classList.add("pop");
 }
+let pNoBuzzBuzzerTimer = 0, pNoBuzzBuzzerDeadline = 0;
+function clearNoBuzzBuzzerClock() {
+  if (pNoBuzzBuzzerTimer) { clearInterval(pNoBuzzBuzzerTimer); pNoBuzzBuzzerTimer = 0; }
+  pNoBuzzBuzzerDeadline = 0;
+}
+function startNoBuzzBuzzerClock(sec = 8) {
+  clearNoBuzzBuzzerClock();
+  const s = Math.max(1, Number(sec) || 8);
+  pNoBuzzBuzzerDeadline = performance.now() + s * 1000;
+  pNoBuzzBuzzerTimer = setInterval(() => {
+    const pad = document.getElementById("pBuzzer");
+    const subEl = document.getElementById("pBuzzSub");
+    if (!pad || !subEl || !curPState || !curPState.noBuzzQuip) {
+      clearNoBuzzBuzzerClock();
+      return;
+    }
+    const remSec = Math.ceil(Math.max(0, pNoBuzzBuzzerDeadline - performance.now()) / 1000);
+    subEl.textContent = remSec > 0 ? `Next question in ${remSec}s...` : "Next question coming up...";
+    if (remSec <= 0) clearNoBuzzBuzzerClock();
+  }, 250);
+}
 function renderPlayerState(s) {
   if (!s || s.type !== "state") return;
   const isNewQ = !!(s.qUid && s.qUid !== lastQUid);
@@ -10952,6 +11424,8 @@ function renderPlayerState(s) {
   }
 
   if (s.paused) {
+    clearNoBuzzBuzzerClock();
+    hideNoBuzzOverlay();
     syncPlayerClock(0, 0);
     document.getElementById("catPickModal").classList.add("hidden");
     document.getElementById("pBuzzer").classList.remove("on-fire");
@@ -10963,6 +11437,7 @@ function renderPlayerState(s) {
   }
 
   if (s.winnerId) {
+    clearNoBuzzBuzzerClock();
     if (s.winnerId === myPid) {
       if (lastWinnerId !== myPid) {
         SFX.win();
@@ -10984,15 +11459,18 @@ function renderPlayerState(s) {
       setPad("var(--pur)", "#fff", "👏", `${s.winnerName} GOT IT!`, `+${ptsWon} pts${s.wasDouble ? " (2× Bonus!)" : ""}${subNext}`);
     }
   } else if (s.noBuzzQuip) {
-    if (lastNoBuzzQUid !== (s.qUid || "nb")) {
+    const isFreshNB = lastNoBuzzQUid !== (s.qUid || "nb");
+    if (isFreshNB) {
       lastNoBuzzQUid = s.qUid || "nb";
       SFX.wrong();
       vib([90, 45, 90]);
-      toast("🦗 " + s.noBuzzQuip);
     }
-    const subNoBuzz = (s.autoNextRemSec > 0) ? `Next question in ${s.autoNextRemSec}s...` : "Check the answer & fun fact above!";
-    setPad("#EA580C", "#fff", "🦗", s.noBuzzQuip, subNoBuzz);
+    const secLeft = s.autoNextRemSec || 8;
+    setPad("#EA580C", "#fff", "🦗", s.noBuzzQuip, `Next question in ${secLeft}s...`);
+    document.getElementById("pBuzzer").classList.add("buzzer-roast");
+    if (isFreshNB || !pNoBuzzBuzzerTimer) startNoBuzzBuzzerClock(secLeft);
   } else if (s.eliminated) {
+    clearNoBuzzBuzzerClock();
     if (!lastEliminated) {
       SFX.wrong();
       vib([110, 50, 140]);
@@ -11006,6 +11484,7 @@ function renderPlayerState(s) {
       s.roundRevealed ? "Check the answer & fun fact above!" : (s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question")
     );
   } else if (s.activeId === myPid) {
+    clearNoBuzzBuzzerClock();
     pBuzzPendingQUid = "";
     pBuzzPendingUntil = 0;
     if (lastActiveId !== myPid) { s.isSteal ? SFX.steal() : SFX.win(); vib([80, 40, 120]); }
@@ -11050,10 +11529,12 @@ function renderPlayerState(s) {
       setPad("var(--green)", "#141414", s.isSteal ? "🔥" : "🎉", s.isSteal ? "YOUR TURN TO STEAL!" : "YOU BUZZED FIRST!", myBonusTxt, true);
     }
   } else if (lockedByAge) {
+    clearNoBuzzBuzzerClock();
     stopPlayerVoice();
     const activeNote = s.activeName ? `${s.activeName} buzzed in • ` : "";
     setPad("#37474F", "#fff", "🚫", `${(s.qCat || "AGE RANGE").toUpperCase()} ONLY`, `${activeNote}Buzzer disabled unless Host unlocks all ages`);
   } else if (s.activeId) {
+    clearNoBuzzBuzzerClock();
     if (lastActiveId !== s.activeId) vib([50]);
     const sub = s.qRank > 1 ? `📋 Runner-Up Queue: #${s.qRank} (+${s.delta.toFixed(2)}s)` : (s.armed ? "Tap to claim a Runner-Up Queue spot!" : "Buzzers locked");
     setPad("var(--red)", "#fff", "🛑", `${s.activeName} BUZZED FIRST!`, sub);
@@ -11064,6 +11545,7 @@ function renderPlayerState(s) {
       renderPlayerVoiceEcho("");
     }
   } else if (s.armed) {
+    clearNoBuzzBuzzerClock();
     const pendingMyBuzz = !!(pVoiceActive && pBuzzPendingQUid === s.qUid && performance.now() < pBuzzPendingUntil);
     if (!pendingMyBuzz) stopPlayerVoice();
     const penRem = falseStartUntil - performance.now();
@@ -11075,6 +11557,7 @@ function renderPlayerState(s) {
       setPad("var(--yel)", "#141414", "⚡", bonusMain, bonusSub);
     }
   } else {
+    clearNoBuzzBuzzerClock();
     stopPlayerVoice();
     setPad("var(--pur)", "#fff", "🔒", "WAIT FOR HOST...", falseStartArmed ? "🚩 False Start flagged — 2s penalty next unlock!" : "Stand by for next question");
   }
@@ -11150,6 +11633,12 @@ document.getElementById("pBuzzer").addEventListener("click", () => {
 });
 function leavePlayer(fromRoomClosed = false) {
   stopPlayerVoice();
+  clearNoBuzzBuzzerClock();
+  clearTimeout(pBraveHostTimer); pBraveHostTimer = 0;
+  clearInterval(pHostLeftTimer); pHostLeftTimer = 0;
+  pLastHostRxTs = 0; pHostLeftDismissed = false; lastTakeoverState = null; lastSeenReturnToken = "";
+  document.getElementById("hostLeftModal")?.classList.add("hidden");
+  document.getElementById("hostReturnBannerModal")?.classList.add("hidden");
   pBuzzPendingQUid = ""; pBuzzPendingUntil = 0; pVoiceBlocked = false;
   if (!fromRoomClosed && pConn) { try { pConn.send({type: "leave", pid: myPid}); } catch (e) {} }
   savePlayerTicket({ leftManually: true });
@@ -11186,32 +11675,132 @@ function leavePlayer(fromRoomClosed = false) {
 }
 
 function renderHostResumeBanner() {
-  const box = document.getElementById("hostResumeBanner");
-  if (!box) return;
+  const banner = document.getElementById("hostResumeBanner");
+  if (banner) { banner.classList.add("hidden"); banner.innerHTML = ""; }
+  const btns = document.getElementById("landingHostBtns");
+  const note = document.getElementById("landingHostNote");
   const snap = loadValidHostSnapshot();
+  if (!btns) return;
   if (!snap) {
-    box.classList.add("hidden");
-    box.innerHTML = "";
+    btns.innerHTML = `<button class="btn" style="background:var(--btn-launch-bg);color:var(--btn-launch-fg);font-size:19px;padding:14px 26px" onclick="goRole('host')">🎬 Launch Game Master</button>`;
+    if (note) { note.classList.add("hidden"); note.textContent = ""; }
     return;
   }
   const pCnt = Array.isArray(snap.players) ? snap.players.length : 0;
-  box.classList.remove("hidden");
-  box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-weight:800">` +
-    `<span>👑 Active Host Room <strong>${esc(snap.roomCode)}</strong> saved (${pCnt} player${pCnt === 1 ? "" : "s"}${snap.paused ? " • PAUSED" : ""})!</span>` +
-    `<button class="btn" style="background:var(--btn-go-bg);color:var(--btn-go-fg);padding:7px 14px;font-size:14px" onclick="resumeHostRoom()">⚡ Resume Room ${esc(snap.roomCode)}</button>` +
-    `<button class="btn" style="padding:7px 12px;font-size:13px" onclick="startFreshHostRoom()">🆕 New Room</button>` +
-    `</div>`;
+  btns.innerHTML = `<button class="btn" style="background:var(--btn-launch-bg);color:var(--btn-launch-fg);font-size:17.5px;padding:13px 20px" onclick="resumeHostRoom()">⚡ Rejoin (${esc(snap.roomCode)}) Room</button>` +
+    `<button class="btn" style="background:#fff;color:#141414;font-size:16px;padding:13px 18px" onclick="startFreshHostRoom()">🆕 Host New Room</button>`;
+  if (note) {
+    note.classList.remove("hidden");
+    note.textContent = `Saved session: Room ${snap.roomCode} • ${pCnt} player${pCnt === 1 ? "" : "s"}${snap.paused ? " • PAUSED" : ""}`;
+  }
+}
+let _reclaimProbeBus = null, _reclaimProbeTimer = 0, _reclaimHandoverTimer = 0, _reclaimProbeId = "";
+let _reclaimTargetSnap = null, _reclaimTempSnap = null, _reclaimTempName = "";
+function destroyReclaimProbe() {
+  clearTimeout(_reclaimProbeTimer); _reclaimProbeTimer = 0;
+  clearTimeout(_reclaimHandoverTimer); _reclaimHandoverTimer = 0;
+  if (_reclaimProbeBus) { try { _reclaimProbeBus.destroy(); } catch (e) {} _reclaimProbeBus = null; }
+}
+function proceedNormalHostRejoin(snap) {
+  destroyReclaimProbe();
+  window._skipAutoSnap = false;
+  restoreHostFromSnapshot(snap);
+  isTempHost = false; tempHostPid = ""; tempHostName = "";
+  safeSessSet("watg_active_role", "host");
+  document.getElementById("viewLanding").classList.add("hidden");
+  document.getElementById("viewPlayer").classList.add("hidden");
+  document.getElementById("viewHost").classList.remove("hidden");
+  initHost(false, true);
+  setTimeout(() => {
+    if (hostActive) announceBraveHostReturn();
+  }, 600);
 }
 function resumeHostRoom() {
-  window._skipAutoSnap = false;
-  goRole("host");
+  const snap = loadValidHostSnapshot();
+  if (!snap) return goRole("host");
+  destroyReclaimProbe();
+  _reclaimTargetSnap = snap;
+  _reclaimTempSnap = null;
+  _reclaimTempName = "Another player";
+  _reclaimProbeId = "hpr_" + (myHostUid || "host").slice(-6) + "_" + Math.random().toString(36).slice(2, 6);
+  let decided = false;
+  toast(`🔍 Checking Room ${snap.roomCode}...`);
+  _reclaimProbeBus = createWssRoomBus(snap.roomCode, "player", _reclaimProbeId, env => {
+    if (!env || !env.payload) return;
+    const pl = env.payload;
+    if (pl.type === "hostProbeAck" && !decided) {
+      if (pl.isTempHost) {
+        decided = true;
+        clearTimeout(_reclaimProbeTimer);
+        _reclaimTempSnap = pl.transferSnap || snap;
+        _reclaimTempName = pl.tempHostName || "Another player";
+        document.getElementById("hrcRoomLbl").textContent = snap.roomCode;
+        document.getElementById("hrcTempName").textContent = _reclaimTempName;
+        document.getElementById("hostReturnChoiceModal").classList.remove("hidden");
+      } else {
+        decided = true;
+        proceedNormalHostRejoin(snap);
+      }
+    } else if (pl.type === "hostHandover") {
+      clearTimeout(_reclaimHandoverTimer);
+      const finalSnap = pl.transferSnap || _reclaimTempSnap || _reclaimTargetSnap;
+      document.getElementById("hostReturnChoiceModal")?.classList.add("hidden");
+      proceedNormalHostRejoin(finalSnap);
+    }
+  }, isOpen => {
+    if (isOpen && _reclaimProbeBus && !decided) {
+      _reclaimProbeBus.send("*", { type: "hostProbe", pid: _reclaimProbeId, room: snap.roomCode, origHostId: snap.origHostId || myHostUid });
+    }
+  });
+  _reclaimProbeTimer = setTimeout(() => {
+    if (!decided) {
+      decided = true;
+      proceedNormalHostRejoin(snap);
+    }
+  }, 1600);
+}
+function reclaimHostFromTemp() {
+  if (!_reclaimTargetSnap) return;
+  toast("👑 Reclaiming Host controls...");
+  if (_reclaimProbeBus) {
+    _reclaimProbeBus.send("*", { type: "hostReclaim", pid: _reclaimProbeId, room: _reclaimTargetSnap.roomCode, origHostId: _reclaimTargetSnap.origHostId || myHostUid });
+  }
+  clearTimeout(_reclaimHandoverTimer);
+  _reclaimHandoverTimer = setTimeout(() => {
+    const finalSnap = _reclaimTempSnap || _reclaimTargetSnap;
+    document.getElementById("hostReturnChoiceModal")?.classList.add("hidden");
+    if (finalSnap) proceedNormalHostRejoin(finalSnap);
+  }, 1400);
+}
+function joinTempRoomAsPlayer() {
+  const code = (_reclaimTargetSnap && _reclaimTargetSnap.roomCode) || "";
+  destroyReclaimProbe();
+  document.getElementById("hostReturnChoiceModal")?.classList.add("hidden");
+  safeLocalDel(HOST_SNAP_KEY);
+  renderHostResumeBanner();
+  if (code) document.getElementById("pRoomInp").value = code;
+  goRole("player");
+  toast(code ? `📱 Enter your name & tap Join Room ${code}!` : "📱 Ready to join as a Player!");
+}
+function cancelReturnChoiceModal() {
+  destroyReclaimProbe();
+  document.getElementById("hostReturnChoiceModal")?.classList.add("hidden");
 }
 function startFreshHostRoom() {
+  destroyReclaimProbe();
   window._skipAutoSnap = true;
   safeLocalDel(HOST_SNAP_KEY);
   goRole("host");
   window._skipAutoSnap = false;
 }
+["pagehide", "beforeunload"].forEach(ev => {
+  window.addEventListener(ev, () => {
+    if (hostActive && roomCode) {
+      saveHostSnapshot();
+      notifyHostLeftRoom();
+    }
+  });
+});
 
 const ptInitSel = document.getElementById("ptStepSel");
 if (ptInitSel) { ptStep = [1, 10, 100].includes(+ptInitSel.value) ? +ptInitSel.value : 10; syncTargetScoreOptions(false); }
@@ -11229,7 +11818,8 @@ if (urlRoom) {
     joinRoom(true);
   }
 } else if (savedRoleInit === "host" && loadValidHostSnapshot()) {
-  goRole("host");
+  safeSessSet("watg_active_role", "");
+  renderHostResumeBanner();
 } else if (savedTicketInit && savedTicketInit.roomCode && !savedTicketInit.leftManually && myAges.size > 0) {
   document.getElementById("pRoomInp").value = savedTicketInit.roomCode;
   if (savedTicketInit.name) document.getElementById("pNameInp").value = savedTicketInit.name;
