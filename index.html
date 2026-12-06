@@ -681,6 +681,14 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
                 <option value="15">⏱️ 15s Answer</option>
                 <option value="20">⏱️ 20s Answer</option>
               </select>
+              <select id="nextQTimerSel" class="inp" title="Auto-next timer after nobody answers or everyone misses (time to read answer, quip &amp; fun fact)" style="width:auto;padding:4px 8px;font-size:12px;background:var(--cream)" onchange="setNoWinnerAutoNext(+this.value)">
+                <option value="0">⏭️ Next Q: Off</option>
+                <option value="10">⏭️ 10s Next Q</option>
+                <option value="15" selected>⏭️ 15s Next Q</option>
+                <option value="20">⏭️ 20s Next Q</option>
+                <option value="25">⏭️ 25s Next Q</option>
+                <option value="30">⏭️ 30s Next Q</option>
+              </select>
               <span id="armBadge" class="badge" style="background:var(--pur);color:#fff">🔒 LOCKED</span>
             </div>
           </div>
@@ -2448,6 +2456,7 @@ function saveHostSnapshot() {
       targetScore,
       shotClockSec,
       buzzWindowSec,
+      noWinnerAutoNextSec,
       pausedBuzzRemMs,
       voiceJudgeOn: !!voiceJudgeOn,
       voiceTimerSec,
@@ -2528,6 +2537,9 @@ function restoreHostFromSnapshot(snap) {
   pausedBuzzRemMs = Number(snap.pausedBuzzRemMs || 0);
   const bwSel = document.getElementById("buzzWindowSel");
   if (bwSel) bwSel.value = String(buzzWindowSec);
+  noWinnerAutoNextSec = [0, 10, 15, 20, 25, 30].includes(Number(snap.noWinnerAutoNextSec)) ? Number(snap.noWinnerAutoNextSec) : 15;
+  const nqSel = document.getElementById("nextQTimerSel");
+  if (nqSel) nqSel.value = String(noWinnerAutoNextSec);
   voiceJudgeOn = !!snap.voiceJudgeOn;
   voiceTimerSec = [5, 10, 15, 20].includes(Number(snap.voiceTimerSec)) ? Number(snap.voiceTimerSec) : 10;
   syncVoiceHostUi();
@@ -2630,6 +2642,7 @@ function buildLiveHostTransferSnap() {
     targetScore,
     shotClockSec,
     buzzWindowSec,
+    noWinnerAutoNextSec,
     pausedBuzzRemMs,
     voiceJudgeOn: !!voiceJudgeOn,
     voiceTimerSec,
@@ -3624,7 +3637,7 @@ function resumeFromJudgment() {
   }
   broadcastState();
 }
-let roundRevealed = false, noBuzzQuip = "", buzzWindowSec = 0, buzzWindowTimer = 0, buzzWindowDeadline = 0, pausedBuzzRemMs = 0, buzzLastBeepSec = 0, autoNextReason = "voice";
+let roundRevealed = false, noBuzzQuip = "", buzzWindowSec = 0, noWinnerAutoNextSec = 15, buzzWindowTimer = 0, buzzWindowDeadline = 0, pausedBuzzRemMs = 0, buzzLastBeepSec = 0, autoNextReason = "voice";
 let _noBuzzBag = [];
 const NO_BUZZ_QUIPS = [
   "Y'all are a bunch of dumb dumbs!",
@@ -3758,8 +3771,7 @@ function onBuzzWindowTimeout() {
   roundRevealed = true;
   noBuzzQuip = pickNoBuzzQuip();
   SFX.timeUp();
-  toast("🦗 " + noBuzzQuip);
-  startAutoNextCountdown(8000, "noBuzz");
+  if (noWinnerAutoNextSec > 0) startAutoNextCountdown(noWinnerAutoNextSec * 1000, "noBuzz");
   renderQA(); renderReferee(); saveHostSnapshot(); broadcastState();
 }
 function startBuzzWindowClock(overrideMs = 0) {
@@ -3809,6 +3821,21 @@ function setBuzzWindow(sec) {
   saveHostSnapshot();
   broadcastState();
 }
+function setNoWinnerAutoNext(sec) {
+  noWinnerAutoNextSec = [0, 10, 15, 20, 25, 30].includes(Number(sec)) ? Number(sec) : 15;
+  const nqSel = document.getElementById("nextQTimerSel");
+  if (nqSel) nqSel.value = String(noWinnerAutoNextSec);
+  if (roundRevealed && !roundScored && !gamePaused) {
+    if (noWinnerAutoNextSec > 0) {
+      startAutoNextCountdown(noWinnerAutoNextSec * 1000, noBuzzQuip ? "noBuzz" : "allWrong");
+    } else {
+      cancelAutoNextCountdown(false);
+    }
+  }
+  toast(noWinnerAutoNextSec > 0 ? `⏭️ Next-question timer (after miss/no-buzz) set to ${noWinnerAutoNextSec}s!` : "⏭️ Next-question timer (after miss/no-buzz) turned Off.");
+  saveHostSnapshot();
+  broadcastState();
+}
 function cancelAutoNextCountdown(showMsg = false) {
   if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = 0; }
   autoNextDeadline = 0;
@@ -3822,7 +3849,7 @@ function startAutoNextCountdown(ms = 5000, reason = "voice") {
   cancelAutoNextCountdown(false);
   autoNextReason = reason;
   if (gamePaused) return;
-  if (reason === "noBuzz") {
+  if (reason === "noBuzz" || reason === "allWrong") {
     if (!roundRevealed || roundScored) return;
   } else {
     if (!voiceJudgeOn || !roundScored || pickingPlayerId) return;
@@ -3831,7 +3858,7 @@ function startAutoNextCountdown(ms = 5000, reason = "voice") {
   const lbl = document.getElementById("autoNextLbl");
   autoNextDeadline = performance.now() + (ms > 0 ? ms : 5000);
   const tick = () => {
-    const valid = !gamePaused && (autoNextReason === "noBuzz"
+    const valid = !gamePaused && ((autoNextReason === "noBuzz" || autoNextReason === "allWrong")
       ? (roundRevealed && !roundScored)
       : (voiceJudgeOn && roundScored && !pickingPlayerId));
     if (!valid) {
@@ -3842,7 +3869,8 @@ function startAutoNextCountdown(ms = 5000, reason = "voice") {
     const sec = Math.max(1, Math.ceil(remMs / 1000));
     if (bar && lbl) {
       bar.classList.remove("hidden");
-      lbl.textContent = `${autoNextReason === "noBuzz" ? "🦗" : "⏭️"} Next question in ${sec}s...`;
+      const icon = autoNextReason === "noBuzz" ? "🦗" : (autoNextReason === "allWrong" ? "❌" : "⏭️");
+      lbl.textContent = `${icon} Next question in ${sec}s...`;
     }
     if (remMs <= 0) {
       cancelAutoNextCountdown(false);
@@ -4479,6 +4507,7 @@ function judge(correct) {
           armedAtMs = 0;
           roundRevealed = true;
           stopBuzzWindowClock();
+          if (noWinnerAutoNextSec > 0) startAutoNextCountdown(noWinnerAutoNextSec * 1000, "allWrong");
           toast("😬 Everyone missed! Answer & fun fact revealed to all players!");
         } else {
           armed = false;
@@ -4496,6 +4525,7 @@ function judge(correct) {
         } else {
           roundRevealed = true;
           stopBuzzWindowClock();
+          if (noWinnerAutoNextSec > 0) startAutoNextCountdown(noWinnerAutoNextSec * 1000, "allWrong");
           toast("😬 Everyone missed! Answer & fun fact revealed to all players!");
         }
       }
@@ -11221,14 +11251,14 @@ function clearNoBuzzBuzzerClock() {
   if (pNoBuzzBuzzerTimer) { clearInterval(pNoBuzzBuzzerTimer); pNoBuzzBuzzerTimer = 0; }
   pNoBuzzBuzzerDeadline = 0;
 }
-function startNoBuzzBuzzerClock(sec = 8) {
+function startNoBuzzBuzzerClock(sec = 15) {
   clearNoBuzzBuzzerClock();
-  const s = Math.max(1, Number(sec) || 8);
+  const s = Math.max(1, Number(sec) || 15);
   pNoBuzzBuzzerDeadline = performance.now() + s * 1000;
   pNoBuzzBuzzerTimer = setInterval(() => {
     const pad = document.getElementById("pBuzzer");
     const subEl = document.getElementById("pBuzzSub");
-    if (!pad || !subEl || !curPState || !curPState.noBuzzQuip) {
+    if (!pad || !subEl || !curPState || curPState.paused || curPState.winnerId || !(curPState.noBuzzQuip || curPState.roundRevealed)) {
       clearNoBuzzBuzzerClock();
       return;
     }
@@ -11425,7 +11455,6 @@ function renderPlayerState(s) {
 
   if (s.paused) {
     clearNoBuzzBuzzerClock();
-    hideNoBuzzOverlay();
     syncPlayerClock(0, 0);
     document.getElementById("catPickModal").classList.add("hidden");
     document.getElementById("pBuzzer").classList.remove("on-fire");
@@ -11465,24 +11494,40 @@ function renderPlayerState(s) {
       SFX.wrong();
       vib([90, 45, 90]);
     }
-    const secLeft = s.autoNextRemSec || 8;
-    setPad("#EA580C", "#fff", "🦗", s.noBuzzQuip, `Next question in ${secLeft}s...`);
+    const secLeft = Number(s.autoNextRemSec) || 0;
+    setPad("#EA580C", "#fff", "🦗", s.noBuzzQuip, secLeft > 0 ? `Next question in ${secLeft}s...` : "Waiting for Host...");
     document.getElementById("pBuzzer").classList.add("buzzer-roast");
-    if (isFreshNB || !pNoBuzzBuzzerTimer) startNoBuzzBuzzerClock(secLeft);
+    if (secLeft > 0) startNoBuzzBuzzerClock(secLeft);
+    else clearNoBuzzBuzzerClock();
   } else if (s.eliminated) {
-    clearNoBuzzBuzzerClock();
     if (!lastEliminated) {
       SFX.wrong();
       vib([110, 50, 140]);
       triggerWrongScold();
     }
+    const secLeft = s.roundRevealed ? (Number(s.autoNextRemSec) || 0) : 0;
     setPad(
       "var(--red)",
       "#fff",
       "❌",
       s.roundRevealed ? "NOBODY GOT IT!" : "INCORRECT (0 PTS)",
-      s.roundRevealed ? "Check the answer & fun fact above!" : (s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question")
+      s.roundRevealed
+        ? (secLeft > 0 ? `Next question in ${secLeft}s...` : "Check the answer & fun fact above!")
+        : (s.activeName ? s.activeName + " is trying to steal!" : "Wait for next question")
     );
+    if (s.roundRevealed && secLeft > 0) startNoBuzzBuzzerClock(secLeft);
+    else clearNoBuzzBuzzerClock();
+  } else if (s.roundRevealed) {
+    const secLeft = Number(s.autoNextRemSec) || 0;
+    setPad(
+      "var(--red)",
+      "#fff",
+      "❌",
+      "NOBODY GOT IT!",
+      secLeft > 0 ? `Next question in ${secLeft}s...` : "Check the answer & fun fact above!"
+    );
+    if (secLeft > 0) startNoBuzzBuzzerClock(secLeft);
+    else clearNoBuzzBuzzerClock();
   } else if (s.activeId === myPid) {
     clearNoBuzzBuzzerClock();
     pBuzzPendingQUid = "";
