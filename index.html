@@ -340,6 +340,11 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
 .idle-warn-banner{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:165;width:min(94vw,640px);background:#FF1744;color:#fff;border:3.5px solid #141414;border-radius:18px;padding:10px 16px;box-shadow:5px 5px 0 #141414;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800}
 .pause-banner{border:3px solid var(--ink);border-radius:16px;background:#FEF08A;color:#141414;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;box-shadow:4px 4px 0 var(--ink)}
 .reclaim-bar{margin:2px 0 12px;padding:10px 12px;border:2.5px dashed var(--ink);border-radius:14px;background:var(--fact-bg);color:var(--fact-ink);font-size:12.5px;font-weight:800}
+.voice-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:7px 10px;border:2px dashed var(--ink);border-radius:14px;background:var(--fact-bg);color:var(--fact-ink);font-size:12px;font-weight:800}
+.voice-live-box{margin-top:8px;padding:7px 11px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:#141414;font-size:13px;font-weight:800;text-align:left;word-break:break-word}
+.judgment-alert{margin-top:9px;padding:10px 12px;border:3px solid #D97706;border-radius:14px;background:#FEF3C7;color:#141414;box-shadow:0 0 0 2px #141414,0 0 18px rgba(245,158,11,.45);text-align:left;animation:winPulse .9s infinite ease-in-out}
+.autonext-bar{margin-top:10px;padding:9px 12px;border:3px solid var(--ink);border-radius:16px;background:var(--mint);color:#141414;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
+.p-voice-echo{margin-top:10px;padding:5px 12px;border:2px solid rgba(20,20,20,.65);border-radius:999px;background:rgba(255,255,255,.92);color:#141414;font-size:12.5px;font-weight:800;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* === FULLSCREEN HD PLAYER CELEBRATION OVERLAY (Canvas 2D HiDPI Engine) === */
 #celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:170;overflow:hidden}
 #qrBox svg{display:block;width:140px;height:140px}
@@ -638,6 +643,13 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
                 💡 <span class="ans-key-fact-lbl">FACT:</span> <span id="fText">Single-line fun facts appear right here with every answer.</span>
               </div>
             </div>
+            <div id="hostAutoNextBar" class="autonext-bar hidden">
+              <span id="autoNextLbl" class="arc" style="font-size:15px">⏭️ Next question in 5s...</span>
+              <div style="display:flex;gap:6px">
+                <button class="btn" style="padding:5px 10px;font-size:12.5px;background:#fff;color:#141414" onclick="nextQuestion()">⚡ Next Now</button>
+                <button class="btn" style="padding:5px 10px;font-size:12.5px;background:var(--yel);color:#141414" onclick="cancelAutoNextCountdown(true)">✋ Hold</button>
+              </div>
+            </div>
             <button id="nextQBtn" class="btn" style="width:100%;margin-top:12px;background:var(--btn-next-bg);color:var(--btn-next-fg);font-size:19px;padding:14px" onclick="nextQuestion()">🎲 NEXT QUESTION</button>
           </div>
         </div>
@@ -658,6 +670,18 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
               <span id="armBadge" class="badge" style="background:var(--pur);color:#fff">🔒 LOCKED</span>
             </div>
           </div>
+          <div class="voice-bar">
+            <button id="voiceJudgeBtn" class="btn" style="padding:5px 10px;font-size:12.5px;background:#fff;color:#141414" onclick="toggleVoiceJudge()">🎙️ Voice Judge: OFF</button>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span>Voice Timer:</span>
+              <select id="voiceTimerSel" class="inp" title="How long Voice Judge listens before Auto-Wrong" style="width:auto;padding:4px 8px;font-size:12px;background:#fff;color:#141414" onchange="setVoiceTimer(+this.value)">
+                <option value="5">🎙️ 5s Voice</option>
+                <option value="10" selected>🎙️ 10s Voice</option>
+                <option value="15">🎙️ 15s Voice</option>
+                <option value="20">🎙️ 20s Voice</option>
+              </select>
+            </div>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
             <button id="armToggleBtn" class="btn" style="background:var(--btn-go-bg);color:var(--btn-go-fg)" onclick="toggleArm()">🔓 UNLOCK BUZZERS</button>
             <button id="resetBuzzBtn" class="btn" style="background:var(--btn-alt-bg);color:var(--btn-alt-fg)" onclick="resetBuzzers(true)">🔄 RESET BUZZERS</button>
@@ -672,6 +696,17 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
               <div class="clock-track"><div id="hostClockFill" class="clock-fill"></div></div>
             </div>
             <div id="hostPickNote" class="hidden" style="font-size:12px;font-weight:800;color:var(--fact-accent);margin-top:6px"></div>
+            <div id="hostVoiceLive" class="voice-live-box hidden"></div>
+            <div id="hostJudgmentBar" class="judgment-alert hidden">
+              <div class="arc" style="font-size:14px;color:#92400E">⚖️ JUDGMENT CALL — CLOSE ENOUGH?</div>
+              <div id="hostJudgmentHeard" style="font-size:13px;font-weight:800;margin-top:4px"></div>
+              <div id="hostJudgmentTarget" style="font-size:12px;font-weight:800;color:#78350F;margin-top:2px"></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                <button class="btn" style="flex:1;padding:6px 10px;font-size:13px;background:var(--green);color:#141414" onclick="resolveJudgment(true)">✅ Accept</button>
+                <button class="btn" style="flex:1;padding:6px 10px;font-size:13px;background:var(--red);color:#fff" onclick="resolveJudgment(false)">❌ Wrong</button>
+                <button class="btn" style="padding:6px 10px;font-size:12px;background:#fff;color:#141414" onclick="resumeFromJudgment()">🎙️ Keep Listening</button>
+              </div>
+            </div>
             <div id="spotNote" class="hidden" style="font-size:12px;font-weight:800;color:#14532D;margin-top:4px">Points locked for this question • Tap Next Question!</div>
             <div id="judgeRow" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
               <button id="correctBtn" class="btn" style="background:var(--green);color:var(--btn-correct-fg);font-size:14px" onclick="judge(true)">✅ CORRECT (+10)</button>
@@ -787,6 +822,7 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
         <div id="pBuzzIcon" style="font-size:50px;margin-bottom:6px">🔒</div>
         <div id="pBuzzMain" class="arc" style="font-size:clamp(23px,5.8vw,32px)">WAIT FOR HOST...</div>
         <div id="pBuzzSub" style="font-weight:800;font-size:15px;margin-top:6px;opacity:.95">Buzzers are currently locked</div>
+        <div id="pVoiceEcho" class="p-voice-echo hidden"></div>
       </div>
 
       <!-- Live Standings & Rankings for All Players -->
@@ -866,6 +902,8 @@ window.addEventListener("error", function(e) {
 <script src="trivia-music-1.js"></script>
 <script src="trivia-music-2.js"></script>
 <script src="trivia-custom.js"></script>
+<script>window.TRIVIA_VOICE_ALIASES = window.TRIVIA_VOICE_ALIASES || {};</script>
+<script src="trivia-voice-aliases.js"></script>
 
 <script>
 /* === 1. DYNAMIC POOL AUTO-DISCOVERY & BUILT-IN QUESTION/FACT AUDITOR === */
@@ -1092,6 +1130,7 @@ const SFX = {
   tick:    () => { tone(880, "square", .04, 0, .09); },
   timeUp:  () => { tone(240, "sawtooth", .18, 0, .20); tone(180, "sawtooth", .32, .15, .20); },
   hint:    () => { tone(659, "sine", .09, 0, .14); tone(988, "sine", .14, .07, .14); },
+  judgment: () => { tone(587, "triangle", .11, 0, .16); tone(784, "triangle", .14, .11, .16); tone(659, "triangle", .16, .22, .16); },
   podium:  () => [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, "triangle", i === 6 ? .38 : .13, i * .09, .18)),
   locked:  () => { tone(220, "sine", .08, 0, .1); }
 };
@@ -2349,6 +2388,8 @@ function saveHostSnapshot() {
       ptStep,
       targetScore,
       shotClockSec,
+      voiceJudgeOn: !!voiceJudgeOn,
+      voiceTimerSec,
       autoArm: !!document.getElementById("autoArmChk")?.checked,
       winnerPicks: !!document.getElementById("winnerPicksChk")?.checked,
       showAns: !!showAns,
@@ -2416,6 +2457,9 @@ function restoreHostFromSnapshot(snap) {
   shotClockSec = Math.max(0, Number(snap.shotClockSec) || 0);
   const scSel = document.getElementById("shotClockSel");
   if (scSel) scSel.value = String(shotClockSec);
+  voiceJudgeOn = !!snap.voiceJudgeOn;
+  voiceTimerSec = [5, 10, 15, 20].includes(Number(snap.voiceTimerSec)) ? Number(snap.voiceTimerSec) : 10;
+  syncVoiceHostUi();
   const aa = document.getElementById("autoArmChk");
   if (aa && typeof snap.autoArm === "boolean") aa.checked = snap.autoArm;
   const wp = document.getElementById("winnerPicksChk");
@@ -2485,6 +2529,8 @@ function expireHostRoom() {
   clearInterval(hostWatchdog); hostWatchdog = 0;
   clearTimeout(hostRetryTimer); clearTimeout(hostRetryFallback);
   stopShotClock();
+  cancelAutoNextCountdown(false);
+  clearVoiceTurnState();
   hostActive = false; roomCode = ""; gamePaused = false; pausedClockRemMs = 0;
   players.clear(); conns.clear();
   curQ = null; buzzOrder = []; activeIdx = -1; eliminated.clear();
@@ -2537,13 +2583,14 @@ function togglePauseGame(forceVal) {
   gamePaused = nextState;
   touchHostActivity(true);
   if (gamePaused) {
-    if (shotClockSec > 0 && clockDeadline > 0 && activeIdx >= 0 && !roundScored) {
+    if (getActiveClockSec() > 0 && clockDeadline > 0 && activeIdx >= 0 && !roundScored) {
       pausedClockRemMs = Math.max(250, clockDeadline - performance.now());
       stopShotClock();
     }
+    cancelAutoNextCountdown(false);
     toast("⏸️ Game Paused! Room stays open up to 2 hours.");
   } else {
-    if (pausedClockRemMs > 0 && shotClockSec > 0 && activeIdx >= 0 && !roundScored) {
+    if (pausedClockRemMs > 0 && getActiveClockSec() > 0 && activeIdx >= 0 && !roundScored) {
       const rem = pausedClockRemMs;
       pausedClockRemMs = 0;
       startShotClock(rem);
@@ -2572,6 +2619,8 @@ function initHost(forceNew, fromSnapshot = false) {
     pickingPlayerId = null; activePodiumData = null; hintLevel = 0; armed = false;
     gamePaused = false; pausedClockRemMs = 0;
     stopShotClock();
+    cancelAutoNextCountdown(false);
+    clearVoiceTurnState();
     hostHasOpened = false;
     hostStateSeq = 0;
     hostSeenClientMids.clear();
@@ -2767,12 +2816,74 @@ function onHostData(conn, msg) {
     if (armedAtMs > 0) p.buzzTimes.push(Math.max(40, Math.round(now - armedAtMs)));
     if (!buzzOrder.length) {
       firstTs = now; buzzOrder.push({id: pid, delta: 0}); activeIdx = 0;
+      clearVoiceTurnState();
       SFX.buzz();
       startShotClock();
     } else {
       buzzOrder.push({id: pid, delta: (now - firstTs) / 1000});
     }
     renderReferee(); saveHostSnapshot(); broadcastState();
+  } else if (msg.type === "voice" && conn._pid && voiceJudgeOn && !gamePaused && !roundScored) {
+    const activeEntry = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
+    if (!activeEntry || activeEntry.id !== conn._pid) return;
+    if (curQ && msg.qUid && msg.qUid !== curQ.uid) return;
+    touchHostActivity(false);
+    voiceWaitingStealTap = false;
+    voiceUnsupportedActive = false;
+    voiceHeardText = String(msg.text || "").trim().slice(-160);
+    renderHostVoiceLive();
+    if (!voiceHeardText || voiceJudgment || !curQ) return;
+    const res = evaluateVoiceAnswer(voiceHeardText, curQ);
+    if (res.verdict === "correct") {
+      clearTimeout(voicePendingJudgmentTimer); voicePendingJudgmentTimer = 0;
+      voicePendingJudgment = null;
+      const saidSnap = voiceHeardText;
+      toast(`🎙️ Voice Correct! Heard: "${saidSnap.slice(-45)}"`);
+      judge(true);
+    } else if (res.verdict === "judgment") {
+      voicePendingJudgment = {
+        pid: conn._pid,
+        name: players.get(conn._pid)?.name || "Player",
+        text: voiceHeardText,
+        score: res.score,
+        matchedTarget: res.matchedTarget
+      };
+      if (msg.isFinal) {
+        clearTimeout(voicePendingJudgmentTimer);
+        voicePendingJudgmentTimer = setTimeout(() => {
+          if (voicePendingJudgment && !roundScored && !voiceJudgment && activeIdx >= 0 && buzzOrder[activeIdx]?.id === voicePendingJudgment.pid) {
+            triggerJudgmentCall(voicePendingJudgment);
+          }
+        }, 850);
+      }
+    }
+  } else if (msg.type === "voiceNeedTap" && conn._pid && voiceJudgeOn && !gamePaused && !roundScored) {
+    const activeEntry = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
+    if (!activeEntry || activeEntry.id !== conn._pid) return;
+    if (curQ && msg.qUid && msg.qUid !== curQ.uid) return;
+    if (!voiceWaitingStealTap && !voiceJudgment) {
+      voiceWaitingStealTap = true;
+      stopShotClock();
+      renderHostVoiceLive();
+      broadcastState();
+    }
+  } else if (msg.type === "voiceReady" && conn._pid && voiceJudgeOn && !gamePaused && !roundScored) {
+    const activeEntry = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
+    if (!activeEntry || activeEntry.id !== conn._pid) return;
+    if (curQ && msg.qUid && msg.qUid !== curQ.uid) return;
+    voiceUnsupportedActive = false;
+    if (voiceWaitingStealTap) {
+      voiceWaitingStealTap = false;
+      startShotClock();
+    }
+    renderHostVoiceLive();
+    broadcastState();
+  } else if (msg.type === "voiceUnsupported" && conn._pid && voiceJudgeOn && !gamePaused && !roundScored) {
+    const activeEntry = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
+    if (!activeEntry || activeEntry.id !== conn._pid) return;
+    if (curQ && msg.qUid && msg.qUid !== curQ.uid) return;
+    voiceUnsupportedActive = true;
+    renderHostVoiceLive();
   } else if (msg.type === "falseStart" && conn._pid && players.has(conn._pid)) {
     if (gamePaused) return;
     touchHostActivity(false);
@@ -2822,9 +2933,10 @@ function broadcastState() {
   const winnerP = roundWinnerId ? players.get(roundWinnerId) : null;
   const winnerName = winnerP ? `${winnerP.avatar || "😎"} ${winnerP.name}` : "";
   const isAgeQ = isAgeQuestion(curQ);
+  const activeClockSec = getActiveClockSec();
   const clockRemMs = gamePaused
     ? pausedClockRemMs
-    : ((shotClockSec > 0 && clockDeadline > 0 && activeIdx >= 0 && !roundScored)
+    : ((activeClockSec > 0 && clockDeadline > 0 && activeIdx >= 0 && !roundScored && !voiceJudgment && !voiceWaitingStealTap)
       ? Math.max(0, clockDeadline - performance.now())
       : 0);
   const hintText = (hintLevel > 0 && curQ && !roundScored) ? buildHintText(curQ.a, hintLevel) : "";
@@ -2854,7 +2966,12 @@ function broadcastState() {
     qText: curQ ? curQ.q : "",
     hintText,
     clockRemMs,
-    clockTotalSec: shotClockSec,
+    clockTotalSec: activeClockSec,
+    voiceJudgeOn: !!voiceJudgeOn,
+    voiceTimerSec,
+    voiceJudgmentActive: !!voiceJudgment,
+    voiceWaitingStealTap: !!voiceWaitingStealTap,
+    autoNextRemSec: autoNextDeadline > 0 ? Math.ceil(Math.max(0, autoNextDeadline - performance.now()) / 1000) : 0,
     pickingPlayerId,
     podium: activePodiumData,
     aText: (roundScored && curQ) ? curQ.a : "",
@@ -2964,6 +3081,367 @@ function setPoolGroup(group, on) {
   renderPools();
   saveHostSnapshot();
 }
+/* === SMART LOCAL VOICE RECOGNITION MATCHER & VOICE JUDGE ENGINE === */
+let voiceJudgeOn = false, voiceTimerSec = 10, voiceHeardText = "";
+let voiceJudgment = null, voicePendingJudgment = null, voicePendingJudgmentTimer = 0;
+let voiceWaitingStealTap = false, voiceUnsupportedActive = false;
+let autoNextTimer = 0, autoNextDeadline = 0;
+
+const VOICE_NUM_WORDS = {
+  zero:"0", oh:"0", one:"1", first:"1", once:"1", two:"2", second:"2", twice:"2",
+  three:"3", third:"3", four:"4", fourth:"4", five:"5", fifth:"5",
+  six:"6", sixth:"6", seven:"7", seventh:"7", eight:"8", eighth:"8",
+  nine:"9", ninth:"9", ten:"10", tenth:"10", eleven:"11", twelve:"12",
+  thirteen:"13", fourteen:"14", fifteen:"15", sixteen:"16", seventeen:"17",
+  eighteen:"18", nineteen:"19", twenty:"20", thirty:"30", forty:"40",
+  fifty:"50", sixty:"60", seventy:"70", eighty:"80", ninety:"90",
+  hundred:"100", thousand:"1000"
+};
+const VOICE_TENS_MAP = { twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90 };
+const VOICE_ONES_MAP = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9 };
+const VOICE_ABBR_MAP = {
+  ctrl:"control", dr:"doctor", mr:"mister", mrs:"missus", ms:"miss", st:"saint",
+  mt:"mount", ft:"fort", tv:"television", usa:"united states", uk:"united kingdom",
+  nyc:"new york city", la:"los angeles", dc:"washington dc"
+};
+const VOICE_PROTECTED_S = new Set([
+  "mars","paris","venus","texas","kansas","arkansas","illinois","gas","bus","yes",
+  "lens","chess","glass","grass","bass","moss","news","chaos","virus","cactus",
+  "octopus","platypus","jesus","zeus","elvis","travis","lewis","davis","harris",
+  "morris","curtis","dennis","chris","carlos","marcus","lucas","thomas","james",
+  "charles","miles","jones","williams","collins","jaws","iris","atlas","lotus",
+  "walrus","hippopotamus","rhinoceros","asparagus","citrus","campus","circus",
+  "focus","bonus","status","radius","genius","species","series","tennis","pelvis",
+  "oasis","crisis","basis","thesis","axis","debris","charles","francis","louis"
+]);
+const VOICE_FILLERS = new Set([
+  "um","uh","uhh","uhhh","er","erm","ah","ohh","oh","like","wait","hold","okay",
+  "ok","guys","quiet","shut","is","it","was","are","were","what","who","where",
+  "when","which","the","a","an","its","thats","that","my","our","guess","answer",
+  "think","maybe","probably","definitely","final","please","called","named","about"
+]);
+
+function stemVoiceWord(w) {
+  if (!w || w.length <= 3 || VOICE_PROTECTED_S.has(w) || /(ss|us|is|os|as)$/.test(w)) return w;
+  if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
+  if (w.length > 4 && /(ch|sh|x|z)es$/.test(w)) return w.slice(0, -2);
+  if (w.endsWith("s")) return w.slice(0, -1);
+  return w;
+}
+function normVoiceTokens(str, protectedWordsSet) {
+  let clean = String(str || "").toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/\+/g, " plus ")
+    .replace(/['\u2019]s\b/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!clean) return [];
+  const rawWords = clean.split(" ");
+  const merged = [];
+  for (let i = 0; i < rawWords.length; i++) {
+    const w = rawWords[i];
+    const nw = rawWords[i + 1];
+    if (VOICE_TENS_MAP[w] && VOICE_ONES_MAP[nw]) {
+      merged.push(String(VOICE_TENS_MAP[w] + VOICE_ONES_MAP[nw]));
+      i++;
+      continue;
+    }
+    if (VOICE_ABBR_MAP[w]) {
+      merged.push(...VOICE_ABBR_MAP[w].split(" "));
+    } else if (VOICE_NUM_WORDS[w] !== undefined) {
+      merged.push(VOICE_NUM_WORDS[w]);
+    } else {
+      merged.push(w);
+    }
+  }
+  const out = [];
+  for (let w of merged) {
+    w = stemVoiceWord(w);
+    if (!w) continue;
+    if (VOICE_FILLERS.has(w) && !(protectedWordsSet && protectedWordsSet.has(w))) continue;
+    out.push(w);
+  }
+  return out;
+}
+function phoneticCode(str) {
+  let s = String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!s) return "";
+  if (/^\d+$/.test(s)) return s;
+  s = s.replace(/ph/g, "f").replace(/ck/g, "k").replace(/kn/g, "n").replace(/wr/g, "r")
+    .replace(/qu/g, "kw").replace(/x/g, "ks").replace(/dg/g, "j").replace(/gh/g, "")
+    .replace(/c([eiy])/g, "s$1").replace(/c/g, "k").replace(/([a-z])\1+/g, "$1");
+  const lead = s[0];
+  const rest = s.slice(1).replace(/[aeiouyh]/g, "");
+  return (lead + rest).replace(/(.)\1+/g, "$1");
+}
+function levSim(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const m = a.length, n = b.length;
+  const maxL = Math.max(m, n);
+  if (Math.abs(m - n) > Math.ceil(maxL * 0.45)) return 0;
+  const dp = new Array(n + 1);
+  for (let j = 0; j <= n; j++) dp[j] = j;
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const tmp = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+      prev = tmp;
+    }
+  }
+  return 1 - dp[n] / maxL;
+}
+function buildVoiceTargets(qObj) {
+  if (!qObj || !qObj.a) return [];
+  const rawAns = String(qObj.a).trim();
+  const candidates = [rawAns];
+  const mainNoParen = rawAns.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  if (mainNoParen && mainNoParen !== rawAns) candidates.push(mainNoParen);
+  for (const pm of rawAns.matchAll(/\(([^)]+)\)/g)) {
+    const inner = pm[1].replace(/^(?:named|also called|also known as|aka|or)\s+/i, "").trim();
+    if (inner && inner.split(/\s+/).length <= 5) {
+      candidates.push(inner);
+      if (inner.includes("/")) inner.split("/").forEach(p => { if (p.trim()) candidates.push(p.trim()); });
+    }
+  }
+  if (mainNoParen.includes("/")) {
+    mainNoParen.split("/").forEach(p => {
+      const t = p.trim();
+      if (t && t.split(/\s+/).length <= 5) candidates.push(t);
+    });
+  }
+  // Clean 2-word capitalized person name -> allow last name if >= 5 letters
+  const capWords = mainNoParen.replace(/[!?.]/g, "").trim().split(/\s+/);
+  if (capWords.length === 2 && /^[A-Z]/.test(capWords[0]) && /^[A-Z]/.test(capWords[1]) && capWords[1].length >= 5) {
+    candidates.push(capWords[1]);
+  }
+  // Pre-audited voice aliases from trivia-voice-aliases.js
+  const aliasMap = window.TRIVIA_VOICE_ALIASES || {};
+  const qKey = qObj.poolId ? `${qObj.poolId}|${qObj.q}` : "";
+  if (qKey && Array.isArray(aliasMap[qKey])) candidates.push(...aliasMap[qKey]);
+  if (Array.isArray(aliasMap[rawAns])) candidates.push(...aliasMap[rawAns]);
+
+  const seen = new Set();
+  const res = [];
+  for (const c of candidates) {
+    const k = String(c || "").trim();
+    if (!k) continue;
+    const kl = k.toLowerCase();
+    if (seen.has(kl)) continue;
+    seen.add(kl);
+    res.push(k);
+  }
+  return res;
+}
+function evaluateVoiceAnswer(spokenRaw, qObj) {
+  const rawTargets = buildVoiceTargets(qObj);
+  if (!rawTargets.length || !spokenRaw) return { verdict: "none", score: 0, matchedTarget: "" };
+  const protectedWords = new Set();
+  for (const rt of rawTargets) {
+    for (const w of String(rt).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)) {
+      if (w) protectedWords.add(stemVoiceWord(VOICE_NUM_WORDS[w] !== undefined ? VOICE_NUM_WORDS[w] : w));
+    }
+  }
+  const spokenToks = normVoiceTokens(spokenRaw, protectedWords);
+  if (!spokenToks.length) return { verdict: "none", score: 0, matchedTarget: "" };
+
+  let bestScore = 0, bestTarget = "";
+  for (const rt of rawTargets) {
+    const tToks = normVoiceTokens(rt, protectedWords);
+    if (!tToks.length) continue;
+    const K = tToks.length;
+    const tStr = tToks.join(" ");
+    const tJoin = tToks.join("");
+    const tPhon = phoneticCode(tJoin);
+    const minWin = Math.max(1, K - 1);
+    const maxWin = Math.min(spokenToks.length, K + 2);
+
+    for (let winLen = minWin; winLen <= maxWin; winLen++) {
+      for (let start = 0; start <= spokenToks.length - winLen; start++) {
+        const wSlice = spokenToks.slice(start, start + winLen);
+        const wStr = wSlice.join(" ");
+        const wJoin = wSlice.join("");
+        let sc = 0;
+        if (wStr === tStr || wJoin === tJoin) {
+          sc = 1.0;
+        } else if (tJoin.length <= 3) {
+          if (K === 1 && wSlice.includes(tJoin)) sc = 1.0;
+        } else {
+          sc = Math.max(levSim(wStr, tStr), levSim(wJoin, tJoin));
+          if (tPhon.length >= 3 && phoneticCode(wJoin) === tPhon && sc >= 0.65) {
+            sc = Math.max(sc, 0.92);
+          }
+          if (K >= 2) {
+            const distinctT = tToks.filter(x => x.length >= 3 || /^\d+$/.test(x));
+            if (distinctT.length > 0) {
+              let hits = 0, strongHits = 0;
+              for (const dt of distinctT) {
+                const dtPhon = phoneticCode(dt);
+                const matched = wSlice.some(wt => wt === dt || (dt.length >= 4 && (levSim(wt, dt) >= 0.84 || (dtPhon.length >= 3 && phoneticCode(wt) === dtPhon))));
+                if (matched) { hits++; if (dt.length >= 4 || /^\d+$/.test(dt)) strongHits++; }
+              }
+              const ratio = hits / distinctT.length;
+              if (ratio >= 1.0 && strongHits >= 1) sc = Math.max(sc, 0.94);
+              else if (ratio >= 0.5 && strongHits >= 1) sc = Math.max(sc, 0.72);
+            }
+          }
+        }
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestTarget = rt;
+        }
+        if (bestScore >= 1.0) break;
+      }
+      if (bestScore >= 1.0) break;
+    }
+    if (bestScore >= 1.0) break;
+  }
+
+  if (bestScore >= 0.86) return { verdict: "correct", score: bestScore, matchedTarget: bestTarget };
+  if (bestScore >= 0.64) return { verdict: "judgment", score: bestScore, matchedTarget: bestTarget };
+  return { verdict: "none", score: bestScore, matchedTarget: "" };
+}
+function getActiveClockSec() {
+  return voiceJudgeOn ? voiceTimerSec : shotClockSec;
+}
+function syncVoiceHostUi() {
+  const vb = document.getElementById("voiceJudgeBtn");
+  const vs = document.getElementById("voiceTimerSel");
+  if (vb) {
+    vb.textContent = voiceJudgeOn ? "🎙️ Voice Judge: ON" : "🎙️ Voice Judge: OFF";
+    vb.style.background = voiceJudgeOn ? "var(--mint)" : "#fff";
+    vb.style.color = "#141414";
+  }
+  if (vs) {
+    vs.value = String(voiceTimerSec);
+    vs.disabled = false;
+  }
+}
+function renderHostVoiceLive() {
+  const liveEl = document.getElementById("hostVoiceLive");
+  const judBar = document.getElementById("hostJudgmentBar");
+  const cur = activeIdx >= 0 ? buzzOrder[activeIdx] : null;
+  const curP = cur ? players.get(cur.id) : null;
+  if (liveEl) {
+    if (!voiceJudgeOn || !cur || !curP || roundScored) {
+      liveEl.classList.add("hidden");
+      liveEl.textContent = "";
+    } else {
+      liveEl.classList.remove("hidden");
+      if (voiceUnsupportedActive) {
+        liveEl.textContent = `ℹ️ ${curP.name}'s browser lacks speech recognition — Host decide manually`;
+      } else if (voiceWaitingStealTap) {
+        liveEl.textContent = `⏳ Waiting for ${curP.name} to tap "TAP TO STEAL!" on their phone...`;
+      } else if (voiceHeardText) {
+        liveEl.textContent = `🎙️ Hearing ${curP.name}: "${voiceHeardText}"`;
+      } else {
+        liveEl.textContent = `🎙️ Listening to ${curP.name}'s phone mic...`;
+      }
+    }
+  }
+  if (judBar) {
+    if (voiceJudgeOn && voiceJudgment && cur && !roundScored) {
+      judBar.classList.remove("hidden");
+      document.getElementById("hostJudgmentHeard").textContent = `Heard: "${voiceJudgment.text}"`;
+      document.getElementById("hostJudgmentTarget").textContent = `Official Answer: ${curQ ? curQ.a : "—"}${voiceJudgment.matchedTarget ? ` (Close match: ${voiceJudgment.matchedTarget})` : ""}`;
+    } else {
+      judBar.classList.add("hidden");
+    }
+  }
+}
+function clearVoiceTurnState() {
+  clearTimeout(voicePendingJudgmentTimer); voicePendingJudgmentTimer = 0;
+  voiceHeardText = "";
+  voiceJudgment = null;
+  voicePendingJudgment = null;
+  voiceWaitingStealTap = false;
+  voiceUnsupportedActive = false;
+  renderHostVoiceLive();
+}
+function triggerJudgmentCall(cand) {
+  if (!cand || roundScored || !voiceJudgeOn) return;
+  clearTimeout(voicePendingJudgmentTimer); voicePendingJudgmentTimer = 0;
+  voiceJudgment = cand;
+  voicePendingJudgment = null;
+  if (clockDeadline > 0) pausedClockRemMs = Math.max(3000, clockDeadline - performance.now());
+  stopShotClock();
+  SFX.judgment();
+  renderHostVoiceLive();
+  broadcastState();
+  toast(`⚖️ Judgment Call for ${cand.name}: Host decide!`);
+}
+function resolveJudgment(accept) {
+  clearVoiceTurnState();
+  judge(!!accept);
+}
+function resumeFromJudgment() {
+  if (!voiceJudgment || roundScored) return;
+  voiceJudgment = null;
+  voicePendingJudgment = null;
+  renderHostVoiceLive();
+  if (getActiveClockSec() > 0 && activeIdx >= 0 && !gamePaused) {
+    startShotClock(pausedClockRemMs > 0 ? pausedClockRemMs : 4000);
+  }
+  broadcastState();
+}
+function cancelAutoNextCountdown(showMsg = false) {
+  if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = 0; }
+  autoNextDeadline = 0;
+  document.getElementById("hostAutoNextBar")?.classList.add("hidden");
+  if (showMsg) {
+    toast("✋ Auto-next held — tap Next Question when ready!");
+    broadcastState();
+  }
+}
+function startAutoNextCountdown() {
+  cancelAutoNextCountdown(false);
+  if (!voiceJudgeOn || roundScored === false || gamePaused || pickingPlayerId) return;
+  const bar = document.getElementById("hostAutoNextBar");
+  const lbl = document.getElementById("autoNextLbl");
+  autoNextDeadline = performance.now() + 5000;
+  const tick = () => {
+    if (!voiceJudgeOn || !roundScored || gamePaused || pickingPlayerId) {
+      cancelAutoNextCountdown(false);
+      return;
+    }
+    const remMs = Math.max(0, autoNextDeadline - performance.now());
+    const sec = Math.ceil(remMs / 1000);
+    if (bar && lbl) {
+      bar.classList.remove("hidden");
+      lbl.textContent = `⏭️ Next question in ${Math.max(1, sec)}s...`;
+    }
+    if (remMs <= 0) {
+      cancelAutoNextCountdown(false);
+      nextQuestion();
+    }
+  };
+  tick();
+  autoNextTimer = setInterval(tick, 200);
+}
+function toggleVoiceJudge() {
+  voiceJudgeOn = !voiceJudgeOn;
+  syncVoiceHostUi();
+  clearVoiceTurnState();
+  cancelAutoNextCountdown(false);
+  if (activeIdx >= 0 && !roundScored && !gamePaused) {
+    if (getActiveClockSec() > 0) startShotClock();
+    else stopShotClock();
+  }
+  renderReferee(); saveHostSnapshot(); broadcastState();
+  toast(voiceJudgeOn ? `🎙️ Voice Judge ON (${voiceTimerSec}s phone mic)!` : "🎙️ Voice Judge OFF (Manual Host mode).");
+}
+function setVoiceTimer(sec) {
+  voiceTimerSec = [5, 10, 15, 20].includes(Number(sec)) ? Number(sec) : 10;
+  syncVoiceHostUi();
+  if (voiceJudgeOn && activeIdx >= 0 && !roundScored && !gamePaused && !voiceJudgment && !voiceWaitingStealTap) {
+    startShotClock();
+  }
+  saveHostSnapshot(); broadcastState();
+  toast(`🎙️ Voice listening limit set to ${voiceTimerSec}s!`);
+}
 function stopShotClock() {
   if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
   clockDeadline = 0;
@@ -2976,18 +3454,19 @@ function stopShotClock() {
 }
 function startShotClock(overrideMs = 0) {
   stopShotClock();
-  if (shotClockSec <= 0 || roundScored || activeIdx < 0) return;
-  const totalMs = shotClockSec * 1000;
+  const activeSec = getActiveClockSec();
+  if (activeSec <= 0 || roundScored || activeIdx < 0 || voiceJudgment || voiceWaitingStealTap) return;
+  const totalMs = activeSec * 1000;
   clockDeadline = performance.now() + (overrideMs > 0 ? overrideMs : totalMs);
   const wrap = document.getElementById("hostClockWrap");
   const txt = document.getElementById("hostClockTxt");
   const fill = document.getElementById("hostClockFill");
   const tick = () => {
-    if (roundScored || activeIdx < 0 || shotClockSec <= 0) { stopShotClock(); return; }
+    if (roundScored || activeIdx < 0 || getActiveClockSec() <= 0 || voiceJudgment || voiceWaitingStealTap) { stopShotClock(); return; }
     const rem = Math.max(0, clockDeadline - performance.now());
     if (wrap && txt && fill) {
       wrap.classList.remove("hidden");
-      txt.textContent = `⏱️ ${(rem / 1000).toFixed(1)}s`;
+      txt.textContent = `${voiceJudgeOn ? "🎙️" : "⏱️"} ${(rem / 1000).toFixed(1)}s`;
       fill.style.width = `${Math.max(0, Math.min(100, (rem / totalMs) * 100))}%`;
       txt.classList.toggle("clock-urgent", rem <= 5000);
     }
@@ -2999,9 +3478,13 @@ function startShotClock(overrideMs = 0) {
       }
     }
     if (rem <= 0) {
+      if (voiceJudgeOn && voicePendingJudgment && !voiceJudgment) {
+        triggerJudgmentCall(voicePendingJudgment);
+        return;
+      }
       stopShotClock();
       SFX.timeUp();
-      toast("⏱️ Shot clock expired! Next player!");
+      toast(voiceJudgeOn ? "🎙️ Time's up! Auto-Wrong — Next player!" : "⏱️ Shot clock expired! Next player!");
       judge(false);
     }
   };
@@ -3318,6 +3801,7 @@ function renderPodiumModal(data, isHost) {
 }
 function showPodium(open, isAutoWin) {
   if (!open) { closePodium(); return; }
+  cancelAutoNextCountdown(false);
   activePodiumData = buildPodiumData(!!isAutoWin);
   renderPodiumModal(activePodiumData, true);
   SFX.podium();
@@ -3341,6 +3825,8 @@ function startNewMatchFromPodium() {
 }
 function nextQuestion(forcedPoolId) {
   if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
+  cancelAutoNextCountdown(false);
+  clearVoiceTurnState();
   let activeIds = (forcedPoolId && DB[forcedPoolId] && DB[forcedPoolId].length > 0)
     ? [forcedPoolId]
     : [...selPools].filter(id => DB[id] && DB[id].length > 0);
@@ -3448,6 +3934,8 @@ function resetBuzzers(armNow, silentUnlock) {
   roundScored = false; roundWinnerId = null; roundAwardedPts = 0; roundWasDouble = false;
   hintLevel = 0; pickingPlayerId = null;
   stopShotClock();
+  cancelAutoNextCountdown(false);
+  clearVoiceTurnState();
   ageLockActive = isAgeQuestion(curQ);
   armed = !!armNow;
   armedAtMs = armed ? performance.now() : 0;
@@ -3484,6 +3972,7 @@ function judge(correct) {
     armed = false;
     armedAtMs = 0;
     stopShotClock();
+    clearVoiceTurnState();
     document.getElementById("correctBtn").disabled = true;
     if (p) p.score += pts;
     SFX.win();
@@ -3502,9 +3991,13 @@ function judge(correct) {
     toast(`✅ +${pts} pts awarded to ${p ? (p.avatar || "😎") + " " + p.name : "Player"}${tags.length ? " (" + tags.join(" • ") + ")" : ""}!`);
     renderScores(); renderReferee(); renderQA();
     if (hitTarget) { saveHostSnapshot(); showPodium(true, true); }
-    else { saveHostSnapshot(); broadcastState(); }
+    else {
+      if (voiceJudgeOn && !pickingPlayerId) startAutoNextCountdown();
+      saveHostSnapshot(); broadcastState();
+    }
   } else {
     // Wrong answer: 0 points deducted, update streaks & pass to next in runner-up queue
+    clearVoiceTurnState();
     eliminated.add(cur.id);
     if (p) {
       p.wrongStreak = (p.wrongStreak || 0) + 1;
@@ -3637,6 +4130,7 @@ function renderReferee() {
   const rBuzzBtn = document.getElementById("resetBuzzBtn");
   if (rBuzzBtn) rBuzzBtn.disabled = !!gamePaused;
   if (gamePaused && uBtn) uBtn.disabled = true;
+  renderHostVoiceLive();
 
   const ql = document.getElementById("queueList");
   if (!buzzOrder.length) {
@@ -9887,6 +10381,136 @@ function renderCatPickModal(list, qUid) {
   mod.classList.remove("hidden");
 }
 let lockedTapCount = 0, falseStartArmed = false, falseStartUntil = 0, falseStartTimer = 0, wasArmedBefore = false;
+const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let pVoiceRec = null, pVoiceActive = false, pVoiceMode = "off", pVoiceQUid = "";
+let pVoiceCutIdx = 0, pVoiceLastIdx = 0, pVoiceRestartTimer = 0;
+let pVoiceLastSentTxt = "", pVoiceLastSentTs = 0, pVoiceEchoText = "";
+let pVoiceNeedTapSent = false, pVoiceReadySent = false, pVoiceUnsupSent = false;
+
+function renderPlayerVoiceEcho(txt) {
+  const el = document.getElementById("pVoiceEcho");
+  if (!el) return;
+  if (txt) {
+    el.textContent = txt;
+    el.classList.remove("hidden");
+  } else {
+    el.textContent = "";
+    el.classList.add("hidden");
+  }
+}
+function stopPlayerVoice() {
+  if (pVoiceRestartTimer) { clearTimeout(pVoiceRestartTimer); pVoiceRestartTimer = 0; }
+  const old = pVoiceRec;
+  pVoiceRec = null;
+  pVoiceActive = false;
+  pVoiceMode = "off";
+  pVoiceEchoText = "";
+  pVoiceLastSentTxt = "";
+  if (old) {
+    old.onstart = old.onresult = old.onerror = old.onend = null;
+    try { old.abort(); } catch (e) { try { old.stop(); } catch (e2) {} }
+  }
+  renderPlayerVoiceEcho("");
+}
+function startPlayerVoice(qUid, asActive) {
+  if (!SpeechRecCtor || !pConn || !pConn.open) return false;
+  if (pVoiceRec && pVoiceActive && pVoiceQUid === qUid) {
+    if (asActive && pVoiceMode !== "active") {
+      pVoiceMode = "active";
+      pVoiceCutIdx = pVoiceLastIdx;
+      pVoiceLastSentTxt = "";
+      pVoiceEchoText = "";
+      if (!pVoiceReadySent) {
+        pVoiceReadySent = true;
+        try { pConn.send({ type: "voiceReady", pid: myPid, qUid }); } catch (e) {}
+      }
+    }
+    return true;
+  }
+  stopPlayerVoice();
+  try {
+    const rec = new SpeechRecCtor();
+    rec.lang = "en-US";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 3;
+    pVoiceRec = rec;
+    pVoiceQUid = qUid || "";
+    pVoiceMode = asActive ? "active" : "queued";
+    pVoiceCutIdx = 0;
+    pVoiceLastIdx = 0;
+    pVoiceLastSentTxt = "";
+    pVoiceEchoText = "";
+
+    rec.onstart = () => {
+      if (pVoiceRec !== rec) return;
+      pVoiceActive = true;
+      pVoiceNeedTapSent = false;
+      if (pVoiceMode === "active" && !pVoiceReadySent && pConn && pConn.open) {
+        pVoiceReadySent = true;
+        try { pConn.send({ type: "voiceReady", pid: myPid, qUid: pVoiceQUid }); } catch (e) {}
+      }
+      if (curPState) renderPlayerState(curPState);
+    };
+    rec.onresult = ev => {
+      if (pVoiceRec !== rec || !ev || !ev.results) return;
+      pVoiceLastIdx = ev.results.length;
+      if (pVoiceMode !== "active") return;
+      let fullTxt = "", isFinal = false;
+      for (let i = pVoiceCutIdx; i < ev.results.length; i++) {
+        const resItem = ev.results[i];
+        if (!resItem || !resItem[0]) continue;
+        fullTxt += (fullTxt ? " " : "") + String(resItem[0].transcript || "").trim();
+        if (i === ev.results.length - 1 && resItem.isFinal) isFinal = true;
+      }
+      fullTxt = fullTxt.trim();
+      if (!fullTxt) return;
+      pVoiceEchoText = `🎙️ "${fullTxt.slice(-55)}"`;
+      renderPlayerVoiceEcho(pVoiceEchoText);
+      const now = performance.now();
+      if (pConn && pConn.open && (isFinal || (fullTxt !== pVoiceLastSentTxt && now - pVoiceLastSentTs >= 180))) {
+        pVoiceLastSentTxt = fullTxt;
+        pVoiceLastSentTs = now;
+        try { pConn.send({ type: "voice", pid: myPid, qUid: pVoiceQUid, text: fullTxt, isFinal }); } catch (e) {}
+      }
+    };
+    rec.onerror = ev => {
+      if (pVoiceRec !== rec) return;
+      const errCode = ev && ev.error ? ev.error : "";
+      if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+        stopPlayerVoice();
+        toast("🎙️ Mic blocked — Host will judge manually.");
+        if (!pVoiceUnsupSent && pConn && pConn.open) {
+          pVoiceUnsupSent = true;
+          try { pConn.send({ type: "voiceUnsupported", pid: myPid, qUid: pVoiceQUid }); } catch (e) {}
+        }
+        if (curPState) renderPlayerState(curPState);
+      }
+    };
+    rec.onend = () => {
+      if (pVoiceRec !== rec) return;
+      pVoiceActive = false;
+      const canRestart = pVoiceMode === "active" && curPState && curPState.voiceJudgeOn && !curPState.paused && !curPState.winnerId && !curPState.eliminated && !curPState.voiceJudgmentActive && curPState.activeId === myPid && curPState.qUid === pVoiceQUid;
+      if (canRestart) {
+        clearTimeout(pVoiceRestartTimer);
+        pVoiceRestartTimer = setTimeout(() => {
+          if (pVoiceRec !== rec || pVoiceMode !== "active") return;
+          try { rec.start(); } catch (e) { if (curPState) renderPlayerState(curPState); }
+        }, 150);
+        return;
+      }
+      if (curPState && curPState.activeId === myPid && curPState.voiceJudgeOn && !curPState.winnerId) {
+        renderPlayerState(curPState);
+      }
+    };
+    rec.start();
+    pVoiceActive = true;
+    return true;
+  } catch (e) {
+    stopPlayerVoice();
+    return false;
+  }
+}
 function clearFalseStartPenalty() {
   if (falseStartTimer) { clearInterval(falseStartTimer); falseStartTimer = 0; }
   falseStartUntil = 0;
@@ -10052,6 +10676,15 @@ function renderPlayerState(s) {
   const ptsWon = s.awardedPts || s.ptStep || 10;
   const lockedByAge = !!(s.isAgeQ && s.ageLockActive && !s.ageEligible);
 
+  if (isNewQ || !s.voiceJudgeOn || s.paused || s.winnerId || s.eliminated) {
+    stopPlayerVoice();
+    if (isNewQ || !s.voiceJudgeOn) {
+      pVoiceNeedTapSent = false;
+      pVoiceReadySent = false;
+      pVoiceUnsupSent = false;
+    }
+  }
+
   if (s.paused) {
     syncPlayerClock(0, 0);
     document.getElementById("catPickModal").classList.add("hidden");
@@ -10081,7 +10714,8 @@ function renderPlayerState(s) {
         true
       );
     } else {
-      setPad("var(--pur)", "#fff", "👏", `${s.winnerName} GOT IT!`, `+${ptsWon} pts${s.wasDouble ? " (2× Bonus!)" : ""} • Next Q coming up`);
+      const subNext = (s.autoNextRemSec > 0) ? ` • Next Q in ${s.autoNextRemSec}s` : " • Next Q coming up";
+      setPad("var(--pur)", "#fff", "👏", `${s.winnerName} GOT IT!`, `+${ptsWon} pts${s.wasDouble ? " (2× Bonus!)" : ""}${subNext}`);
     }
   } else if (s.eliminated) {
     if (!lastEliminated) {
@@ -10093,15 +10727,61 @@ function renderPlayerState(s) {
   } else if (s.activeId === myPid) {
     if (lastActiveId !== myPid) { s.isSteal ? SFX.steal() : SFX.win(); vib([80, 40, 120]); }
     const myBonusTxt = (s.isAgeQ && s.ageEligible) ? `Answer out loud for 2× (+${(s.ptStep || 10) * 2} pts)!` : "Answer out loud now!";
-    setPad("var(--green)", "#141414", s.isSteal ? "🔥" : "🎉", s.isSteal ? "YOUR TURN TO STEAL!" : "YOU BUZZED FIRST!", myBonusTxt, true);
+    if (s.voiceJudgeOn) {
+      if (!SpeechRecCtor) {
+        if (!pVoiceUnsupSent && pConn && pConn.open) {
+          pVoiceUnsupSent = true;
+          try { pConn.send({ type: "voiceUnsupported", pid: myPid, qUid: s.qUid }); } catch (e) {}
+        }
+        setPad("var(--green)", "#141414", s.isSteal ? "🔥" : "🎉", s.isSteal ? "YOUR TURN TO STEAL!" : "YOU BUZZED FIRST!", myBonusTxt, true);
+        renderPlayerVoiceEcho("ℹ️ No browser mic support — answer out loud!");
+      } else if (pVoiceActive) {
+        if (pVoiceMode !== "active") {
+          pVoiceMode = "active";
+          pVoiceCutIdx = pVoiceLastIdx;
+          pVoiceLastSentTxt = "";
+          pVoiceEchoText = "";
+        }
+        if (!pVoiceReadySent && pConn && pConn.open) {
+          pVoiceReadySent = true;
+          try { pConn.send({ type: "voiceReady", pid: myPid, qUid: s.qUid }); } catch (e) {}
+        }
+        setPad(
+          "var(--green)",
+          "#141414",
+          s.voiceJudgmentActive ? "⚖️" : "🎙️",
+          s.voiceJudgmentActive ? "HOST CHECKING..." : "SPEAK YOUR ANSWER!",
+          s.voiceJudgmentActive ? "Host is deciding a close call!" : myBonusTxt,
+          !s.voiceJudgmentActive
+        );
+        renderPlayerVoiceEcho(pVoiceEchoText || "🎙️ Mic is live — speak clearly!");
+      } else {
+        if (!pVoiceNeedTapSent && pConn && pConn.open) {
+          pVoiceNeedTapSent = true;
+          try { pConn.send({ type: "voiceNeedTap", pid: myPid, qUid: s.qUid }); } catch (e) {}
+        }
+        setPad("var(--yel)", "#141414", "🎙️", "TAP TO STEAL!", "Tap pad to activate your mic & answer!", true);
+        renderPlayerVoiceEcho("");
+      }
+    } else {
+      setPad("var(--green)", "#141414", s.isSteal ? "🔥" : "🎉", s.isSteal ? "YOUR TURN TO STEAL!" : "YOU BUZZED FIRST!", myBonusTxt, true);
+    }
   } else if (lockedByAge) {
+    stopPlayerVoice();
     const activeNote = s.activeName ? `${s.activeName} buzzed in • ` : "";
     setPad("#37474F", "#fff", "🚫", `${(s.qCat || "AGE RANGE").toUpperCase()} ONLY`, `${activeNote}Buzzer disabled unless Host unlocks all ages`);
   } else if (s.activeId) {
     if (lastActiveId !== s.activeId) vib([50]);
     const sub = s.qRank > 1 ? `📋 Runner-Up Queue: #${s.qRank} (+${s.delta.toFixed(2)}s)` : (s.armed ? "Tap to claim a Runner-Up Queue spot!" : "Buzzers locked");
     setPad("var(--red)", "#fff", "🛑", `${s.activeName} BUZZED FIRST!`, sub);
+    if (s.voiceJudgeOn && s.qRank > 1 && pVoiceActive) {
+      pVoiceMode = "queued";
+      renderPlayerVoiceEcho("🎙️ Mic armed — waiting quietly for your turn");
+    } else if (!pVoiceActive) {
+      renderPlayerVoiceEcho("");
+    }
   } else if (s.armed) {
+    stopPlayerVoice();
     const penRem = falseStartUntil - performance.now();
     if (penRem > 0) {
       setPad("var(--orange)", "#fff", "🚩", "FALSE START PENALTY!", `Hold on ${(penRem / 1000).toFixed(1)}s before buzzing!`);
@@ -10111,6 +10791,7 @@ function renderPlayerState(s) {
       setPad("var(--yel)", "#141414", "⚡", bonusMain, bonusSub);
     }
   } else {
+    stopPlayerVoice();
     setPad("var(--pur)", "#fff", "🔒", "WAIT FOR HOST...", falseStartArmed ? "🚩 False Start flagged — 2s penalty next unlock!" : "Stand by for next question");
   }
   lastActiveId = s.activeId;
@@ -10147,10 +10828,26 @@ document.getElementById("pBuzzer").addEventListener("pointerdown", e => {
     vib(25);
     return toast(`🚩 False start penalty! Wait ${((falseStartUntil - performance.now()) / 1000).toFixed(1)}s`);
   }
+  if (curPState.voiceJudgeOn && curPState.activeId === myPid && !curPState.winnerId && !curPState.eliminated && !pVoiceActive && SpeechRecCtor) {
+    pVoiceNeedTapSent = false;
+    pVoiceReadySent = true;
+    startPlayerVoice(curPState.qUid, true);
+    try { pConn.send({ type: "voiceReady", pid: myPid, qUid: curPState.qUid }); } catch (err) {}
+    vib(40);
+    renderPlayerState(curPState);
+    return;
+  }
   if (!curPState.armed || curPState.winnerId || curPState.eliminated || curPState.qRank > 0) return;
+  if (curPState.voiceJudgeOn && SpeechRecCtor && !pVoiceActive) {
+    const firstSpotLikely = !curPState.activeId;
+    pVoiceNeedTapSent = false;
+    pVoiceReadySent = firstSpotLikely;
+    startPlayerVoice(curPState.qUid, firstSpotLikely);
+  }
   pConn.send({type: "buzz"}); SFX.buzz(); vib(40);
 });
 function leavePlayer(fromRoomClosed = false) {
+  stopPlayerVoice();
   if (!fromRoomClosed && pConn) { try { pConn.send({type: "leave", pid: myPid}); } catch (e) {} }
   savePlayerTicket({ leftManually: true });
   safeSessSet("watg_active_role", "");
