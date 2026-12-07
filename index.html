@@ -351,12 +351,19 @@ html[data-era="00+"] .clock-urgent{color:#FF4D6D!important}
 .buzzer-pad.buzzer-roast #pBuzzSub{font-size:16px!important;margin-top:10px!important;opacity:1!important}
 body.player-playing .retro-sub,body.player-playing #topHostBtns,body.player-playing #topJoinBtn{display:none!important}
 /* === FULLSCREEN HD PLAYER CELEBRATION OVERLAY (Canvas 2D HiDPI Engine) === */
-#ballPenaltyCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:160}
+#ballPenaltyCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:160}
 #celebOverlay{position:fixed;inset:0;pointer-events:none;z-index:170;overflow:hidden}
 #qrBox svg{display:block;width:140px;height:140px}
+.orient-stage{position:relative;width:100%;min-height:100dvh}
+html.orient-rot-active,html.orient-rot-active body{overflow:hidden!important;width:var(--ovw,100vw);height:var(--ovh,100vh);min-height:0!important}
+html.orient-rot-active #orientStage{position:fixed;top:50%;left:50%;width:var(--ovh,100vh);height:var(--ovw,100vw);min-height:0;overflow:hidden;z-index:1}
+html.orient-rot-cw #orientStage{transform:translate(-50%,-50%) rotate(90deg)}
+html.orient-rot-ccw #orientStage{transform:translate(-50%,-50%) rotate(-90deg)}
+html.orient-rot-active #orientScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;z-index:2}
 </style>
 </head>
 <body>
+<div id="orientStage" class="orient-stage">
 <div id="toast" class="box toast"></div>
 <canvas id="ballPenaltyCanvas" aria-hidden="true"></canvas>
 <div id="celebOverlay"></div>
@@ -373,6 +380,7 @@ body.player-playing .retro-sub,body.player-playing #topHostBtns,body.player-play
   <button class="btn" style="padding:5px 12px;font-size:12.5px;background:#FFD600;color:#141414" onclick="keepRoomAlive()">⚡ Keep Room Open</button>
 </div>
 
+<div id="orientScroll">
 <div class="wrap">
   <!-- TOP UTILITY BAR -->
   <header class="box topbar" style="padding:8px">
@@ -415,6 +423,7 @@ body.player-playing .retro-sub,body.player-playing #topHostBtns,body.player-play
         </span>
         <button id="muteBtn" class="btn" title="Toggle Sound On/Off" style="padding:7px 12px;font-size:13px" onclick="toggleMute()">🔊</button>
         <button id="vibBtn" class="btn" title="Toggle Vibration On/Off" aria-label="Toggle Vibration On/Off" style="padding:7px 11px;font-size:13px" onclick="toggleVib()"></button>
+        <button id="orientLockBtn" class="btn" title="Lock or switch vertical/horizontal orientation" aria-label="Lock or switch vertical or horizontal orientation" aria-pressed="false" style="padding:7px 11px;font-size:13px" onclick="toggleOrientationLock()">🔓 Vertical</button>
         <button class="btn" title="Force-fetch latest update from GitHub" style="padding:7px 11px;font-size:13px" onclick="forceUpdateApp()">🔄</button>
       </div>
     </div>
@@ -855,6 +864,7 @@ body.player-playing .retro-sub,body.player-playing #topHostBtns,body.player-play
     </div>
   </section>
 </div>
+</div>
 
 <!-- WINNER CATEGORY PICKER MODAL (PLAYER) -->
 <div id="catPickModal" class="modal-bg hidden">
@@ -922,6 +932,7 @@ body.player-playing .retro-sub,body.player-playing #topHostBtns,body.player-play
       <button class="btn" style="font-size:13px;padding:10px 14px" onclick="cancelReturnChoiceModal()">✕ Cancel</button>
     </div>
   </div>
+</div>
 </div>
 
 <!-- MODULAR TRIVIA DATA PACKS (Works locally via file:// and on GitHub Pages with zero CORS issues) -->
@@ -1654,6 +1665,158 @@ function toggleMute() {
   document.getElementById("muteBtn").textContent = muted ? "🔇" : "🔊";
   toast(muted ? "🔇 Sound OFF" : "🔊 Sound ON");
 }
+
+/* === ORIENTATION LOCK ENGINE (VERTICAL / HORIZONTAL) === */
+let orientLockMode = null;
+let orientCssDeg = 0;
+let lastLandscapeAngle = 90;
+let orientNativeLocked = false;
+function getRawScreenAngle() {
+  let ang = (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.angle === "number")
+    ? screen.orientation.angle
+    : (typeof window.orientation === "number" ? window.orientation : 0);
+  ang = ((ang % 360) + 360) % 360;
+  return ang;
+}
+function getPhysicalOrientation() {
+  return ((window.innerWidth || 360) >= (window.innerHeight || 640)) ? "landscape" : "portrait";
+}
+function isTouchMobileDevice() {
+  return !!((window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""));
+}
+function getStageSize() {
+  const vw = window.innerWidth || 360;
+  const vh = window.innerHeight || 640;
+  return (orientCssDeg === 90 || orientCssDeg === -90) ? { w: vh, h: vw } : { w: vw, h: vh };
+}
+function clientToStageXY(cx, cy) {
+  if (orientCssDeg === 90) return { x: cy, y: (window.innerWidth || 360) - cx };
+  if (orientCssDeg === -90) return { x: (window.innerHeight || 640) - cy, y: cx };
+  return { x: cx, y: cy };
+}
+function syncOrientationLockBtn() {
+  const btn = document.getElementById("orientLockBtn");
+  if (!btn) return;
+  if (!orientLockMode) {
+    const curLabel = getPhysicalOrientation() === "landscape" ? "Horizontal" : "Vertical";
+    btn.textContent = "🔓 " + curLabel;
+    btn.style.background = "";
+    btn.style.color = "";
+    btn.title = "Unlocked (auto-locks on game start) — tap to switch & lock orientation";
+    btn.setAttribute("aria-pressed", "false");
+  } else if (orientLockMode === "portrait") {
+    btn.textContent = "🔒 Vertical";
+    btn.style.background = "var(--yel)";
+    btn.style.color = "#141414";
+    btn.title = "Orientation locked to Vertical — tap to switch to Horizontal";
+    btn.setAttribute("aria-pressed", "true");
+  } else {
+    btn.textContent = "🔒 Horizontal";
+    btn.style.background = "var(--cyan)";
+    btn.style.color = "#141414";
+    btn.title = "Orientation locked to Horizontal — tap to switch to Vertical";
+    btn.setAttribute("aria-pressed", "true");
+  }
+}
+function syncOrientationLockLayout() {
+  const vw = window.innerWidth || 360;
+  const vh = window.innerHeight || 640;
+  const phys = getPhysicalOrientation();
+  const ang = getRawScreenAngle();
+  if (phys === "landscape" && (ang === 90 || ang === 270)) lastLandscapeAngle = ang;
+  let deg = 0;
+  if (orientLockMode && orientLockMode !== phys) {
+    if (orientLockMode === "portrait") deg = (ang === 90) ? -90 : 90;
+    else deg = (lastLandscapeAngle === 270) ? -90 : 90;
+  }
+  const scroller = document.getElementById("orientScroll");
+  const prevRot = orientCssDeg !== 0;
+  const savedScroll = prevRot ? (scroller ? scroller.scrollTop : 0) : (window.scrollY || document.documentElement.scrollTop || 0);
+
+  const root = document.documentElement;
+  root.style.setProperty("--ovw", vw + "px");
+  root.style.setProperty("--ovh", vh + "px");
+  root.classList.toggle("orient-rot-active", deg !== 0);
+  root.classList.toggle("orient-rot-cw", deg === 90);
+  root.classList.toggle("orient-rot-ccw", deg === -90);
+  orientCssDeg = deg;
+
+  if (prevRot !== (deg !== 0)) {
+    if (deg !== 0 && scroller) scroller.scrollTop = savedScroll;
+    else if (deg === 0) window.scrollTo(0, savedScroll);
+  }
+  if (typeof penaltyBalls !== "undefined" && penaltyBalls.length) {
+    const st = getStageSize();
+    for (const b of penaltyBalls) {
+      if (b.popping) continue;
+      b.x = Math.max(b.r, Math.min(st.w - b.r, b.x));
+      if (b.entered) b.y = Math.max(b.r, Math.min(st.h - b.r, b.y));
+    }
+  }
+  syncOrientationLockBtn();
+}
+async function tryNativeOrientationLock(target, allowFullscreen = false) {
+  if (typeof screen === "undefined" || !screen.orientation || typeof screen.orientation.lock !== "function") {
+    orientNativeLocked = false;
+    return false;
+  }
+  const primary = target === "portrait" ? "portrait-primary" : "landscape-primary";
+  const attemptLock = async () => {
+    try { await screen.orientation.lock(primary); return true; } catch (e1) {}
+    try { await screen.orientation.lock(target); return true; } catch (e2) {}
+    return false;
+  };
+  let ok = await attemptLock();
+  if (!ok && allowFullscreen && isTouchMobileDevice() && !document.fullscreenElement && document.documentElement && typeof document.documentElement.requestFullscreen === "function") {
+    try {
+      await document.documentElement.requestFullscreen();
+      ok = await attemptLock();
+    } catch (e3) {}
+  }
+  orientNativeLocked = ok;
+  syncOrientationLockLayout();
+  return ok;
+}
+function lockOrientationTo(target, { announce = false, fromUserGesture = false } = {}) {
+  const norm = (target === "landscape") ? "landscape" : "portrait";
+  orientLockMode = norm;
+  syncOrientationLockLayout();
+  tryNativeOrientationLock(norm, fromUserGesture);
+  if (announce) toast(norm === "portrait" ? "🔒 Locked Vertical" : "🔒 Locked Horizontal");
+}
+function autoLockCurrentOrientationIfNeeded(fromUserGesture = false) {
+  if (orientLockMode) {
+    syncOrientationLockLayout();
+    return;
+  }
+  lockOrientationTo(getPhysicalOrientation(), { announce: false, fromUserGesture });
+}
+function toggleOrientationLock() {
+  const next = orientLockMode
+    ? (orientLockMode === "portrait" ? "landscape" : "portrait")
+    : (getPhysicalOrientation() === "portrait" ? "landscape" : "portrait");
+  vib(15);
+  lockOrientationTo(next, { announce: true, fromUserGesture: true });
+}
+window.addEventListener("resize", syncOrientationLockLayout);
+window.addEventListener("orientationchange", () => {
+  syncOrientationLockLayout();
+  setTimeout(syncOrientationLockLayout, 140);
+});
+document.addEventListener("fullscreenchange", () => {
+  syncOrientationLockLayout();
+  setTimeout(syncOrientationLockLayout, 80);
+});
+if (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.addEventListener === "function") {
+  screen.orientation.addEventListener("change", () => {
+    syncOrientationLockLayout();
+    setTimeout(syncOrientationLockLayout, 120);
+  });
+}
+if (window.visualViewport && typeof window.visualViewport.addEventListener === "function") {
+  window.visualViewport.addEventListener("resize", syncOrientationLockLayout);
+}
+syncOrientationLockLayout();
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg; el.style.display = "block";
@@ -2857,6 +3020,7 @@ function initHost(forceNew, fromSnapshot = false) {
   document.getElementById("inviteUrlInp").value = url;
   renderHostQR();
   keepAwake();
+  if (typeof autoLockCurrentOrientationIfNeeded === "function") autoLockCurrentOrientationIfNeeded(true);
   syncHostPauseUi();
   startHostIdleMonitor();
 
@@ -4481,6 +4645,7 @@ function startNewMatchFromPodium() {
 }
 function nextQuestion(forcedPoolId) {
   if (gamePaused) return toast("⏸️ Game is paused! Tap ▶️ Resume Game first.");
+  if (typeof autoLockCurrentOrientationIfNeeded === "function") autoLockCurrentOrientationIfNeeded(true);
   reviewingPrevQ = false;
   timersPaused = false;
   pausedTimerClockRemMs = 0;
@@ -11079,6 +11244,7 @@ function joinRoom(isReconn, forceRelay = false, explicitReclaimPid = "") {
   playerActive = true;
   if (!isReconn && !forceRelay) playerReconnAttempts = 0;
   if (!forceRelay) { SFX.unlock(); vib(35); keepAwake(); }
+  if (typeof autoLockCurrentOrientationIfNeeded === "function") autoLockCurrentOrientationIfNeeded(!forceRelay && !isReconn);
   const liveShown = !document.getElementById("pLiveCard").classList.contains("hidden");
   document.getElementById("pJoinMsg").textContent = forceRelay
     ? ("Connecting via Multi-Relay for Room " + code + "...")
@@ -11146,6 +11312,7 @@ function joinRoom(isReconn, forceRelay = false, explicitReclaimPid = "") {
       document.getElementById("reconnBtn").classList.add("hidden");
       if (typeof syncPlayerPlayingChrome === "function") syncPlayerPlayingChrome(true);
     }
+    if (typeof autoLockCurrentOrientationIfNeeded === "function") autoLockCurrentOrientationIfNeeded(false);
     if (!playerPingInterval) {
       playerPingInterval = setInterval(() => {
         if (playerActive && pConn === hybridConn && pConn.open) {
@@ -11974,6 +12141,10 @@ function mapDeviceGravityToScreen(rawX, rawY) {
   if (ang === 90) { const t = nx; nx = ny; ny = -t; }
   else if (ang === -90 || ang === 270) { const t = nx; nx = -ny; ny = t; }
   else if (ang === 180) { nx = -nx; ny = -ny; }
+  if (typeof orientCssDeg === "number") {
+    if (orientCssDeg === 90) { const t = nx; nx = ny; ny = -t; }
+    else if (orientCssDeg === -90) { const t = nx; nx = -ny; ny = t; }
+  }
   if (Math.abs(nx) < 0.04) nx = 0;
   if (Math.abs(ny) < 0.08 && ny >= 0 && Math.abs(nx) < 0.15) ny = 0.22;
   nx = Math.max(-1.35, Math.min(1.35, nx * 1.45));
@@ -12038,7 +12209,8 @@ function findPenaltyBallAt(x, y) {
 }
 window.addEventListener("pointerdown", e => {
   if (!penaltyBalls.length) return;
-  const hit = findPenaltyBallAt(e.clientX, e.clientY);
+  const pt = clientToStageXY(e.clientX, e.clientY);
+  const hit = findPenaltyBallAt(pt.x, pt.y);
   if (!hit) return;
   lastGrabbedBallPointerId = e.pointerId;
   draggedBall = hit;
@@ -12051,8 +12223,8 @@ window.addEventListener("pointerdown", e => {
     penaltyBalls.splice(idx, 1);
     penaltyBalls.push(hit);
   }
-  dragOffX = hit.x - e.clientX;
-  dragOffY = hit.y - e.clientY;
+  dragOffX = hit.x - pt.x;
+  dragOffY = hit.y - pt.y;
   dragPrevX = hit.x; dragPrevY = hit.y;
   dragPrevTs = performance.now();
   dragVx = 0; dragVy = 0;
@@ -12063,10 +12235,12 @@ window.addEventListener("pointerdown", e => {
 window.addEventListener("pointermove", e => {
   if (!draggedBall || e.pointerId !== dragPointerId) return;
   e.preventDefault();
-  const W = window.innerWidth || 360;
-  const H = window.innerHeight || 640;
-  const nx = Math.max(draggedBall.r, Math.min(W - draggedBall.r, e.clientX + dragOffX));
-  const ny = Math.max(draggedBall.r, Math.min(H - draggedBall.r, e.clientY + dragOffY));
+  const st = getStageSize();
+  const W = st.w;
+  const H = st.h;
+  const pt = clientToStageXY(e.clientX, e.clientY);
+  const nx = Math.max(draggedBall.r, Math.min(W - draggedBall.r, pt.x + dragOffX));
+  const ny = Math.max(draggedBall.r, Math.min(H - draggedBall.r, pt.y + dragOffY));
   const now = performance.now();
   const dt = Math.max(0.004, (now - dragPrevTs) / 1000);
   const instVx = Math.max(-2200, Math.min(2200, (nx - dragPrevX) / dt));
@@ -12323,8 +12497,9 @@ function stepPenaltyBalls(now) {
   }
 
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const W = window.innerWidth || 360;
-  const H = window.innerHeight || 640;
+  const st = getStageSize();
+  const W = st.w;
+  const H = st.h;
   if (cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(H * dpr)) {
     cvs.width = Math.round(W * dpr);
     cvs.height = Math.round(H * dpr);
@@ -12407,7 +12582,7 @@ function stepPenaltyBalls(now) {
 }
 function dropPenaltyBall() {
   requestBallTiltAccess();
-  const W = window.innerWidth || 360;
+  const W = getStageSize().w;
   const r = Math.round(Math.min(44, Math.max(32, W * 0.086)));
   const activeCount = penaltyBalls.filter(b => !b.popping).length;
   if (activeCount >= 36) {
