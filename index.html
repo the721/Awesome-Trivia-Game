@@ -1671,6 +1671,7 @@ let orientLockMode = null;
 let orientCssDeg = 0;
 let lastLandscapeAngle = 90;
 let orientNativeLocked = false;
+let penaltyBalls = [];
 function getRawScreenAngle() {
   let ang = (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.angle === "number")
     ? screen.orientation.angle
@@ -1745,7 +1746,7 @@ function syncOrientationLockLayout() {
     if (deg !== 0 && scroller) scroller.scrollTop = savedScroll;
     else if (deg === 0) window.scrollTo(0, savedScroll);
   }
-  if (typeof penaltyBalls !== "undefined" && penaltyBalls.length) {
+  if (Array.isArray(penaltyBalls) && penaltyBalls.length) {
     const st = getStageSize();
     for (const b of penaltyBalls) {
       if (b.popping) continue;
@@ -12058,7 +12059,7 @@ function renderPlayerState(s) {
   lastWinnerId = s.winnerId;
   lastEliminated = !!s.eliminated;
 }
-let penaltyBalls = [], ballPenaltyRaf = 0, ballLastFrameTs = 0, ballDrainElapsedMs = 0;
+let ballPenaltyRaf = 0, ballLastFrameTs = 0, ballDrainElapsedMs = 0;
 let ballTiltGx = 0, ballTiltGy = 980, ballTiltAttached = false, ballTiltPermAsked = false, ballGotMotion = false;
 let draggedBall = null, dragPointerId = null, dragOffX = 0, dragOffY = 0, dragPrevX = 0, dragPrevY = 0, dragPrevTs = 0, dragVx = 0, dragVy = 0, lastGrabbedBallPointerId = null;
 const BALL_IS_IOS = (typeof navigator !== "undefined") && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
