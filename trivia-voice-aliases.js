@@ -15212,7 +15212,9 @@ window.TRIVIA_VOICE_ALIASES = {
                          "monda green"
                      ],
     "Queue":  [
-                  "cue"
+                  "q",
+                  "cue",
+                  "kew"
               ],
     "Boring, Oregon":  [
                            "boring",
@@ -15278,11 +15280,20 @@ window.TRIVIA_VOICE_ALIASES = {
                               "town of no name"
                           ],
     "Zzyzx":  [
+                  "isaac",
+                  "issac",
+                  "isac",
                   "zyzix",
                   "zizix",
                   "zyzyx",
                   "zayzix",
-                  "zizicks"
+                  "zizicks",
+                  "zay zix",
+                  "zizic",
+                  "syzix",
+                  "zyzx",
+                  "size six",
+                  "zzyzx road"
               ],
     "Monowi, Nebraska":  [
                              "monowi",
